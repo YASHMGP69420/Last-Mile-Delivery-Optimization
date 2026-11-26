@@ -92,4 +92,4 @@
 
 Plans:
 - [x] 31-01-PLAN.md: Admin Shell & Header Unslopping (Unified Wordmark, Stroke 1.5, Sentence-Case Microcopy, Sidebar Density)
-- [ ] 31-02-PLAN.md: Operations Control Center & Dashboard Command Cards Unslopping (4px Grid Rhythm, Concentric Radius, Tabular Typography, Calm Palette)
+- [x] 31-02-PLAN.md: Operations Control Center & Dashboard Command Cards Unslopping (4px Grid Rhythm, Concentric Radius, Tabular Typography, Calm Palette)

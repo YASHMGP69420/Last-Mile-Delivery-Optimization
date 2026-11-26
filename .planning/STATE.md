@@ -3,17 +3,17 @@ gsd_state_version: "1.0"
 milestone: v11
 current_phase: 31
 current_phase_name: Interface Unslopping & Design System Polish
-status: executing
-stopped_at: Completed 31-01-PLAN.md
-last_updated: "2026-11-26T14:04:00.000Z"
+status: complete
+stopped_at: Completed 31-02-PLAN.md
+last_updated: "2026-11-26T14:45:00.000Z"
 last_activity: 2026-11-26
-last_activity_desc: Phase 31 Plan 01 complete (AdminHeader & AdminSidebar unslopping)
-state_head: fd23ddf3011287e451484aa980e19a40b7a2fb0f
+last_activity_desc: Phase 31 complete (Operations Control Center & Dashboard Command Cards unslopping)
+state_head: 05137be
 progress:
   total_phases: 5
   completed_phases: 11
   total_plans: 10
-  completed_plans: 20
+  completed_plans: 21
 milestone_status: in_progress
 ---
 
@@ -28,10 +28,10 @@ See: .planning/PROJECT.md (updated 2026-11-22 after v10 milestone)
 
 ## Current Position
 
-Phase: 31 (Interface Unslopping & Design System Polish) — EXECUTING
+Phase: 31 (Interface Unslopping & Design System Polish) — COMPLETE
 Plan: 2 of 2
-Status: Executing Phase 31
-Last activity: 2026-11-26 — Phase 31 Plan 01 complete (AdminHeader & AdminSidebar unslopping)
+Status: Completed Phase 31
+Last activity: 2026-11-26 — Phase 31 Plan 02 complete (Operations Control Center & Dashboard Command Cards unslopping)
 
 ## Performance Metrics
 
@@ -89,6 +89,10 @@ Full architectural decision log archived to `.planning/PROJECT.md` and `.plannin
 - [Phase 31]: D-02: Normalize Lucide icons across AdminHeader and AdminSidebar to explicit strokeWidth={1.5} and standardized 14px / 18px bounding box geometry.
 - [Phase 31]: D-03: Microcopy in AdminHeader role/demo tags and AdminSidebar section headers converted to clean sentence-case subtle pills, eliminating uppercase tracked typography.
 - [Phase 31]: D-04: Enforce concentric nested radius formula (rounded-md 6px buttons inside rounded-xl 12px container) and 36px (h-9) row density in AdminSidebar with hairline emerald active indicators.
+- [Phase 31]: D-05: Enforce sentence-case labels across operational dashboard cards, replacing uppercase tracked text.
+- [Phase 31]: D-06: Standardize metric numbers on tabular-nums font-mono with restrained semibold weights (600) to eliminate jitter during real-time updates.
+- [Phase 31]: D-07: Implement concentric radius geometry (R_inner = R_outer - padding) across KPI cards and action buttons with 1px hairline borders.
+- [Phase 31]: D-08: Calm industrial aesthetic eliminating idle pulse loops and saturated multi-color accents in favor of a single emerald accent console.
 
 **Phase 30 Decisions:**
 - [Phase 30]: D-01: Stationary reserved skeleton card in CurrentRouteCard replacing collapsing null return with matching 290px min-height, 4-cell metric grid placeholders, and pulsed wireframe.
