@@ -864,9 +864,9 @@ export const TrackingPage: React.FC = () => {
         actions={
           <div className="flex items-center gap-2">
             {/* Hub Filter dropdown (D-04) */}
-            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface-low border border-outline-variant text-xs">
-              <label htmlFor="tracking-hub-filter" className="font-semibold text-on-surface-variant flex items-center gap-1 whitespace-nowrap">
-                <Warehouse className="w-3.5 h-3.5 text-primary" />
+            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface-low dark:bg-obsidian-850 border border-outline-variant/60 dark:border-obsidian-750 text-xs">
+              <label htmlFor="tracking-hub-filter" className="font-medium text-on-surface-variant flex items-center gap-1 whitespace-nowrap">
+                <Warehouse className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" strokeWidth={1.5} />
                 <span>Hub:</span>
               </label>
               <select
@@ -874,7 +874,7 @@ export const TrackingPage: React.FC = () => {
                 aria-label="Filter by Hub"
                 value={selectedHubId}
                 onChange={(e) => setSelectedHubId(e.target.value)}
-                className="bg-transparent text-xs font-semibold text-on-surface focus:outline-none cursor-pointer"
+                className="bg-transparent text-xs font-medium text-on-surface focus:outline-none cursor-pointer"
               >
                 <option value="ALL">All Hubs</option>
                 {hubs.map((hub) => (
@@ -884,22 +884,22 @@ export const TrackingPage: React.FC = () => {
                 ))}
               </select>
             </div>
-            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface-low border border-outline-variant text-xs">
+            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface-low dark:bg-obsidian-850 border border-outline-variant/60 dark:border-obsidian-750 text-xs">
               <span
                 className={`w-2 h-2 rounded-full ${
                   isSocketConnected ? 'bg-emerald-500' : 'bg-red-500'
                 }`}
               />
-              <span className="font-mono text-on-surface">
+              <span className="font-mono text-xs text-on-surface">
                 {isSocketConnected ? 'GPS Stream: Active' : 'GPS Stream: Offline'}
               </span>
             </div>
             <button
               onClick={fetchData}
-              className="p-1.5 rounded-lg border border-outline-variant hover:bg-surface-low transition-colors"
+              className="p-1.5 rounded-lg border border-outline-variant/60 dark:border-obsidian-750 hover:bg-surface-low dark:hover:bg-obsidian-850 transition-colors"
               title="Refresh Telemetry"
             >
-              <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} strokeWidth={1.5} />
             </button>
           </div>
         }
@@ -907,43 +907,43 @@ export const TrackingPage: React.FC = () => {
 
       {/* Real-time Alerts Notification Banner */}
       {alerts.length > 0 && (
-        <div className="p-3 bg-amber-500/10 border border-amber-500/30 rounded-xl space-y-2">
+        <div className="p-3 bg-amber-500/10 border border-amber-500/20 rounded-xl space-y-2">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-xs font-bold text-amber-700 dark:text-amber-300">
-              <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400" />
-              <span>Operational Telemetry Alerts ({alerts.length} Pending)</span>
+            <div className="flex items-center gap-2 text-xs font-semibold text-amber-700 dark:text-amber-300">
+              <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400" strokeWidth={1.5} />
+              <span>Operational telemetry alerts ({alerts.length} pending)</span>
             </div>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
             {alerts.slice(0, 4).map((alert) => (
               <div
                 key={alert.id || alert._id}
-                className="flex items-center justify-between p-2 rounded-lg bg-surface-lowest border border-amber-500/20 text-xs"
+                className="flex items-center justify-between p-2.5 rounded-lg bg-surface-lowest dark:bg-obsidian-900 border border-amber-500/20 text-xs"
               >
                 <div className="space-y-0.5">
                   <div className="flex items-center gap-1.5">
                     <span
-                      className={`px-1.5 py-0.5 rounded-[4px] text-[10px] font-bold font-mono ${
+                      className={`px-1.5 py-0.5 rounded-md text-[10px] font-medium font-mono ${
                         alert.severity === 'CRITICAL'
-                          ? 'bg-red-500/15 text-red-700 dark:text-red-300 border border-red-500/30'
-                          : 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30'
+                          ? 'bg-red-500/15 text-red-700 dark:text-red-300 border border-red-500/20'
+                          : 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/20'
                       }`}
                     >
                       {alert.alertType}
                     </span>
                     <span className="text-on-surface font-medium">{alert.message}</span>
                   </div>
-                  <span className="text-[10px] text-on-surface-variant block">
+                  <span className="text-[10px] font-mono tabular-nums text-on-surface-variant block">
                     {new Date(alert.createdAt || Date.now()).toLocaleTimeString()}
                   </span>
                 </div>
                 <button
                   onClick={() => handleAcknowledgeAlert(alert.id || alert._id)}
                   disabled={isAckLoading === (alert.id || alert._id)}
-                  className="px-2.5 py-1 text-[11px] font-semibold rounded bg-surface-low border border-outline-variant hover:bg-surface-container transition-colors shrink-0 text-on-surface"
+                  className="px-2.5 py-1 text-[11px] font-medium rounded-md bg-surface-low dark:bg-obsidian-850 border border-outline-variant/60 dark:border-obsidian-750 hover:bg-surface-container transition-colors shrink-0 text-on-surface"
                 >
                   {isAckLoading === (alert.id || alert._id) ? (
-                    <RefreshCw className="w-3 h-3 animate-spin" />
+                    <RefreshCw className="w-3 h-3 animate-spin" strokeWidth={1.5} />
                   ) : (
                     'Acknowledge'
                   )}
@@ -957,17 +957,17 @@ export const TrackingPage: React.FC = () => {
       {/* Main Cockpit Split Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1 min-h-[600px]">
         {/* Left Side: Fleet Vehicle Directory (4 cols) */}
-        <div className="lg:col-span-4 flex flex-col rounded-xl border border-outline-variant/60 bg-surface-lowest overflow-hidden shadow-soft">
+        <div className="lg:col-span-4 flex flex-col rounded-xl border border-outline-variant/60 dark:border-obsidian-750 bg-surface-lowest dark:bg-obsidian-900 overflow-hidden shadow-xs">
           {/* Search & Filter Header */}
-          <div className="p-4 border-b border-outline-variant/40 space-y-3 bg-surface-low/50">
+          <div className="p-3.5 border-b border-outline-variant/40 dark:border-obsidian-750 space-y-2.5 bg-surface-low/50 dark:bg-obsidian-850/50">
             <div className="relative">
-              <Search className="w-4 h-4 absolute left-3.5 top-3 text-on-surface-variant" />
+              <Search className="w-4 h-4 absolute left-3.5 top-3 text-on-surface-variant" strokeWidth={1.5} />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search plate, model, driver..."
-                className="w-full h-10 pl-10 pr-4 rounded-lg border border-outline-variant/60 text-xs bg-surface-low text-on-surface focus:outline-none focus:ring-1 focus:ring-primary"
+                className="w-full h-9 pl-10 pr-3.5 rounded-lg border border-outline-variant/60 dark:border-obsidian-750 text-xs bg-surface-low dark:bg-obsidian-850 text-on-surface focus:outline-none focus:ring-1 focus:ring-emerald-500"
               />
             </div>
             <div className="flex items-center gap-1.5 overflow-x-auto text-xs pb-0.5">
@@ -975,10 +975,10 @@ export const TrackingPage: React.FC = () => {
                 <button
                   key={tab.id}
                   onClick={() => setFilterStatus(tab.id)}
-                  className={`px-3 py-1.5 rounded-md text-[11px] font-medium whitespace-nowrap transition-colors ${
+                  className={`px-2.5 py-1 rounded-md text-[11px] font-medium whitespace-nowrap transition-colors ${
                     filterStatus === tab.id
-                      ? 'bg-primary text-white font-semibold'
-                      : 'bg-surface-low text-on-surface-variant hover:text-on-surface hover:bg-surface-container border border-outline-variant/40'
+                      ? 'bg-emerald-600 text-white font-medium'
+                      : 'bg-surface-low dark:bg-obsidian-850 text-on-surface-variant hover:text-on-surface hover:bg-surface-container border border-outline-variant/40 dark:border-obsidian-750'
                   }`}
                 >
                   {tab.label}
@@ -988,7 +988,7 @@ export const TrackingPage: React.FC = () => {
           </div>
 
           {/* Vehicle List */}
-          <div className="flex-1 overflow-y-auto divide-y divide-outline-variant p-1 space-y-1">
+          <div className="flex-1 overflow-y-auto divide-y divide-outline-variant/40 dark:divide-obsidian-750 p-1 space-y-1">
             {filteredVehicles.length === 0 ? (
               <div className="text-center py-12 text-xs text-on-surface-variant">
                 No vehicles matching filter.
@@ -1010,13 +1010,13 @@ export const TrackingPage: React.FC = () => {
                     onClick={() => setSelectedVehicleId(vId)}
                     className={`p-3 rounded-lg cursor-pointer transition-colors ${
                       isSelected
-                        ? 'bg-secondary/10 border border-secondary shadow-sm'
-                        : 'hover:bg-surface-low'
+                        ? 'bg-emerald-500/10 dark:bg-emerald-500/15 border border-emerald-500/30'
+                        : 'hover:bg-surface-low dark:hover:bg-obsidian-850'
                     }`}
                   >
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-1.5">
-                        <span className="font-mono font-bold text-xs text-on-surface">
+                        <span className="font-mono tabular-nums font-semibold text-xs text-on-surface">
                           {v.vehicleId}
                         </span>
                         {telem && (
@@ -1037,38 +1037,30 @@ export const TrackingPage: React.FC = () => {
                               setSelectedVehicleId(vId);
                               handleLocateVehicle(v);
                             }}
-                            className="p-1 rounded-md text-on-surface-variant hover:text-primary hover:bg-surface-container transition-colors"
+                            className="p-1 rounded-md text-on-surface-variant hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-surface-container transition-colors"
                             title={`Find & Center ${v.vehicleId} on Map`}
                             aria-label={`Locate ${v.vehicleId}`}
                           >
-                            <Crosshair className="w-3.5 h-3.5 text-primary" />
+                            <Crosshair className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" strokeWidth={1.5} />
                           </button>
                         )}
                         {graceInfo ? (
                           <span
                             data-testid="grace-badge"
-                            className="px-2 py-0.5 rounded-[4px] font-mono uppercase tracking-wider text-[10px] font-semibold border border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-l-[3px] border-l-emerald-500"
+                            className="px-2 py-0.5 rounded-md font-mono text-[10px] font-medium border border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
                           >
                             COMPLETED (GRACE)
                           </span>
                         ) : filterStatus === 'ARCHIVED' || isExpired ? (
                           <span
                             data-testid="archived-badge"
-                            className="px-2 py-0.5 rounded-[4px] font-mono uppercase tracking-wider text-[10px] font-semibold border border-slate-500/30 bg-slate-500/10 text-slate-400 border-l-[3px] border-l-slate-400"
+                            className="px-2 py-0.5 rounded-md font-mono text-[10px] font-medium border border-zinc-700/40 bg-surface-low dark:bg-obsidian-850 text-on-surface-variant"
                           >
                             COMPLETED
                           </span>
                         ) : (
                           <span
-                            className={`px-2 py-0.5 rounded-[4px] font-mono uppercase tracking-wider text-[10px] font-semibold border border-outline-variant/80 dark:border-obsidian-750 bg-surface-low dark:bg-obsidian-850 border-l-[3px] ${
-                              v.availability === 'IN_TRANSIT'
-                                ? 'border-l-amber-500 text-on-surface dark:text-amber-200'
-                                : v.availability === 'ASSIGNED'
-                                ? 'border-l-blue-400 text-on-surface dark:text-zinc-100'
-                                : v.availability === 'AVAILABLE'
-                                ? 'border-l-primary text-on-surface dark:text-zinc-100'
-                                : 'border-l-zinc-400 dark:border-l-zinc-500 text-on-surface-variant dark:text-zinc-300'
-                            }`}
+                            className="px-2 py-0.5 rounded-md font-mono text-[10px] font-medium border border-outline-variant/60 dark:border-obsidian-750 bg-surface-low dark:bg-obsidian-850 text-on-surface"
                           >
                             {v.availability}
                           </span>
@@ -1082,17 +1074,17 @@ export const TrackingPage: React.FC = () => {
                     </div>
 
                     {graceInfo && (
-                      <span className="text-[10px] text-emerald-600/90 dark:text-emerald-400/90 block font-mono mt-0.5">
+                      <span className="text-[10px] text-emerald-600/90 dark:text-emerald-400/90 block font-mono tabular-nums mt-0.5">
                         {graceInfo.text}
                       </span>
                     )}
 
-                    <div className="flex items-center gap-3 mt-2 text-[11px] text-on-surface-variant font-mono">
+                    <div className="flex items-center gap-3 mt-2 text-[11px] text-on-surface-variant font-mono tabular-nums">
                       <span className="flex items-center gap-1">
                         {v.fuelType === 'Electric' ? (
-                          <BatteryCharging className="w-3.5 h-3.5 text-emerald-600" />
+                          <BatteryCharging className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" strokeWidth={1.5} />
                         ) : (
-                          <Fuel className="w-3.5 h-3.5 text-amber-600" />
+                          <Fuel className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" strokeWidth={1.5} />
                         )}
                         {v.fuelType === 'Electric'
                           ? `${v.batterySoC ?? 85}% SoC`
@@ -1100,7 +1092,7 @@ export const TrackingPage: React.FC = () => {
                       </span>
                       <span>Cap: {v.capacityKg} kg</span>
                       {telem && (
-                        <span className="ml-auto text-emerald-600 font-semibold">
+                        <span className="ml-auto text-emerald-600 dark:text-emerald-400 font-medium">
                           {telem.speedKmh > 0 ? `${telem.speedKmh} km/h` : 'Halt'}
                         </span>
                       )}
@@ -1133,14 +1125,14 @@ export const TrackingPage: React.FC = () => {
 
           {/* Telemetry Detail Bento */}
           {selectedVehicle ? (
-            <div className="p-6 rounded-xl border border-outline-variant/60 bg-surface-lowest shadow-soft space-y-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
-                    <Navigation className="w-4 h-4" />
+            <div className="p-4 sm:p-5 rounded-xl border border-outline-variant/60 dark:border-obsidian-750 bg-surface-lowest dark:bg-obsidian-900 shadow-xs space-y-3.5">
+              <div className="flex items-center justify-between flex-wrap gap-2">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-lg bg-surface-low dark:bg-obsidian-850 border border-outline-variant/60 dark:border-obsidian-750 flex items-center justify-center text-on-surface-variant">
+                    <Navigation className="w-4 h-4" strokeWidth={1.5} />
                   </div>
                   <div>
-                    <h3 className="text-sm font-bold text-on-surface flex items-center gap-2">
+                    <h3 className="text-sm font-semibold text-on-surface flex items-center gap-2">
                       {selectedVehicle.vehicleId} — {selectedVehicle.makeModel}
                     </h3>
                     <p className="text-xs text-on-surface-variant">
@@ -1151,30 +1143,30 @@ export const TrackingPage: React.FC = () => {
 
                 <div className="flex flex-wrap items-center gap-2">
                   {/* In-Place Vehicle Status Dropdown (D-04) */}
-                  <div className="flex items-center gap-1.5 bg-surface-low px-2.5 py-1 rounded-lg border border-outline-variant/80 dark:border-obsidian-750">
-                    <span className="text-[11px] font-semibold text-on-surface-variant">Status:</span>
+                  <div className="flex items-center gap-1.5 bg-surface-low dark:bg-obsidian-850 px-2.5 py-1 rounded-md border border-outline-variant/60 dark:border-obsidian-750">
+                    <span className="text-[11px] font-medium text-on-surface-variant">Status:</span>
                     <select
                       aria-label="Vehicle Status"
                       value={selectedVehicle.availability}
                       disabled={isUpdatingStatus}
                       onChange={(e) => handleStatusChange(selectedVehicle, e.target.value)}
-                      className="bg-transparent text-[11px] font-mono font-bold text-on-surface focus:outline-none cursor-pointer"
+                      className="bg-transparent text-[11px] font-mono font-semibold text-on-surface focus:outline-none cursor-pointer"
                     >
                       {selectedVehicle.availability === 'IN_TRANSIT' && (
-                        <option value="IN_TRANSIT" className="bg-surface-lowest text-on-surface">IN_TRANSIT</option>
+                        <option value="IN_TRANSIT" className="bg-surface-lowest dark:bg-obsidian-900 text-on-surface">IN_TRANSIT</option>
                       )}
                       {selectedVehicle.availability === 'ASSIGNED' && (
-                        <option value="ASSIGNED" className="bg-surface-lowest text-on-surface">ASSIGNED</option>
+                        <option value="ASSIGNED" className="bg-surface-lowest dark:bg-obsidian-900 text-on-surface">ASSIGNED</option>
                       )}
-                      <option value="AVAILABLE" className="bg-surface-lowest text-on-surface">AVAILABLE</option>
+                      <option value="AVAILABLE" className="bg-surface-lowest dark:bg-obsidian-900 text-on-surface">AVAILABLE</option>
                       <option
                         value="MAINTENANCE"
                         disabled={selectedVehicle.availability === 'IN_TRANSIT'}
-                        className="bg-surface-lowest text-on-surface"
+                        className="bg-surface-lowest dark:bg-obsidian-900 text-on-surface"
                       >
                         MAINTENANCE {selectedVehicle.availability === 'IN_TRANSIT' ? '(In Transit)' : ''}
                       </option>
-                      <option value="RETIRED" className="bg-surface-lowest text-on-surface">RETIRED</option>
+                      <option value="RETIRED" className="bg-surface-lowest dark:bg-obsidian-900 text-on-surface">RETIRED</option>
                     </select>
                   </div>
 
@@ -1183,10 +1175,10 @@ export const TrackingPage: React.FC = () => {
                     type="button"
                     onClick={handlePingDriver}
                     disabled={isPingingDriver}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface-low hover:bg-surface-container text-on-surface border border-outline-variant/80 dark:border-obsidian-750 text-xs font-semibold transition-colors disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-surface-low dark:bg-obsidian-850 hover:bg-surface-container text-on-surface border border-outline-variant/60 dark:border-obsidian-750 text-xs font-medium transition-colors disabled:opacity-50"
                     title="Send remote GPS location sync ping to assigned driver"
                   >
-                    <Radio className={`w-3.5 h-3.5 ${isPingingDriver ? 'animate-pulse text-amber-500' : 'text-primary'}`} />
+                    <Radio className={`w-3.5 h-3.5 ${isPingingDriver ? 'text-amber-500' : 'text-emerald-600 dark:text-emerald-400'}`} strokeWidth={1.5} />
                     {isPingingDriver ? 'Pinging...' : 'Ping Driver'}
                   </button>
 
@@ -1194,10 +1186,10 @@ export const TrackingPage: React.FC = () => {
                     <button
                       onClick={handleReoptimizeRoute}
                       disabled={isReoptimizing}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 dark:text-amber-300 border border-amber-500/30 text-xs font-semibold transition-colors disabled:opacity-50"
+                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-amber-500/10 hover:bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/20 text-xs font-medium transition-colors disabled:opacity-50"
                       title={`Re-optimize ${activeRouteForVehicle.routeCode || 'active route'} for heavy traffic`}
                     >
-                      <RefreshCw className={`w-3.5 h-3.5 ${isReoptimizing ? 'animate-spin' : ''}`} />
+                      <RefreshCw className={`w-3.5 h-3.5 ${isReoptimizing ? 'animate-spin' : ''}`} strokeWidth={1.5} />
                       {isReoptimizing ? 'Re-optimizing...' : 'Re-optimize (Heavy Traffic)'}
                     </button>
                   )}
@@ -1207,33 +1199,34 @@ export const TrackingPage: React.FC = () => {
                         setMessagingDriver(getDriverForVehicle(selectedVehicle));
                         setDriverMsgText('');
                       }}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-low hover:bg-surface-container text-primary border border-outline-variant/80 dark:border-obsidian-750 text-xs font-semibold transition-colors"
+                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-surface-low dark:bg-obsidian-850 hover:bg-surface-container text-on-surface border border-outline-variant/60 dark:border-obsidian-750 text-xs font-medium transition-colors"
                       title="Send instant message to driver"
                     >
-                      <MessageSquare className="w-3.5 h-3.5" />
+                      <MessageSquare className="w-3.5 h-3.5 text-on-surface-variant" strokeWidth={1.5} />
                       Message Driver
                     </button>
                   )}
                   {currentTelem ? (
                     <span
-                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] font-mono text-[11px] font-semibold border border-outline-variant/80 dark:border-obsidian-750 bg-surface-low dark:bg-obsidian-850 border-l-[3px] ${
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-mono text-[11px] font-medium border ${
                         currentTelem.isStale
-                          ? 'border-l-amber-500 text-on-surface dark:text-amber-200'
-                          : 'border-l-primary text-on-surface dark:text-zinc-100'
+                          ? 'border-amber-500/20 bg-amber-500/10 text-amber-700 dark:text-amber-300'
+                          : 'border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
                       }`}
                     >
                       <Radio
                         className={`w-3.5 h-3.5 ${
-                          currentTelem.isStale ? 'text-amber-500' : 'text-primary'
+                          currentTelem.isStale ? 'text-amber-500' : 'text-emerald-600 dark:text-emerald-400'
                         }`}
+                        strokeWidth={1.5}
                       />
                       {currentTelem.isStale
                         ? `Signal Stale (${currentTelem.lastSeenMinutesAgo}m ago)`
                         : 'Mobile GPS Stream: Active'}
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] font-mono text-[11px] font-semibold bg-surface-low dark:bg-obsidian-850 text-on-surface-variant dark:text-zinc-300 border border-outline-variant/80 dark:border-obsidian-750 border-l-[3px] border-l-zinc-400">
-                      <WifiOff className="w-3.5 h-3.5 text-on-surface-muted" />
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-mono text-[11px] font-medium bg-surface-low dark:bg-obsidian-850 text-on-surface-variant border border-outline-variant/60 dark:border-obsidian-750">
+                      <WifiOff className="w-3.5 h-3.5 text-on-surface-variant" strokeWidth={1.5} />
                       GPS Offline (Awaiting Shift)
                     </span>
                   )}
@@ -1242,12 +1235,12 @@ export const TrackingPage: React.FC = () => {
 
               {/* Maintenance Notes Banner (D-05) */}
               {selectedVehicle.maintenanceNotes && (
-                <div className="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-800 dark:text-amber-300 text-xs flex items-center justify-between">
+                <div className="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-800 dark:text-amber-300 text-xs flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Wrench className="w-4 h-4 shrink-0 text-amber-600 dark:text-amber-400" />
+                    <Wrench className="w-4 h-4 shrink-0 text-amber-600 dark:text-amber-400" strokeWidth={1.5} />
                     <div>
-                      <span className="font-semibold block">Active Maintenance Notes:</span>
-                      <span className="text-[11px] block">{selectedVehicle.maintenanceNotes}</span>
+                      <span className="font-medium block">Active Maintenance Notes:</span>
+                      <span className="text-[11px] block opacity-90">{selectedVehicle.maintenanceNotes}</span>
                     </div>
                   </div>
                 </div>
@@ -1257,14 +1250,14 @@ export const TrackingPage: React.FC = () => {
               <div
                 className={`p-2.5 rounded-lg border text-xs flex items-center justify-between ${
                   currentHardware?.connected
-                    ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
-                    : 'bg-surface-low border-outline-variant/60 text-on-surface-variant'
+                    ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-700 dark:text-emerald-300'
+                    : 'bg-surface-low dark:bg-obsidian-850 border-outline-variant/60 dark:border-obsidian-750 text-on-surface-variant'
                 }`}
               >
                 <div className="flex items-center gap-2">
-                  <Cpu className="w-4 h-4 shrink-0" />
+                  <Cpu className="w-4 h-4 shrink-0" strokeWidth={1.5} />
                   <div>
-                    <span className="font-semibold block">
+                    <span className="font-medium block">
                       {currentHardware?.statusText || 'Vehicle telemetry device not connected'}
                     </span>
                     <span className="text-[11px] block opacity-80">
@@ -1274,49 +1267,49 @@ export const TrackingPage: React.FC = () => {
                     </span>
                   </div>
                 </div>
-                <span className="font-mono text-[11px] px-2 py-0.5 rounded bg-surface-lowest border border-outline-variant">
+                <span className="font-mono text-[11px] px-2 py-0.5 rounded-md bg-surface-lowest dark:bg-obsidian-900 border border-outline-variant/40 dark:border-obsidian-750">
                   {currentHardware?.connected ? 'CAN-BUS: OK' : 'OBD-II: Unavailable'}
                 </span>
               </div>
 
               {/* Real Telemetry Metrics Grid */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
-                <div className="p-2.5 rounded-lg bg-surface-low border border-outline-variant/60">
-                  <span className="text-[10px] uppercase font-semibold text-on-surface-variant block">
-                    Speed / Movement
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
+                <div className="p-2.5 rounded-md bg-surface-low dark:bg-obsidian-850 border border-outline-variant/40 dark:border-obsidian-750">
+                  <span className="text-[10px] uppercase font-medium text-on-surface-variant block">
+                    Speed & movement
                   </span>
-                  <span className="text-sm font-bold font-mono text-on-surface block mt-0.5">
+                  <span className="text-sm font-semibold font-mono tabular-nums text-on-surface block mt-0.5">
                     {currentTelem ? `${currentTelem.speedKmh.toFixed(1)} km/h` : '0.0 km/h (Halt)'}
                   </span>
                 </div>
 
-                <div className="p-2.5 rounded-lg bg-surface-low border border-outline-variant/60">
-                  <span className="text-[10px] uppercase font-semibold text-on-surface-variant block">
-                    GPS Accuracy / Heading
+                <div className="p-2.5 rounded-md bg-surface-low dark:bg-obsidian-850 border border-outline-variant/40 dark:border-obsidian-750">
+                  <span className="text-[10px] uppercase font-medium text-on-surface-variant block">
+                    GPS accuracy & heading
                   </span>
-                  <span className="text-sm font-bold font-mono text-on-surface block mt-0.5">
+                  <span className="text-sm font-semibold font-mono tabular-nums text-on-surface block mt-0.5">
                     {currentTelem
                       ? `±${currentTelem.accuracyMeters}m • ${currentTelem.headingDegrees}°`
                       : 'Fixed Depot Geo'}
                   </span>
                 </div>
 
-                <div className="p-2.5 rounded-lg bg-surface-low border border-outline-variant/60">
-                  <span className="text-[10px] uppercase font-semibold text-on-surface-variant block">
-                    Handheld Device Battery
+                <div className="p-2.5 rounded-md bg-surface-low dark:bg-obsidian-850 border border-outline-variant/40 dark:border-obsidian-750">
+                  <span className="text-[10px] uppercase font-medium text-on-surface-variant block">
+                    Device battery
                   </span>
-                  <span className="text-sm font-bold font-mono text-primary block mt-0.5">
+                  <span className="text-sm font-semibold font-mono tabular-nums text-emerald-600 dark:text-emerald-400 block mt-0.5">
                     {currentTelem?.batteryPercent !== null && currentTelem?.batteryPercent !== undefined
                       ? `${currentTelem.batteryPercent}% Battery`
                       : 'Unavailable'}
                   </span>
                 </div>
 
-                <div className="p-2.5 rounded-lg bg-surface-low border border-outline-variant/60">
-                  <span className="text-[10px] uppercase font-semibold text-on-surface-variant block">
-                    Vehicle Propulsion
+                <div className="p-2.5 rounded-md bg-surface-low dark:bg-obsidian-850 border border-outline-variant/40 dark:border-obsidian-750">
+                  <span className="text-[10px] uppercase font-medium text-on-surface-variant block">
+                    Vehicle propulsion
                   </span>
-                  <span className="text-sm font-bold font-mono text-emerald-600 block mt-0.5">
+                  <span className="text-sm font-semibold font-mono tabular-nums text-on-surface block mt-0.5">
                     {selectedVehicle.fuelType === 'Electric'
                       ? `${selectedVehicle.batterySoC ?? 85}% EV SoC`
                       : `${selectedVehicle.fuelType} (${selectedVehicle.kmPerLitre ?? 14} km/L)`}
@@ -1325,7 +1318,7 @@ export const TrackingPage: React.FC = () => {
               </div>
             </div>
           ) : (
-            <div className="p-8 text-center bg-surface-lowest rounded-xl border border-outline-variant/60 shadow-soft text-xs text-on-surface-variant">
+            <div className="p-8 text-center bg-surface-lowest dark:bg-obsidian-900 rounded-xl border border-outline-variant/60 dark:border-obsidian-750 shadow-xs text-xs text-on-surface-variant">
               Select a vehicle to inspect live telemetry and telemetry HUD.
             </div>
           )}
@@ -1348,22 +1341,22 @@ export const TrackingPage: React.FC = () => {
               variant="primary"
               onClick={handleSendDriverMessage}
               isLoading={isSendingDriverMsg}
-              leftIcon={<Send className="w-3.5 h-3.5" />}
+              leftIcon={<Send className="w-3.5 h-3.5" strokeWidth={1.5} />}
             >
               Transmit Instruction
             </Button>
           </>
         }
       >
-        <form onSubmit={handleSendDriverMessage} className="space-y-4">
+        <form onSubmit={handleSendDriverMessage} className="space-y-3.5">
           <div>
-            <label className="block text-xs font-semibold text-on-surface-variant mb-1">
-              Priority Severity
+            <label className="block text-xs font-medium text-on-surface-variant mb-1">
+              Priority severity
             </label>
             <select
               value={driverMsgSeverity}
               onChange={(e: any) => setDriverMsgSeverity(e.target.value)}
-              className="w-full text-xs rounded-xl border border-outline-variant bg-surface-lowest px-3 py-2 text-on-surface"
+              className="w-full text-xs rounded-md border border-outline-variant/60 dark:border-obsidian-750 bg-surface-lowest dark:bg-obsidian-900 px-3 py-2 text-on-surface focus:outline-none focus:ring-1 focus:ring-emerald-500"
             >
               <option value="INFO">Informational (General update / Traffic advice)</option>
               <option value="WARNING">Important (Road closure / Detour instruction)</option>
@@ -1371,8 +1364,8 @@ export const TrackingPage: React.FC = () => {
             </select>
           </div>
           <div>
-            <label className="block text-xs font-semibold text-on-surface-variant mb-1">
-              Instruction Message
+            <label className="block text-xs font-medium text-on-surface-variant mb-1">
+              Instruction message
             </label>
             <textarea
               value={driverMsgText}
@@ -1380,7 +1373,7 @@ export const TrackingPage: React.FC = () => {
               rows={4}
               required
               placeholder="e.g. Heavy traffic near Rasulgarh square. Divert via Saheed Nagar flyover."
-              className="w-full text-xs rounded-xl border border-outline-variant bg-surface-lowest p-3 text-on-surface resize-none focus:outline-none focus:border-primary"
+              className="w-full text-xs rounded-md border border-outline-variant/60 dark:border-obsidian-750 bg-surface-lowest dark:bg-obsidian-900 p-2.5 text-on-surface resize-none focus:outline-none focus:ring-1 focus:ring-emerald-500"
             />
           </div>
         </form>
@@ -1402,17 +1395,17 @@ export const TrackingPage: React.FC = () => {
               variant="primary"
               onClick={handleConfirmMaintenance}
               isLoading={isSubmittingMaintenance}
-              leftIcon={<Wrench className="w-3.5 h-3.5" />}
+              leftIcon={<Wrench className="w-3.5 h-3.5" strokeWidth={1.5} />}
             >
               Confirm Maintenance
             </Button>
           </>
         }
       >
-        <div className="space-y-4">
+        <div className="space-y-3.5">
           <div>
-            <label className="block text-xs font-semibold text-on-surface-variant mb-2">
-              Preset Service Reason
+            <label className="block text-xs font-medium text-on-surface-variant mb-2">
+              Preset service reason
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {[
@@ -1427,29 +1420,29 @@ export const TrackingPage: React.FC = () => {
                   key={preset}
                   type="button"
                   onClick={() => setMaintenanceReason(preset)}
-                  className={`p-2.5 rounded-lg border text-xs text-left transition-colors flex items-center justify-between ${
+                  className={`p-2.5 rounded-md border text-xs text-left transition-colors flex items-center justify-between ${
                     maintenanceReason === preset
-                      ? 'border-primary bg-primary/10 text-primary font-semibold'
-                      : 'border-outline-variant/60 bg-surface-low hover:bg-surface-container text-on-surface'
+                      ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 font-medium'
+                      : 'border-outline-variant/60 dark:border-obsidian-750 bg-surface-low dark:bg-obsidian-850 hover:bg-surface-container text-on-surface'
                   }`}
                 >
                   <span>{preset}</span>
-                  {maintenanceReason === preset && <Check className="w-3.5 h-3.5 shrink-0" />}
+                  {maintenanceReason === preset && <Check className="w-3.5 h-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" strokeWidth={1.5} />}
                 </button>
               ))}
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-on-surface-variant mb-1">
-              Workshop / Technician Notes (Optional)
+            <label className="block text-xs font-medium text-on-surface-variant mb-1">
+              Workshop / technician notes (optional)
             </label>
             <textarea
               value={maintenanceCustomNotes}
               onChange={(e) => setMaintenanceCustomNotes(e.target.value)}
               rows={3}
               placeholder="e.g. Front-left tire pressure low. Workshop ticket #402 at Rasulgarh Depot."
-              className="w-full text-xs rounded-xl border border-outline-variant bg-surface-lowest p-3 text-on-surface resize-none focus:outline-none focus:border-primary"
+              className="w-full text-xs rounded-md border border-outline-variant/60 dark:border-obsidian-750 bg-surface-lowest dark:bg-obsidian-900 p-2.5 text-on-surface resize-none focus:outline-none focus:ring-1 focus:ring-emerald-500"
             />
           </div>
         </div>
