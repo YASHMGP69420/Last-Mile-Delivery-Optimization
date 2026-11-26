@@ -289,7 +289,7 @@ export const AdminControlCenterPage: React.FC = () => {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <RotateCw className="w-8 h-8 text-emerald animate-spin" />
+        <RotateCw className="w-6 h-6 text-emerald-600 dark:text-emerald-400 animate-spin" strokeWidth={1.5} />
       </div>
     );
   }
@@ -332,16 +332,16 @@ export const AdminControlCenterPage: React.FC = () => {
           <div className="flex items-center gap-2">
             <button
               onClick={() => navigate('/admin/batches')}
-              className="spring-press flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-outline-variant/60 dark:border-obsidian-750 bg-surface-lowest dark:bg-obsidian-900 text-on-surface dark:text-slate-200 hover:bg-surface-low dark:hover:bg-obsidian-850 text-xs font-medium"
+              className="spring-press flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-slate-900/90 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium transition-colors"
             >
-              <Plus className="w-3.5 h-3.5 text-primary dark:text-emerald-400" />
+              <Plus className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" strokeWidth={1.5} />
               <span>New Batch</span>
             </button>
             <button
               onClick={() => navigate('/admin/optimizer')}
-              className="spring-press flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-semibold shadow-sm"
+              className="spring-press flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium shadow-sm transition-colors"
             >
-              <Route className="w-3.5 h-3.5" />
+              <Route className="w-3.5 h-3.5" strokeWidth={1.5} />
               <span>Optimize Dispatch</span>
             </button>
           </div>
@@ -360,7 +360,7 @@ export const AdminControlCenterPage: React.FC = () => {
       <OperationsCommandStrip metrics={metrics} operational={operational} />
 
       {/* Main Operations Command Grid: Consignment Funnel (7 cols) + Hub Command Console (5 cols) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
         <div className="lg:col-span-7 flex flex-col gsap-dashboard-panel">
           <ConsignmentPipelineCard metrics={metrics} operational={operational} />
         </div>
@@ -371,7 +371,7 @@ export const AdminControlCenterPage: React.FC = () => {
       </div>
 
       {/* Secondary Operations Grid: Real Consignments Audit Stream (8 cols) & Driver Fleet Board (4 cols) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
         <div className="lg:col-span-8 flex flex-col gsap-dashboard-panel">
           <RecentActivityStream items={formattedActivities.length > 0 ? formattedActivities : undefined} />
         </div>
