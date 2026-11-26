@@ -3,12 +3,12 @@ gsd_state_version: "1.0"
 milestone: v11
 current_phase: 31
 current_phase_name: Interface Unslopping & Design System Polish
-status: Awaiting next milestone
-stopped_at: Phase 30 complete — all phases complete
-last_updated: "2026-11-26T13:51:33.528Z"
-last_activity: 2026-11-25
-last_activity_desc: Milestone v11 completed and archived
-state_head: 9b65441e7428165b97617631b42c9f1106e2e54b
+status: executing
+stopped_at: Completed 31-01-PLAN.md
+last_updated: "2026-11-26T14:04:00.000Z"
+last_activity: 2026-11-26
+last_activity_desc: Phase 31 Plan 01 complete (AdminHeader & AdminSidebar unslopping)
+state_head: fd23ddf3011287e451484aa980e19a40b7a2fb0f
 progress:
   total_phases: 5
   completed_phases: 11
@@ -24,14 +24,14 @@ milestone_status: in_progress
 See: .planning/PROJECT.md (updated 2026-11-22 after v10 milestone)
 
 **Core value:** Calculate fuel-optimal, traffic-aware delivery routes end-to-end across dispatchers and field drivers while maintaining strict operational data integrity, real-time synchronization, and honest production telemetry.
-**Current focus:** Phase 30 — Production Performance, Core Web Vitals (CLS & Speed Index), Accessibility & Agentic Standards
+**Current focus:** Phase 31 — Interface Unslopping & Design System Polish
 
 ## Current Position
 
-Phase: 31 (Interface Unslopping & Design System Polish) — READY TO EXECUTE
-Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-11-25 — Milestone v11 completed and archived
+Phase: 31 (Interface Unslopping & Design System Polish) — EXECUTING
+Plan: 2 of 2
+Status: Executing Phase 31
+Last activity: 2026-11-26 — Phase 31 Plan 01 complete (AdminHeader & AdminSidebar unslopping)
 
 ## Performance Metrics
 
@@ -76,12 +76,19 @@ Last activity: 2026-11-25 — Milestone v11 completed and archived
 | Phase 29 P02 | 18m | 2 tasks | 16 files |
 | Phase 30 P01 | 15m | 2 tasks | 6 files |
 | Phase 30 P02 | 18m | 3 tasks | 12 files |
+| Phase 31 P01 | 8m | 2 tasks | 4 files |
 
 ## Accumulated Context
 
 ### Decisions
 
 Full architectural decision log archived to `.planning/PROJECT.md` and `.planning/milestones/v10-ROADMAP.md`.
+
+**Phase 31 Decisions:**
+- [Phase 31]: D-01: AdminHeader renders unified high-contrast solid SmartRoute wordmark without multi-hue split gradient spans.
+- [Phase 31]: D-02: Normalize Lucide icons across AdminHeader and AdminSidebar to explicit strokeWidth={1.5} and standardized 14px / 18px bounding box geometry.
+- [Phase 31]: D-03: Microcopy in AdminHeader role/demo tags and AdminSidebar section headers converted to clean sentence-case subtle pills, eliminating uppercase tracked typography.
+- [Phase 31]: D-04: Enforce concentric nested radius formula (rounded-md 6px buttons inside rounded-xl 12px container) and 36px (h-9) row density in AdminSidebar with hairline emerald active indicators.
 
 **Phase 30 Decisions:**
 - [Phase 30]: D-01: Stationary reserved skeleton card in CurrentRouteCard replacing collapsing null return with matching 290px min-height, 4-cell metric grid placeholders, and pulsed wireframe.
