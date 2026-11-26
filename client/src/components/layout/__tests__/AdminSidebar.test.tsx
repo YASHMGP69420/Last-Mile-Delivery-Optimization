@@ -96,4 +96,36 @@ describe('AdminSidebar Hover-Expand & Retract (Quick Task)', () => {
     fireEvent.click(signOutBtn);
     expect(mockLogout).toHaveBeenCalledTimes(1);
   });
+
+  it('standardizes nav link density (h-9, rounded-md) and icon stroke width 1.5', () => {
+    const { container } = renderComponent();
+
+    const routeLink = screen.getByRole('link', { name: /Route Optimizer/i });
+    expect(routeLink.className).toContain('h-9');
+    expect(routeLink.className).toContain('rounded-md');
+    expect(routeLink.className).not.toContain('h-10');
+    expect(routeLink.className).not.toContain('rounded-xl');
+
+    const signOutBtn = screen.getByRole('button', { name: /Sign Out/i });
+    expect(signOutBtn.className).toContain('h-9');
+    expect(signOutBtn.className).toContain('rounded-md');
+
+    // All SVGs should render stroke-width="1.5"
+    const svgs = container.querySelectorAll('aside svg');
+    expect(svgs.length).toBeGreaterThan(0);
+    svgs.forEach((svg) => {
+      expect(svg.getAttribute('stroke-width')).toBe('1.5');
+    });
+  });
+
+  it('renders clean sentence-case section headers when expanded', () => {
+    renderComponent();
+
+    const sidebar = screen.getByTestId('admin-sidebar');
+    fireEvent.mouseEnter(sidebar);
+
+    expect(screen.getByText('Overview')).toBeInTheDocument();
+    expect(screen.getByText('Operations')).toBeInTheDocument();
+    expect(screen.getByText('System')).toBeInTheDocument();
+  });
 });
