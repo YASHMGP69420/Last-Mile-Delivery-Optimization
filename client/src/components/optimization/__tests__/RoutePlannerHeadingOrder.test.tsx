@@ -63,12 +63,12 @@ describe('AdminHeader Semantic Headings & WCAG Contrast (D-07, D-08)', () => {
 
     const demoBadge = screen.getByText('Demo');
     expect(demoBadge).toBeInTheDocument();
-    expect(demoBadge.className).toContain('bg-amber-100');
-    expect(demoBadge.className).toContain('text-amber-900');
-    expect(demoBadge.className).toContain('dark:bg-amber-950/80');
-    expect(demoBadge.className).toContain('dark:text-amber-200');
-    expect(demoBadge.className).toContain('border-amber-300');
-    expect(demoBadge.className).toContain('dark:border-amber-700');
+    expect(demoBadge.className).toContain('bg-amber-50');
+    expect(demoBadge.className).toContain('text-amber-800');
+    expect(demoBadge.className).toContain('dark:bg-amber-950/60');
+    expect(demoBadge.className).toContain('dark:text-amber-300');
+    expect(demoBadge.className).toContain('border-amber-200');
+    expect(demoBadge.className).toContain('dark:border-amber-800');
   });
 });
 
