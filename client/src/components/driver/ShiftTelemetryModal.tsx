@@ -170,15 +170,15 @@ export const ShiftTelemetryModal: React.FC<ShiftTelemetryModalProps> = ({
       aria-modal="true"
       aria-labelledby="shift-telemetry-title"
     >
-      <div className="w-full max-w-md bg-surface-lowest dark:bg-obsidian-900 border border-outline-variant/60 dark:border-obsidian-750 rounded-2xl shadow-2xl p-5 space-y-4">
+      <div className="w-full max-w-md bg-surface-lowest dark:bg-obsidian-900 border border-outline-variant/60 dark:border-obsidian-750 rounded-xl shadow-2xl p-4 space-y-3.5">
         <div className="flex items-start justify-between gap-2 pb-3 border-b border-outline-variant/40 dark:border-obsidian-750">
           <div>
-            <h3 id="shift-telemetry-title" className="text-sm font-bold text-on-surface dark:text-white">
+            <h3 id="shift-telemetry-title" className="text-sm font-semibold text-on-surface dark:text-white">
               {mode === 'START'
-                ? 'Start Shift — Odometer & Fuel/Charge Log'
-                : 'End Shift — Closing Odometer & Fuel/Charge'}
+                ? 'Start shift — odometer & fuel/charge log'
+                : 'End shift — closing odometer & fuel/charge'}
             </h3>
-            <p className="text-[11px] text-on-surface-variant dark:text-slate-400 mt-0.5">
+            <p className="text-[11px] text-on-surface-variant dark:text-zinc-400 mt-0.5">
               {vehicleLabel
                 ? `${vehicleLabel}${vehicleModelLabel ? ` • ${vehicleModelLabel}` : ''} (${vehicle?.fuelType || 'Vehicle'})`
                 : 'Log vehicle telemetry to track usage and route savings.'}
@@ -187,15 +187,15 @@ export const ShiftTelemetryModal: React.FC<ShiftTelemetryModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-low dark:hover:bg-obsidian-800"
+            className="p-1.5 rounded-md text-on-surface-variant hover:bg-surface-low dark:hover:bg-obsidian-800 transition-colors"
             aria-label="Close modal"
           >
-            <X className="w-4 h-4" />
+            <X className="w-4 h-4" strokeWidth={1.5} />
           </button>
         </div>
 
         {promptHint && (
-          <div className="p-2.5 rounded-lg bg-primary/10 border border-primary/25 text-xs text-primary dark:text-emerald-300 font-medium">
+          <div className="p-2.5 rounded-md bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-700 dark:text-emerald-300 font-medium">
             {promptHint}
           </div>
         )}
@@ -203,38 +203,38 @@ export const ShiftTelemetryModal: React.FC<ShiftTelemetryModalProps> = ({
         {activeError && (
           <div
             role="alert"
-            className="p-2.5 rounded-lg bg-red-500/10 border border-red-500/30 text-xs text-red-600 dark:text-red-400 flex items-center gap-2"
+            className="p-2.5 rounded-md bg-red-500/10 border border-red-500/20 text-xs text-red-600 dark:text-red-400 flex items-center gap-2"
           >
-            <AlertTriangle className="w-4 h-4 shrink-0" />
+            <AlertTriangle className="w-4 h-4 shrink-0" strokeWidth={1.5} />
             <span>{activeError}</span>
           </div>
         )}
 
         {mode === 'END' && (startOdometerKm !== null || startFuelOrCharge !== null) && (
-          <div className="grid grid-cols-2 gap-2 p-3 rounded-xl bg-surface-low dark:bg-obsidian-950/60 border border-outline-variant/40 dark:border-obsidian-750 text-xs">
+          <div className="grid grid-cols-2 gap-2 p-2.5 rounded-md bg-surface-low dark:bg-obsidian-950/60 border border-outline-variant/40 dark:border-obsidian-750 text-xs">
             <div>
-              <span className="text-[10px] uppercase text-on-surface-variant block">Start Odometer</span>
-              <span className="font-mono font-bold text-on-surface dark:text-white">
+              <span className="text-[11px] text-on-surface-variant block">Start odometer</span>
+              <span className="font-mono tabular-nums font-semibold text-on-surface dark:text-white">
                 {startOdometerKm !== null ? `${startOdometerKm} km` : '—'}
               </span>
             </div>
             <div>
-              <span className="text-[10px] uppercase text-on-surface-variant block">
-                Start {isElectric ? 'Charge' : 'Fuel'}
+              <span className="text-[11px] text-on-surface-variant block">
+                Start {isElectric ? 'charge' : 'fuel'}
               </span>
-              <span className="font-mono font-bold text-on-surface dark:text-white">
+              <span className="font-mono tabular-nums font-semibold text-on-surface dark:text-white">
                 {startFuelOrCharge !== null ? `${startFuelOrCharge} ${unitLabel}` : '—'}
               </span>
             </div>
           </div>
         )}
 
-        <form onSubmit={handleFormSubmit} className="space-y-3.5">
+        <form onSubmit={handleFormSubmit} className="space-y-3">
           {hasVehicle ? (
             <>
               <Input
                 id="shift-odometer-km"
-                label={mode === 'START' ? 'Current Odometer Reading (km)' : 'Closing Odometer Reading (km)'}
+                label={mode === 'START' ? 'Current odometer reading (km)' : 'Closing odometer reading (km)'}
                 type="number"
                 step="0.1"
                 min={0}
@@ -249,7 +249,7 @@ export const ShiftTelemetryModal: React.FC<ShiftTelemetryModalProps> = ({
                 helperText={
                   lastRecordedOdo !== null ? `Last recorded: ${lastRecordedOdo} km` : undefined
                 }
-                leftIcon={<Gauge className="w-4 h-4" />}
+                leftIcon={<Gauge className="w-4 h-4" strokeWidth={1.5} />}
               />
 
               <Input
@@ -257,11 +257,11 @@ export const ShiftTelemetryModal: React.FC<ShiftTelemetryModalProps> = ({
                 label={
                   isElectric
                     ? mode === 'START'
-                      ? 'Remaining Battery Charge (%)'
-                      : 'Closing Battery Charge (%)'
+                      ? 'Remaining battery charge (%)'
+                      : 'Closing battery charge (%)'
                     : mode === 'START'
-                      ? 'Fuel Remaining (Litres)'
-                      : 'Closing Fuel Remaining (Litres)'
+                      ? 'Fuel remaining (litres)'
+                      : 'Closing fuel remaining (litres)'
                 }
                 type="number"
                 step={isElectric ? '1' : '0.1'}
@@ -287,7 +287,7 @@ export const ShiftTelemetryModal: React.FC<ShiftTelemetryModalProps> = ({
                     : undefined
                 }
                 leftIcon={
-                  isElectric ? <BatteryCharging className="w-4 h-4" /> : <Fuel className="w-4 h-4" />
+                  isElectric ? <BatteryCharging className="w-4 h-4" strokeWidth={1.5} /> : <Fuel className="w-4 h-4" strokeWidth={1.5} />
                 }
               />
             </>
@@ -301,9 +301,9 @@ export const ShiftTelemetryModal: React.FC<ShiftTelemetryModalProps> = ({
           {showRefuelWarning && (
             <div
               role="status"
-              className="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-xs text-amber-700 dark:text-amber-300 flex items-start gap-2"
+              className="p-2.5 rounded-md bg-amber-500/10 border border-amber-500/20 text-xs text-amber-700 dark:text-amber-300 flex items-start gap-2"
             >
-              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" strokeWidth={1.5} />
               <span>
                 Closing {isElectric ? 'charge' : 'fuel'} ({parsedFuel} {unitLabel}) exceeds shift start ({startFuelOrCharge} {unitLabel}). You may still submit if this reflects a mid-shift {isElectric ? 'recharge' : 'refuel'}.
               </span>
@@ -311,7 +311,7 @@ export const ShiftTelemetryModal: React.FC<ShiftTelemetryModalProps> = ({
           )}
 
           {mode === 'END' && (previewDrivenKm !== null || previewUsedFuel !== null) && (
-            <div className="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/25 text-xs flex items-center justify-between font-mono text-emerald-700 dark:text-emerald-300">
+            <div className="p-2.5 rounded-md bg-emerald-500/10 border border-emerald-500/20 text-xs flex items-center justify-between font-mono tabular-nums text-emerald-700 dark:text-emerald-300">
               <span>Distance: {previewDrivenKm ?? 0} km</span>
               <span>
                 Used: {previewUsedFuel ?? 0} {unitLabel}
@@ -323,9 +323,9 @@ export const ShiftTelemetryModal: React.FC<ShiftTelemetryModalProps> = ({
             <div className="space-y-1">
               <label
                 htmlFor="handover-notes-input"
-                className="block text-xs font-semibold text-amber-600 dark:text-amber-400"
+                className="block text-xs font-medium text-amber-600 dark:text-amber-400"
               >
-                Handover Notes Required (Incomplete Stops Remain)
+                Handover notes required (incomplete stops remain)
               </label>
               <textarea
                 id="handover-notes-input"
@@ -334,7 +334,7 @@ export const ShiftTelemetryModal: React.FC<ShiftTelemetryModalProps> = ({
                 value={handoverNotes}
                 onChange={(e) => setHandoverNotes(e.target.value)}
                 placeholder="e.g. Staged remaining packages at Rasulgarh Hub Bay 2."
-                className="w-full p-3 rounded-xl bg-surface-low dark:bg-obsidian-950 border border-outline-variant/60 dark:border-obsidian-700 text-xs text-on-surface focus:outline-none focus:ring-2 focus:ring-primary"
+                className="w-full p-2.5 rounded-md bg-surface-low dark:bg-obsidian-950 border border-outline-variant/60 dark:border-obsidian-700 text-xs text-on-surface focus:outline-none focus:ring-1 focus:ring-emerald-500"
               />
             </div>
           )}
@@ -349,7 +349,7 @@ export const ShiftTelemetryModal: React.FC<ShiftTelemetryModalProps> = ({
               variant={mode === 'START' ? 'primary' : 'danger'}
               isLoading={isSubmitting}
             >
-              {mode === 'START' ? 'Save & Clock In' : 'Save Usage & Clock Out'}
+              {mode === 'START' ? 'Save & clock in' : 'Save usage & clock out'}
             </Button>
           </div>
         </form>

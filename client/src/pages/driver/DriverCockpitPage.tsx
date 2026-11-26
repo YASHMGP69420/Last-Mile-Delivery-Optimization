@@ -326,44 +326,44 @@ export const DriverCockpitPage: React.FC = () => {
   const isDemoUser = Boolean(user?.isDemoData || user?.email?.toLowerCase().endsWith('@smartroute.local'));
 
   return (
-    <div ref={cockpitRef} className="flex-1 min-h-0 overflow-y-auto smooth-scroll overscroll-y-contain w-full max-w-7xl mx-auto p-4 md:p-6 pb-24 space-y-4 md:space-y-6 select-none">
+    <div ref={cockpitRef} className="flex-1 min-h-0 overflow-y-auto smooth-scroll overscroll-y-contain w-full max-w-7xl mx-auto p-4 md:p-6 pb-20 space-y-4 select-none">
       {isDemoUser && (
         <div
           data-testid="demo-handheld-banner"
           role="status"
-          className="sticky top-0 z-40 bg-amber-500/15 border-b border-amber-500/30 text-amber-800 dark:text-amber-200 px-3 py-1.5 text-xs font-bold flex items-center justify-center gap-2 shadow-xs backdrop-blur-xs rounded-lg"
+          className="sticky top-0 z-40 bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-300 px-3 py-1.5 text-xs font-medium flex items-center justify-center gap-2 shadow-xs backdrop-blur-xs rounded-lg"
         >
-          <AlertTriangle className="shrink-0 w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+          <AlertTriangle className="shrink-0 w-3.5 h-3.5 text-amber-600 dark:text-amber-400" strokeWidth={1.5} />
           <span>Demo Driver Session — Simulated Handheld</span>
         </div>
       )}
       {lastNotification && (
-        <div data-testid="driver-notification" className="p-3 rounded-xl bg-primary/20 border border-primary/40 text-on-surface flex items-center justify-between">
+        <div data-testid="driver-notification" className="p-3 rounded-lg bg-surface-low dark:bg-obsidian-850 border border-outline-variant/60 dark:border-obsidian-750 text-on-surface flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="font-semibold text-sm">{lastNotification.title}</span>
+            <span className="font-medium text-xs sm:text-sm">{lastNotification.title}</span>
             <span className="text-xs text-on-surface-variant">{lastNotification.message}</span>
           </div>
-          <button onClick={clearNotification} className="text-xs text-primary font-bold">Dismiss</button>
+          <button onClick={clearNotification} className="text-xs text-emerald-600 dark:text-emerald-400 font-medium">Dismiss</button>
         </div>
       )}
-      <div className="md:grid md:grid-cols-12 md:gap-6 space-y-4 md:space-y-0">
+      <div className="md:grid md:grid-cols-12 md:gap-4 space-y-4 md:space-y-0">
         {/* 1. Tactical Status & Quick Tools Bar */}
         <div className="md:col-span-12">
-          <div className="gsap-cockpit-card flex items-center justify-between gap-2 px-1">
+          <div className="gsap-cockpit-card flex items-center justify-between gap-2 px-0.5">
             {/* Left: Shift Duty Indicator & Active Route Code */}
             <div className="flex items-center gap-2">
               <span
-                className={`px-2.5 py-1 rounded-[4px] text-[11px] font-bold uppercase font-mono tracking-wider border border-outline-variant/80 dark:border-obsidian-750 bg-surface-low dark:bg-obsidian-850 border-l-[3px] ${
+                className={`px-2.5 py-1 rounded-md text-[11px] font-mono font-medium border ${
                   shift?.status === 'IN_PROGRESS'
-                    ? 'border-l-primary text-on-surface dark:text-zinc-100'
-                    : 'border-l-zinc-400 dark:border-l-zinc-500 text-on-surface-variant dark:text-zinc-300'
+                    ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                    : 'border-outline-variant/60 dark:border-obsidian-750 bg-surface-low dark:bg-obsidian-850 text-on-surface-variant'
                 }`}
               >
                 {shift?.status === 'IN_PROGRESS' ? 'On Duty' : 'Off Duty'}
               </span>
 
               {routeData && (
-                <span className="text-[11px] font-mono font-semibold text-on-surface-variant">
+                <span className="text-[11px] font-mono tabular-nums font-medium text-on-surface-variant">
                   {routeData.routeCode ? `${routeData.routeCode} ` : ''}{String(routeData._id || routeData.id || '').slice(-8)}
                 </span>
               )}
@@ -378,19 +378,19 @@ export const DriverCockpitPage: React.FC = () => {
                   onClick={handleStartShift}
                   disabled={isVehicleBlocked}
                   isLoading={isShiftActionLoading}
-                  className="text-xs px-3 min-h-[44px] rounded-lg inline-flex items-center justify-center"
+                  className="text-xs px-3 min-h-[44px] rounded-lg inline-flex items-center justify-center font-medium"
                 >
-                  Clock In
+                  Clock in
                 </Button>
               )}
               <button
                 type="button"
                 onClick={() => navigate('/driver/support')}
-                className="spring-press flex items-center gap-1.5 px-3 min-h-[44px] rounded-lg bg-surface-lowest dark:bg-obsidian-850 hover:bg-surface-low border border-outline-variant dark:border-obsidian-750 text-on-surface text-xs font-semibold"
+                className="flex items-center gap-1.5 px-3 min-h-[44px] rounded-lg bg-surface-lowest dark:bg-obsidian-850 hover:bg-surface-low border border-outline-variant/60 dark:border-obsidian-750 text-on-surface text-xs font-medium transition-colors"
                 title="Dispatch Support & Report Issue"
                 aria-label="Open dispatch support and issue reporting"
               >
-                <LifeBuoy className="w-4 h-4 text-primary" />
+                <LifeBuoy className="w-4 h-4 text-emerald-600 dark:text-emerald-400" strokeWidth={1.5} />
                 <span>Support</span>
               </button>
             </div>
@@ -403,16 +403,16 @@ export const DriverCockpitPage: React.FC = () => {
             <div
               role="alert"
               data-guard="VEHICLE_UNAVAILABLE_FOR_SHIFT"
-              className="gsap-cockpit-card p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-red-600 dark:text-red-400 flex items-start gap-2.5"
+              className="gsap-cockpit-card p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-xs text-red-600 dark:text-red-400 flex items-start gap-2.5"
             >
-              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" strokeWidth={1.5} />
               <div>
-                <p className="font-bold">
-                  Vehicle Unavailable ({String(vehicle?.status || '').toUpperCase()})
+                <p className="font-semibold">
+                  Vehicle unavailable ({String(vehicle?.status || '').toLowerCase()})
                 </p>
                 <p className="mt-0.5 opacity-90">
                   Assigned vehicle {vehicle?.registrationNumber || ''} is currently marked{' '}
-                  {String(vehicle?.status || '').toUpperCase()}. Clock In is blocked until Fleet Operations clears the vehicle.
+                  {String(vehicle?.status || '').toLowerCase()}. Clock in is blocked until fleet operations clears the vehicle.
                 </p>
               </div>
             </div>
@@ -423,15 +423,15 @@ export const DriverCockpitPage: React.FC = () => {
           <div className="md:col-span-12">
             <div
               role="status"
-              className="gsap-cockpit-card p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-700 dark:text-amber-300 flex items-center justify-between gap-3"
+              className="gsap-cockpit-card p-3 rounded-lg bg-amber-500/10 border border-amber-500/20 text-xs text-amber-700 dark:text-amber-300 flex items-center justify-between gap-3"
             >
               <div className="flex items-start gap-2.5 min-w-0">
-                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" strokeWidth={1.5} />
                 <div>
-                  <p className="font-bold">
+                  <p className="font-semibold">
                     {!dashboardData?.latestChecklist
-                      ? "Today's Pre-Trip Inspection Missing"
-                      : `Pre-Trip Inspection ${String(dashboardData.latestChecklist.status || '').replace('_', ' ')}`}
+                      ? "Pre-trip inspection missing"
+                      : `Pre-trip inspection ${String(dashboardData.latestChecklist.status || '').toLowerCase().replace('_', ' ')}`}
                   </p>
                   <p className="mt-0.5 opacity-90">
                     Complete today's roadworthiness inspection before starting deliveries.
@@ -443,9 +443,9 @@ export const DriverCockpitPage: React.FC = () => {
                 size="sm"
                 variant="outline"
                 onClick={() => navigate('/driver/vehicle-check')}
-                className="shrink-0 text-xs border-amber-500/40 text-amber-800 dark:text-amber-200 hover:bg-amber-500/15"
+                className="shrink-0 text-xs border-amber-500/30 text-amber-800 dark:text-amber-200 hover:bg-amber-500/10 rounded-md font-medium"
               >
-                Inspect Now
+                Inspect now
               </Button>
             </div>
           </div>
@@ -454,14 +454,14 @@ export const DriverCockpitPage: React.FC = () => {
         {/* 3. Action Notice Alert */}
         {actionNotice && (
           <div className="md:col-span-12">
-            <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs font-semibold text-emerald-600 dark:text-emerald-400 flex items-center justify-between" role="status">
+            <div className="p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-xs font-medium text-emerald-600 dark:text-emerald-400 flex items-center justify-between" role="status">
               <span>{actionNotice}</span>
               <button
                 onClick={() => setActionNotice(null)}
                 className="p-1 opacity-70 hover:opacity-100 transition-opacity"
                 aria-label="Dismiss operational notice"
               >
-                <X className="w-4 h-4" />
+                <X className="w-4 h-4" strokeWidth={1.5} />
               </button>
             </div>
           </div>
@@ -516,14 +516,14 @@ export const DriverCockpitPage: React.FC = () => {
               />
             ) : allStopsCompleted ? (
               <div className="p-6 rounded-xl bg-surface-lowest dark:bg-obsidian-900 border border-outline-variant/60 dark:border-obsidian-750 text-center space-y-3">
-                <div className="w-12 h-12 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto">
-                  <CheckCircle2 className="w-6 h-6 stroke-[2]" />
+                <div className="w-10 h-10 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto">
+                  <CheckCircle2 className="w-5 h-5" strokeWidth={1.5} />
                 </div>
                 <div>
                   <h2 className="text-sm font-semibold text-on-surface dark:text-white">
-                    All Assigned Deliveries Completed
+                    All assigned deliveries completed
                   </h2>
-                  <p className="text-xs text-on-surface-variant dark:text-slate-400 mt-1 max-w-xs mx-auto">
+                  <p className="text-xs text-on-surface-variant dark:text-zinc-400 mt-1 max-w-xs mx-auto">
                     Please return the vehicle to Rasulgarh Logistics Hub depot bay.
                   </p>
                 </div>
@@ -531,18 +531,18 @@ export const DriverCockpitPage: React.FC = () => {
                   href={buildNavigationUrl({ destination: [20.2961, 85.8645] })}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary text-white text-xs font-semibold hover:bg-primary-hover"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-600 text-white text-xs font-medium hover:bg-emerald-700 transition-colors"
                 >
-                  <Navigation className="w-3.5 h-3.5" />
-                  <span>Navigate to Depot</span>
+                  <Navigation className="w-3.5 h-3.5" strokeWidth={1.5} />
+                  <span>Navigate to depot</span>
                 </a>
               </div>
             ) : (
               <div className="p-6 rounded-xl bg-surface-lowest dark:bg-obsidian-900 border border-outline-variant/60 dark:border-obsidian-750 text-center space-y-3">
-                <Package className="w-8 h-8 text-on-surface-variant/40 mx-auto" />
+                <Package className="w-7 h-7 text-on-surface-variant/40 mx-auto" strokeWidth={1.5} />
                 <div>
-                  <h3 className="text-sm font-semibold text-on-surface dark:text-white">No Active Route Dispatched</h3>
-                  <p className="text-xs text-on-surface-variant dark:text-slate-400 mt-0.5 max-w-xs mx-auto">
+                  <h3 className="text-sm font-semibold text-on-surface dark:text-white">No active route dispatched</h3>
+                  <p className="text-xs text-on-surface-variant dark:text-zinc-400 mt-0.5 max-w-xs mx-auto">
                     An optimized delivery route will be dispatched by fleet operations.
                   </p>
                 </div>
@@ -552,18 +552,18 @@ export const DriverCockpitPage: React.FC = () => {
                     size="sm"
                     onClick={() => refreshAll()}
                     isLoading={isLoading}
-                    className="text-xs"
+                    className="text-xs font-medium rounded-lg"
                   >
-                    <RotateCw className="w-3.5 h-3.5 mr-1" /> Check for New Route
+                    <RotateCw className="w-3.5 h-3.5 mr-1" strokeWidth={1.5} /> Check for new route
                   </Button>
                   <Button
                     variant="secondary"
                     size="sm"
                     onClick={handleClaimRoute}
                     isLoading={isClaiming}
-                    className="text-xs"
+                    className="text-xs font-medium rounded-lg"
                   >
-                    <Package className="w-3.5 h-3.5 mr-1" /> Claim Available Route
+                    <Package className="w-3.5 h-3.5 mr-1" strokeWidth={1.5} /> Claim available route
                   </Button>
                 </div>
                 {shift?.status !== 'IN_PROGRESS' && (
@@ -573,9 +573,9 @@ export const DriverCockpitPage: React.FC = () => {
                     onClick={handleStartShift}
                     disabled={isVehicleBlocked}
                     isLoading={isShiftActionLoading}
-                    className="mt-2"
+                    className="mt-2 font-medium rounded-lg text-xs"
                   >
-                    Clock In & Start Shift
+                    Clock in & start shift
                   </Button>
                 )}
               </div>
@@ -586,15 +586,15 @@ export const DriverCockpitPage: React.FC = () => {
           {stops.length > 0 && (
             <div data-testid="driver-stops" className="gsap-cockpit-card p-4 rounded-xl bg-surface-lowest dark:bg-obsidian-900 border border-outline-variant/60 dark:border-obsidian-750 space-y-3">
               <div className="flex items-center justify-between pb-2 border-b border-outline-variant/40 dark:border-obsidian-750">
-                <span className="text-xs font-semibold text-on-surface dark:text-white uppercase tracking-wider font-mono">
-                  {upcomingStops.length > 0 ? `Next in Queue (${upcomingStops.length})` : `Route Stops (${stops.length})`}
+                <span className="text-xs font-medium text-on-surface dark:text-zinc-200 font-mono">
+                  {upcomingStops.length > 0 ? `Next in queue (${upcomingStops.length})` : `Route stops (${stops.length})`}
                 </span>
                 <button
                   onClick={() => navigate('/driver/deliveries')}
-                  className="text-xs text-primary dark:text-emerald-400 font-semibold hover:underline inline-flex items-center gap-0.5"
+                  className="text-xs text-emerald-600 dark:text-emerald-400 font-medium hover:underline inline-flex items-center gap-0.5"
                 >
-                  <span>Full Manifest</span>
-                  <ChevronRight className="w-3.5 h-3.5" />
+                  <span>Full manifest</span>
+                  <ChevronRight className="w-3.5 h-3.5" strokeWidth={1.5} />
                 </button>
               </div>
 
@@ -602,14 +602,14 @@ export const DriverCockpitPage: React.FC = () => {
                 {(upcomingStops.length > 0 ? upcomingStops : stops).slice(0, 4).map((stop, idx) => (
                   <div
                     key={stop.deliveryId || idx}
-                    className="p-2.5 rounded-lg bg-surface-low dark:bg-obsidian-950/60 border border-outline-variant/40 dark:border-obsidian-750 flex items-center justify-between gap-3 text-xs"
+                    className="p-2.5 rounded-md bg-surface-low dark:bg-obsidian-950/60 border border-outline-variant/40 dark:border-obsidian-750 flex items-center justify-between gap-3 text-xs"
                   >
                     <div className="flex items-center gap-2.5 overflow-hidden">
-                      <span className="w-6 h-6 rounded-lg bg-surface-lowest font-bold text-[11px] text-on-surface font-mono flex items-center justify-center border border-outline-variant/60 shrink-0">
+                      <span className="w-6 h-6 rounded-md bg-surface-lowest dark:bg-obsidian-900 font-medium text-[11px] text-on-surface font-mono tabular-nums flex items-center justify-center border border-outline-variant/60 dark:border-obsidian-750 shrink-0">
                         {currentStopIndex + 2 + idx}
                       </span>
                       <div className="truncate">
-                        <span className="font-semibold text-on-surface block truncate">
+                        <span className="font-medium text-on-surface block truncate">
                           {stop.delivery?.recipientName || stop.recipientName || 'Recipient'}
                         </span>
                         <span className="text-[11px] text-on-surface-variant truncate block">
@@ -620,7 +620,7 @@ export const DriverCockpitPage: React.FC = () => {
 
                     {(stop.estimatedArrival || stop.eta) && (
                       <div className="shrink-0 text-right">
-                        <span className="font-mono text-[11px] text-on-surface-variant font-medium block">
+                        <span className="font-mono tabular-nums text-[11px] text-on-surface-variant font-medium block">
                           {stop.estimatedArrival || stop.eta}
                         </span>
                       </div>

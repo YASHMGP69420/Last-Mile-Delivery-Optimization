@@ -90,7 +90,7 @@ export const CurrentStopHeroCard: React.FC<CurrentStopProps> = ({
   };
 
   return (
-    <div data-testid="current-route" data-status={stop.status} className="bg-surface-lowest dark:bg-obsidian-900 rounded-xl p-5 border border-outline-variant/60 dark:border-obsidian-750 flex flex-col justify-between space-y-4 transition-colors">
+    <div data-testid="current-route" data-status={stop.status} className="bg-surface-lowest dark:bg-obsidian-900 rounded-xl p-4 border border-outline-variant/60 dark:border-obsidian-750 flex flex-col justify-between space-y-3.5 transition-colors">
       {/* 1. Top Identity Row: Step Counter & Priority Pills */}
       <div className="flex items-center justify-between gap-3">
         <div
@@ -99,11 +99,11 @@ export const CurrentStopHeroCard: React.FC<CurrentStopProps> = ({
           onClick={() => setIsPodOpen(true)}
           className="flex items-center gap-2 cursor-pointer"
         >
-          <span data-testid="route-progress" className="px-2.5 py-1 rounded-md text-xs font-semibold font-mono bg-primary text-white">
+          <span data-testid="route-progress" className="px-2.5 py-1 rounded-md text-xs font-semibold font-mono tabular-nums bg-emerald-600 text-white">
             {currentStopIndex}/{totalStops}
           </span>
           {stop.orderReference && (
-            <span className="text-xs font-mono font-medium text-on-surface-variant dark:text-slate-400">
+            <span className="text-xs font-mono font-medium text-on-surface-variant dark:text-zinc-400">
               #{stop.orderReference}
             </span>
           )}
@@ -112,20 +112,20 @@ export const CurrentStopHeroCard: React.FC<CurrentStopProps> = ({
         {/* Priority & Status Micro-Tags */}
         <div className="flex items-center gap-1.5">
           {isColdChain && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] text-[10px] font-mono uppercase tracking-wider font-semibold bg-surface-low dark:bg-obsidian-850 text-on-surface dark:text-sky-200 border border-outline-variant/80 dark:border-obsidian-750 border-l-[3px] border-l-sky-400">
-              <Snowflake className="w-3 h-3 text-sky-400" />
-              Cold Chain
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-mono font-medium bg-surface-low dark:bg-obsidian-850 text-on-surface dark:text-sky-200 border border-outline-variant/80 dark:border-obsidian-750">
+              <Snowflake className="w-3 h-3 text-sky-400" strokeWidth={1.5} />
+              Cold chain
             </span>
           )}
           {isUrgent && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] text-[10px] font-mono uppercase tracking-wider font-semibold bg-surface-low dark:bg-obsidian-850 text-on-surface dark:text-amber-200 border border-outline-variant/80 dark:border-obsidian-750 border-l-[3px] border-l-amber-500">
-              <Zap className="w-3 h-3 text-amber-500" />
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-mono font-medium bg-surface-low dark:bg-obsidian-850 text-on-surface dark:text-amber-200 border border-outline-variant/80 dark:border-obsidian-750">
+              <Zap className="w-3 h-3 text-amber-500" strokeWidth={1.5} />
               Urgent
             </span>
           )}
           {isArrived && (
-            <span className="px-2 py-0.5 rounded-[4px] text-[10px] font-mono uppercase tracking-wider font-semibold bg-surface-low dark:bg-obsidian-850 text-on-surface dark:text-zinc-100 border border-outline-variant/80 dark:border-obsidian-750 border-l-[3px] border-l-primary">
-              At Stop
+            <span className="px-2 py-0.5 rounded-md text-[11px] font-mono font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+              At stop
             </span>
           )}
         </div>
@@ -135,11 +135,11 @@ export const CurrentStopHeroCard: React.FC<CurrentStopProps> = ({
       <div className="space-y-2">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 className="text-lg sm:text-xl font-bold text-on-surface tracking-tight">
+            <h2 className="text-base sm:text-lg font-semibold text-on-surface tracking-tight">
               {stop.recipientName || 'Customer Consignment'}
             </h2>
             <div className="flex items-center gap-2 text-xs text-on-surface-variant mt-0.5">
-              <MapPin className="w-3.5 h-3.5 text-primary shrink-0" />
+              <MapPin className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" strokeWidth={1.5} />
               <span className="font-medium text-on-surface">
                 {formatAddress(stop.address) || 'Bhubaneswar Urban Delivery Zone'}
               </span>
@@ -150,30 +150,30 @@ export const CurrentStopHeroCard: React.FC<CurrentStopProps> = ({
           {phoneUrl && (
             <a
               href={phoneUrl}
-              className="w-11 h-11 rounded-2xl bg-surface-low hover:bg-surface-container border border-outline-variant/60 flex items-center justify-center text-primary transition-colors shadow-sm shrink-0"
+              className="w-10 h-10 rounded-lg bg-surface-low dark:bg-obsidian-850 hover:bg-surface-container border border-outline-variant/60 dark:border-obsidian-750 flex items-center justify-center text-on-surface transition-colors shrink-0"
               title="Call Recipient"
             >
-              <Phone className="w-5 h-5 stroke-[2.2]" />
+              <Phone className="w-4 h-4" strokeWidth={1.5} />
             </a>
           )}
         </div>
 
         {/* Operational Metadata Strip: Weight, Zone, ETA */}
-        <div className="flex flex-wrap items-center gap-3 pt-2 text-xs text-on-surface-variant font-mono">
+        <div className="flex flex-wrap items-center gap-2 pt-1 text-xs text-on-surface-variant font-mono tabular-nums">
           {stop.weightKg && (
-            <div className="flex items-center gap-1 bg-surface-low px-2.5 py-1 rounded-lg border border-outline-variant/40">
-              <Package className="w-3.5 h-3.5 text-on-surface-variant" />
+            <div className="flex items-center gap-1 bg-surface-low dark:bg-obsidian-850 px-2.5 py-1 rounded-md border border-outline-variant/40 dark:border-obsidian-750">
+              <Package className="w-3.5 h-3.5 text-on-surface-variant" strokeWidth={1.5} />
               <span>{stop.weightKg} kg</span>
             </div>
           )}
           {stop.zone && (
-            <div className="bg-surface-low px-2.5 py-1 rounded-lg border border-outline-variant/40">
+            <div className="bg-surface-low dark:bg-obsidian-850 px-2.5 py-1 rounded-md border border-outline-variant/40 dark:border-obsidian-750">
               <span>{stop.zone}</span>
             </div>
           )}
           {stop.estimatedArrival && (
-            <div className="flex items-center gap-1 bg-surface-low px-2.5 py-1 rounded-lg border border-outline-variant/40">
-              <Clock className="w-3.5 h-3.5 text-primary" />
+            <div className="flex items-center gap-1 bg-surface-low dark:bg-obsidian-850 px-2.5 py-1 rounded-md border border-outline-variant/40 dark:border-obsidian-750">
+              <Clock className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" strokeWidth={1.5} />
               <span>ETA: {stop.estimatedArrival}</span>
             </div>
           )}
@@ -186,7 +186,7 @@ export const CurrentStopHeroCard: React.FC<CurrentStopProps> = ({
       </div>
 
       {/* 3. Action Grid: Navigation + Stop Progression */}
-      <div className="space-y-2.5 pt-2 border-t border-outline-variant/40">
+      <div className="space-y-2.5 pt-2 border-t border-outline-variant/40 dark:border-obsidian-750">
         {/* Primary 1-Tap Google Maps Navigation Button */}
         <a
           href={googleMapsUrl}
@@ -197,15 +197,15 @@ export const CurrentStopHeroCard: React.FC<CurrentStopProps> = ({
               ? `Start Google Maps continuous navigation across ${remainingStops.length} remaining stops`
               : 'Start Google Maps navigation for current stop'
           }
-          className="w-full py-3.5 px-4 rounded-2xl bg-primary text-white font-bold text-sm flex items-center justify-center gap-2 shadow-emerald hover:bg-primary-hover active:scale-[0.99] transition-colors select-none"
+          className="w-full min-h-[44px] py-2.5 px-4 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-xs sm:text-sm flex items-center justify-center gap-2 active:scale-[0.99] transition-colors select-none"
         >
-          <Navigation className="w-4 h-4 stroke-[2.5]" />
+          <Navigation className="w-4 h-4" strokeWidth={1.5} />
           <span>
             {remainingStops && remainingStops.length > 1
               ? `Navigate Remaining Route (${remainingStops.length} stops)`
               : 'Start Google Maps Navigation'}
           </span>
-          <ExternalLink className="w-3.5 h-3.5 opacity-70" />
+          <ExternalLink className="w-3.5 h-3.5 opacity-70" strokeWidth={1.5} />
         </a>
 
         {/* Secondary Progression Buttons: Predictable Thumb Ergonomics */}
@@ -217,10 +217,10 @@ export const CurrentStopHeroCard: React.FC<CurrentStopProps> = ({
                 variant="outline"
                 size="md"
                 aria-label="Mark arrived at current stop"
-                className="w-full h-12 font-bold rounded-2xl border-primary text-primary hover:bg-primary/5 active:scale-[0.99] text-xs sm:text-sm"
+                className="w-full min-h-[44px] h-11 font-medium rounded-lg border-outline-variant/80 dark:border-obsidian-750 text-on-surface hover:bg-surface-low dark:hover:bg-obsidian-850 active:scale-[0.99] text-xs sm:text-sm"
                 onClick={() => onMarkArrived(stopId)}
                 isLoading={isActionLoading}
-                leftIcon={<MapPin className="w-4 h-4 text-primary shrink-0" />}
+                leftIcon={<MapPin className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" strokeWidth={1.5} />}
               >
                 Mark Arrived
               </Button>
@@ -229,10 +229,10 @@ export const CurrentStopHeroCard: React.FC<CurrentStopProps> = ({
                 variant="primary"
                 size="md"
                 aria-label="Complete delivery for current stop"
-                className="w-full h-12 font-bold rounded-2xl bg-emerald hover:bg-emerald-hover text-white shadow-emerald active:scale-[0.99] text-xs sm:text-sm"
+                className="w-full min-h-[44px] h-11 font-medium rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white active:scale-[0.99] text-xs sm:text-sm"
                 onClick={() => setIsPodOpen(true)}
                 isLoading={isActionLoading}
-                leftIcon={<CheckCircle2 className="w-4 h-4 stroke-[2.5] shrink-0" />}
+                leftIcon={<CheckCircle2 className="w-4 h-4 shrink-0" strokeWidth={1.5} />}
               >
                 Complete Stop
               </Button>
@@ -245,10 +245,10 @@ export const CurrentStopHeroCard: React.FC<CurrentStopProps> = ({
             size="md"
             aria-label="Skip current stop with operational exception"
             aria-expanded={showSkipMenu}
-            className="w-full h-12 font-semibold rounded-2xl border-outline-variant text-amber-800 dark:text-amber-300 hover:bg-amber-50/80 dark:hover:bg-amber-500/15 active:scale-[0.99] text-xs flex items-center justify-center gap-1"
+            className="w-full min-h-[44px] h-11 font-medium rounded-lg border-outline-variant/80 dark:border-obsidian-750 text-amber-700 dark:text-amber-400 hover:bg-amber-500/10 active:scale-[0.99] text-xs flex items-center justify-center gap-1"
             onClick={() => setShowSkipMenu(!showSkipMenu)}
             isLoading={isActionLoading}
-            leftIcon={<AlertTriangle className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />}
+            leftIcon={<AlertTriangle className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" strokeWidth={1.5} />}
           >
             Skip
           </Button>
@@ -256,16 +256,16 @@ export const CurrentStopHeroCard: React.FC<CurrentStopProps> = ({
 
         {/* Inline Skip Dialog Panel */}
         {showSkipMenu && (
-          <div className="p-3.5 bg-surface-low rounded-2xl border border-amber-200/80 dark:border-amber-500/30 space-y-2.5 animate-fadeIn" role="region" aria-label="Skip delivery options">
-            <label htmlFor="skip-reason-select" className="text-xs font-bold text-on-surface block">
-              Select Operational Skip Reason:
+          <div className="p-3 bg-surface-low dark:bg-obsidian-850 rounded-lg border border-amber-500/20 space-y-2" role="region" aria-label="Skip delivery options">
+            <label htmlFor="skip-reason-select" className="text-xs font-medium text-on-surface block">
+              Operational skip reason
             </label>
             <select
               id="skip-reason-select"
               aria-label="Select operational skip reason"
               value={selectedReason}
               onChange={(e) => setSelectedReason(e.target.value)}
-              className="w-full text-xs rounded-xl border border-outline-variant bg-surface-lowest px-3 py-2 text-on-surface focus:outline-none focus:ring-1 focus:ring-primary"
+              className="w-full text-xs rounded-md border border-outline-variant/80 dark:border-obsidian-750 bg-surface-lowest dark:bg-obsidian-900 px-3 py-2 text-on-surface focus:outline-none focus:ring-1 focus:ring-emerald-500"
             >
               {skipReasons.map((r) => (
                 <option key={r.code} value={r.code} >
