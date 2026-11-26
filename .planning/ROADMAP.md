@@ -82,3 +82,14 @@
 - [x] Phase 10: Milestone 4 Audit Closure, PRD Analytics KPIs & Automatic Mid-Shift Re-Optimization (`6/6` plans) — completed `2026-11-11`
 
 </details>
+
+### Phase 31: Interface Unslopping & Design System Polish
+
+**Goal:** Apply the 9-pass `unslop` design system framework by Damir Sokolovsky across the core administrative navigation shell and Operations Control Center to eliminate AI generation tells (gradient branding, tracked uppercase microcopy, stroke inconsistencies, and nested radius distortions) in favor of a calm, exact, and industrial dispatch console.
+**Requirements**: UNSLOP-01, UNSLOP-02, UNSLOP-03, UNSLOP-04
+**Depends on:** Phase 30
+**Plans:** 2 plans
+
+Plans:
+- [ ] 31-01-PLAN.md: Admin Shell & Header Unslopping (Unified Wordmark, Stroke 1.5, Sentence-Case Microcopy, Sidebar Density)
+- [ ] 31-02-PLAN.md: Operations Control Center & Dashboard Command Cards Unslopping (4px Grid Rhythm, Concentric Radius, Tabular Typography, Calm Palette)
