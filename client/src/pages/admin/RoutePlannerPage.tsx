@@ -441,7 +441,7 @@ export const RoutePlannerPage: React.FC = () => {
       {/* 1. Command Header & Action Bar */}
       <AdminHeader
         title="Route Planner & Optimization"
-        subtitle="Rasulgarh Central Hub • Multi-Stop Delivery Sequencing & Dispatch Engine"
+        subtitle="Rasulgarh Central Hub • Multi-stop delivery sequencing & dispatch engine"
         actions={
           <div className="flex items-center gap-2 flex-wrap">
             {/* Batch Selector */}
@@ -460,7 +460,7 @@ export const RoutePlannerPage: React.FC = () => {
                     setIsDispatched(false);
                     setToastMsg(newBatchId ? `Batch switched` : 'Batch cleared');
                   }}
-                  className="h-8 pl-3 pr-8 rounded-lg bg-surface-low dark:bg-obsidian-950 border border-outline-variant dark:border-obsidian-750 font-mono text-xs font-semibold text-secondary focus:outline-none focus:ring-1 focus:ring-secondary cursor-pointer"
+                  className="h-8 pl-3 pr-8 rounded-md bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-mono text-xs font-medium text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-emerald-500 cursor-pointer"
                 >
                   <option value="" disabled={Boolean(selectedBatchId)}>
                     Select batch...
@@ -477,6 +477,7 @@ export const RoutePlannerPage: React.FC = () => {
             <Button
               size="sm"
               variant="outline"
+              className="rounded-md"
               onClick={() => {
                 resetBatchStops();
                 setOptResult(null);
@@ -486,7 +487,7 @@ export const RoutePlannerPage: React.FC = () => {
                 setIsDispatched(false);
                 setToastMsg('Route planner reset to initial batch sequence');
               }}
-              leftIcon={<RotateCcw className="w-3.5 h-3.5" />}
+              leftIcon={<RotateCcw className="w-3.5 h-3.5" strokeWidth={1.5} />}
             >
               Reset
             </Button>
@@ -494,9 +495,10 @@ export const RoutePlannerPage: React.FC = () => {
             <Button
               size="sm"
               variant="outline"
+              className="rounded-md"
               onClick={() => setIsComparisonDrawerOpen(true)}
               disabled={!optResult}
-              leftIcon={<Layers className="w-3.5 h-3.5" />}
+              leftIcon={<Layers className="w-3.5 h-3.5" strokeWidth={1.5} />}
             >
               Compare
             </Button>
@@ -504,9 +506,10 @@ export const RoutePlannerPage: React.FC = () => {
             <Button
               size="sm"
               variant="secondary"
+              className="rounded-md"
               onClick={handleRunOptimization}
               isLoading={isOptimizing}
-              leftIcon={<Route className="w-3.5 h-3.5" />}
+              leftIcon={<Route className="w-3.5 h-3.5" strokeWidth={1.5} />}
             >
               Optimize Route
             </Button>
@@ -535,10 +538,10 @@ export const RoutePlannerPage: React.FC = () => {
               <Button
                 size="sm"
                 variant="outline"
-                className="text-rose-600 dark:text-rose-400 border-rose-500/40 hover:bg-rose-500/10"
+                className="text-rose-600 dark:text-rose-400 border-rose-500/40 hover:bg-rose-500/10 rounded-md"
                 onClick={() => handleCancelRoute()}
                 isLoading={isCancellingRoute}
-                leftIcon={<RotateCcw className="w-3.5 h-3.5" />}
+                leftIcon={<RotateCcw className="w-3.5 h-3.5" strokeWidth={1.5} />}
               >
                 Recall / Cancel Route
               </Button>
@@ -546,6 +549,7 @@ export const RoutePlannerPage: React.FC = () => {
               <Button
                 size="sm"
                 variant="primary"
+                className="rounded-md"
                 disabled={currentStops.length === 0}
                 data-testid={`dispatch-route-${optResult?.routeId || (optResult?.routes && optResult.routes[0]?.id) || 'btn'}`}
                 onClick={async () => {
@@ -573,7 +577,7 @@ export const RoutePlannerPage: React.FC = () => {
                     }
                   }
                 }}
-                leftIcon={<Send className="w-3.5 h-3.5" />}
+                leftIcon={<Send className="w-3.5 h-3.5" strokeWidth={1.5} />}
               >
                 {optResult
                   ? (optResult.deltas?.isImproved
@@ -684,14 +688,14 @@ export const RoutePlannerPage: React.FC = () => {
 
       {/* Live Dispatched Routes Section — Reserved slot for layout shift stability (D-01) */}
       {liveRoutes.length > 0 ? (
-        <div className="p-3 bg-surface-lowest dark:bg-obsidian-900 rounded-xl border border-outline-variant/60 dark:border-obsidian-750 flex flex-col gap-2 min-h-[50px]">
+        <div className="p-4 bg-white dark:bg-slate-900/90 rounded-xl border border-slate-200 dark:border-slate-800/80 flex flex-col gap-2 min-h-[50px]">
           <div className="flex items-center justify-between gap-2 flex-wrap">
-            <h2 className="text-xs font-bold text-on-surface dark:text-white uppercase tracking-wide">
+            <h2 className="text-xs font-semibold text-slate-900 dark:text-slate-100">
               Dispatched Routes ({liveRoutes.length})
             </h2>
             {(selectedLiveRoute?.version > 1 || selectedLiveRoute?.optimizationMetadata?.trafficScenario === 'HEAVY_TRAFFIC' || selectedLiveRoute?.reoptimized || liveRoutes.some((r: any) => r.version > 1 || r.reoptimized || r.optimizationMetadata?.trafficScenario === 'HEAVY_TRAFFIC')) && (
-              <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 font-semibold text-xs flex items-center gap-1">
-                <CheckCircle2 className="w-3.5 h-3.5" /> Re-optimized
+              <span className="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-medium text-xs flex items-center gap-1 border border-emerald-500/20">
+                <CheckCircle2 className="w-3.5 h-3.5" strokeWidth={1.5} /> Re-optimized
               </span>
             )}
           </div>
@@ -706,18 +710,18 @@ export const RoutePlannerPage: React.FC = () => {
                   data-testid={`route-${rId}`}
                   data-status={r.status || 'DISPATCHED'}
                   onClick={() => setSelectedLiveRoute(r)}
-                  className={`px-3 py-1.5 rounded-lg border text-xs font-mono font-medium cursor-pointer transition-colors flex items-center gap-2 shrink-0 ${
-                    isSelected ? 'bg-primary text-white border-primary shadow-sm' : 'bg-surface-low dark:bg-obsidian-950 text-on-surface dark:text-slate-200 border-outline-variant/60 dark:border-obsidian-750 hover:border-primary/50'
+                  className={`px-3 py-1.5 rounded-md border text-xs font-mono font-medium cursor-pointer transition-colors flex items-center gap-2 shrink-0 ${
+                    isSelected ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs' : 'bg-slate-50 dark:bg-slate-950 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-800 hover:border-slate-400'
                   }`}
                 >
                   <span>{r.routeCode || `Route-${String(rId).slice(-4)}`}</span>
-                  <span className={`text-[10px] px-1.5 py-0.5 rounded uppercase font-bold ${
-                    isSelected ? 'bg-white/20 text-white' : 'bg-black/10 dark:bg-white/10 text-on-surface-variant dark:text-slate-400'
+                  <span className={`text-[10px] px-1.5 py-0.5 rounded uppercase font-medium ${
+                    isSelected ? 'bg-white/20 text-white' : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
                   }`}>
                     {r.status || 'DISPATCHED'}
                   </span>
                   {isReopt && (
-                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 font-bold">
+                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-medium">
                       Updated
                     </span>
                   )}
@@ -727,18 +731,18 @@ export const RoutePlannerPage: React.FC = () => {
           </div>
 
           {selectedLiveRoute && (
-            <div data-testid="route-stops" className="mt-2 p-3 rounded-lg bg-surface-low dark:bg-obsidian-950 border border-outline-variant/40 dark:border-obsidian-750 space-y-2">
+            <div data-testid="route-stops" className="mt-2 p-3 rounded-md bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2">
               <div className="flex items-center justify-between gap-2 flex-wrap">
-                <span className="text-xs font-semibold text-on-surface dark:text-slate-200">
+                <span className="text-xs font-semibold text-slate-900 dark:text-slate-200">
                   Stops for {selectedLiveRoute.routeCode || selectedLiveRoute._id || selectedLiveRoute.id} ({selectedLiveRoute.stops?.length || 0})
                 </span>
                 <Button
                   size="sm"
                   variant="outline"
-                  className="text-rose-600 dark:text-rose-400 border-rose-500/40 hover:bg-rose-500/10 text-[11px]"
+                  className="text-rose-600 dark:text-rose-400 border-rose-500/40 hover:bg-rose-500/10 text-xs rounded-md"
                   onClick={() => handleCancelRoute(selectedLiveRoute._id || selectedLiveRoute.id)}
                   isLoading={isCancellingRoute}
-                  leftIcon={<RotateCcw className="w-3 h-3" />}
+                  leftIcon={<RotateCcw className="w-3 h-3" strokeWidth={1.5} />}
                 >
                   Recall / Cancel Route
                 </Button>
@@ -748,13 +752,13 @@ export const RoutePlannerPage: React.FC = () => {
                   <div
                     key={stop.deliveryId || stop._id || sIdx}
                     data-testid="route-stop"
-                    className="p-2 rounded-lg bg-surface-lowest dark:bg-obsidian-900 border border-outline-variant/30 dark:border-obsidian-800 flex items-center justify-between text-xs"
+                    className="p-2 rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs"
                   >
                     <div className="flex items-center gap-1.5 truncate">
-                      <span className="font-mono font-bold text-primary">#{stop.sequenceOrder || sIdx + 1}</span>
-                      <span className="truncate text-on-surface dark:text-slate-300">{stop.deliveryId?.orderReference || stop.orderReference || `Stop ${sIdx + 1}`}</span>
+                      <span className="font-mono font-medium text-emerald-600 dark:text-emerald-400">#{stop.sequenceOrder || sIdx + 1}</span>
+                      <span className="truncate text-slate-800 dark:text-slate-200">{stop.deliveryId?.orderReference || stop.orderReference || `Stop ${sIdx + 1}`}</span>
                     </div>
-                    <span data-testid="stop-eta" className="font-mono text-on-surface-variant dark:text-slate-400 text-[11px] shrink-0">
+                    <span data-testid="stop-eta" className="font-mono text-slate-400 text-xs shrink-0">
                       {stop.estimatedArrival || stop.eta || '10:00 AM'}
                     </span>
                   </div>
@@ -767,10 +771,10 @@ export const RoutePlannerPage: React.FC = () => {
         <div
           data-testid="live-routes-skeleton"
           aria-label="Live Routes Loading Placeholder"
-          className="p-3 bg-surface-lowest dark:bg-obsidian-900 rounded-xl border border-outline-variant/60 dark:border-obsidian-750 flex items-center justify-between min-h-[50px] animate-pulse motion-reduce:animate-none"
+          className="p-3 bg-white dark:bg-slate-900/90 rounded-xl border border-slate-200 dark:border-slate-800/80 flex items-center justify-between min-h-[50px] animate-pulse motion-reduce:animate-none"
         >
-          <div className="h-4 w-36 bg-surface-container dark:bg-obsidian-800 rounded" />
-          <div className="h-5 w-20 bg-surface-container dark:bg-obsidian-800 rounded" />
+          <div className="h-4 w-36 bg-slate-100 dark:bg-slate-800 rounded" />
+          <div className="h-5 w-20 bg-slate-100 dark:bg-slate-800 rounded" />
         </div>
       ) : null}
 
@@ -846,24 +850,24 @@ export const RoutePlannerPage: React.FC = () => {
           />
 
           {/* Map Controls Header */}
-          <div className="p-3.5 bg-surface-lowest dark:bg-obsidian-900 rounded-xl border border-outline-variant/60 dark:border-obsidian-750 flex items-center justify-between flex-wrap gap-2 text-xs">
+          <div className="p-4 bg-white dark:bg-slate-900/90 rounded-xl border border-slate-200 dark:border-slate-800/80 flex items-center justify-between flex-wrap gap-2 text-xs">
             <div className="flex items-center gap-3">
-              <h2 className="font-semibold text-on-surface dark:text-white flex items-center gap-1.5">
-                <Layers className="w-4 h-4 text-primary dark:text-emerald-400" />
+              <h2 className="font-semibold text-slate-900 dark:text-white flex items-center gap-1.5">
+                <Layers className="w-4 h-4 text-emerald-600 dark:text-emerald-400" strokeWidth={1.5} />
                 <span>Geospatial Route Map</span>
               </h2>
-              <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-surface-low dark:bg-obsidian-950 border border-outline-variant/60 dark:border-obsidian-750 text-on-surface-variant dark:text-slate-400 font-medium">
-                {currentStops.length} Waypoints
+              <span className="text-xs font-mono px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 font-medium">
+                {currentStops.length} waypoints
               </span>
               {optResult && (
-                <label className="flex items-center gap-1.5 text-on-surface-variant text-[11px] cursor-pointer hover:text-on-surface select-none">
+                <label className="flex items-center gap-1.5 text-slate-500 text-xs cursor-pointer hover:text-slate-900 dark:hover:text-slate-200 select-none">
                   <input
                     type="checkbox"
                     checked={showBaselineRoute}
                     onChange={(e) => setShowBaselineRoute(e.target.checked)}
-                    className="rounded border-outline-variant text-primary focus:ring-primary"
+                    className="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
                   />
-                  <span>Show Baseline Path (Dashed)</span>
+                  <span>Show baseline path (dashed)</span>
                 </label>
               )}
             </div>
@@ -910,7 +914,7 @@ export const RoutePlannerPage: React.FC = () => {
           </div>
 
           {/* Map Canvas — Reserved aspect ratio and min-height preventing tile hydration reflows (D-02) */}
-          <div className="relative z-0 w-full h-[380px] sm:h-[460px] lg:h-[520px] min-h-[380px] aspect-video bg-surface-lowest dark:bg-obsidian-900 rounded-xl border border-outline-variant dark:border-obsidian-750 overflow-hidden flex items-center justify-center shadow-sm">
+          <div className="relative z-0 w-full h-[380px] sm:h-[460px] lg:h-[520px] min-h-[380px] aspect-video bg-white dark:bg-slate-900/90 rounded-xl border border-slate-200 dark:border-slate-800/80 overflow-hidden flex items-center justify-center shadow-xs">
             <InteractiveMap
               stops={currentStops}
               routePath={optResult ? optResult?.optimized?.polylineCoords : baselineResult?.polylineCoords}

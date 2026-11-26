@@ -56,30 +56,30 @@ export const CurrentRouteCard: React.FC<CurrentRouteCardProps> = ({
     return (
       <section
         aria-label="Current Route Loading Placeholder"
-        className="p-5 bg-surface-lowest dark:bg-obsidian-900 rounded-xl border border-outline-variant/60 dark:border-obsidian-750 min-h-[290px] flex flex-col justify-between animate-pulse motion-reduce:animate-none"
+        className="p-4 bg-white dark:bg-slate-900/90 rounded-xl border border-slate-200 dark:border-slate-800/80 min-h-[290px] flex flex-col justify-between animate-pulse motion-reduce:animate-none"
       >
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-surface-container dark:bg-obsidian-800" />
+            <div className="w-7 h-7 rounded-md bg-slate-100 dark:bg-slate-800" />
             <div className="space-y-1.5">
-              <div className="h-4 w-48 bg-surface-container dark:bg-obsidian-800 rounded" />
-              <div className="h-3 w-72 bg-surface-container/60 dark:bg-obsidian-850 rounded" />
+              <div className="h-4 w-48 bg-slate-100 dark:bg-slate-800 rounded" />
+              <div className="h-3 w-72 bg-slate-100/60 dark:bg-slate-850 rounded" />
             </div>
           </div>
-          <div className="h-6 w-24 bg-surface-container dark:bg-obsidian-800 rounded" />
+          <div className="h-6 w-24 bg-slate-100 dark:bg-slate-800 rounded-md" />
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 my-4">
           {[1, 2, 3, 4].map((i) => (
             <div
               key={i}
-              className="h-20 bg-surface-low dark:bg-obsidian-950 rounded-lg p-3 space-y-2 border border-outline-variant/30 dark:border-obsidian-800"
+              className="h-20 bg-slate-50 dark:bg-slate-950/60 rounded-md p-3 space-y-2 border border-slate-200 dark:border-slate-800/80"
             >
-              <div className="h-3 w-16 bg-surface-container dark:bg-obsidian-800 rounded" />
-              <div className="h-6 w-20 bg-surface-container dark:bg-obsidian-800 rounded" />
+              <div className="h-3 w-16 bg-slate-200 dark:bg-slate-800 rounded" />
+              <div className="h-6 w-20 bg-slate-200 dark:bg-slate-800 rounded" />
             </div>
           ))}
         </div>
-        <div className="h-9 w-full bg-surface-container/40 dark:bg-obsidian-850 rounded-lg" />
+        <div className="h-9 w-full bg-slate-100/60 dark:bg-slate-850 rounded-md" />
       </section>
     );
   }
@@ -98,25 +98,35 @@ export const CurrentRouteCard: React.FC<CurrentRouteCardProps> = ({
   const optDist = optMetrics?.totalDistanceKm ?? 0;
   const optDur = optMetrics?.totalDurationMin ?? 0;
   const optServiceTime = optMetrics?.serviceDurationMin ?? 0;
-  const optDrivingTime = optMetrics?.drivingTimeMin ?? (optDur > optServiceTime ? optDur - optServiceTime : optDur);
+  const optDrivingTime = (optMetrics as any)?.drivingTimeMin != null
+    ? (optMetrics as any).drivingTimeMin
+    : (optDur > 0 && optServiceTime > 0)
+    ? Math.max(optDur - optServiceTime, 0)
+    : optDur;
   const optCost = optMetrics?.costInr ?? 0;
   const optFuel = optMetrics?.fuelConsumed ?? 0;
 
+  // Baseline comparison metrics
   const baseDist = effectiveBaselineMetrics?.totalDistanceKm ?? 0;
   const baseDur = effectiveBaselineMetrics?.totalDurationMin ?? 0;
   const baseServiceTime = effectiveBaselineMetrics?.serviceDurationMin ?? 0;
-  const baseDrivingTime = effectiveBaselineMetrics?.drivingTimeMin ?? (baseDur > baseServiceTime ? baseDur - baseServiceTime : baseDur);
+  const baseDrivingTime = (effectiveBaselineMetrics as any)?.drivingTimeMin != null
+    ? (effectiveBaselineMetrics as any).drivingTimeMin
+    : (baseDur > 0 && baseServiceTime > 0)
+    ? Math.max(baseDur - baseServiceTime, 0)
+    : baseDur;
   const baseCost = effectiveBaselineMetrics?.costInr ?? 0;
   const baseFuel = effectiveBaselineMetrics?.fuelConsumed ?? 0;
-  const fuelUnit = effectiveBaselineMetrics?.fuelUnit || (isElectric ? 'kWh' : 'L');
+  const fuelUnit = metrics?.fuelUnit || 'L';
 
-  const distSaved = Math.max(0, baseDist - optDist);
-  const timeSaved = Math.max(0, baseDur - optDur);
-  const driveTimeSaved = Math.max(0, baseDrivingTime - optDrivingTime);
-  const costSaved = Math.max(0, baseCost - optCost);
-  const fuelSaved = Math.max(0, baseFuel - optFuel);
-
-  const isImproved = Boolean(optResult?.deltas?.isImproved);
+  // Savings deltas
+  const deltas = optResult?.deltas;
+  const distSaved = deltas?.distanceSavedKm ?? Math.max(baseDist - optDist, 0);
+  const timeSaved = deltas?.timeSavedMin ?? Math.max(baseDur - optDur, 0);
+  const driveTimeSaved = Math.max(baseDrivingTime - optDrivingTime, 0);
+  const costSaved = deltas?.costSavedInr ?? Math.max(baseCost - optCost, 0);
+  const fuelSaved = (deltas as any)?.fuelSaved ?? Math.max(baseFuel - optFuel, 0);
+  const isImproved = deltas?.isImproved ?? (distSaved > 0 || timeSaved > 0 || costSaved > 0);
 
   const formatHoursMins = (minutes: number) => {
     if (!minutes || minutes <= 0) return '0 min';
@@ -129,34 +139,34 @@ export const CurrentRouteCard: React.FC<CurrentRouteCardProps> = ({
   };
 
   return (
-    <div className="bg-surface-lowest rounded-xl border border-outline-variant shadow-sm overflow-hidden">
+    <div className="bg-white dark:bg-slate-900/90 rounded-xl border border-slate-200 dark:border-slate-800/80 shadow-xs overflow-hidden">
       {/* 1. Header Bar */}
-      <div className="p-3.5 bg-surface-low border-b border-outline-variant flex items-center justify-between flex-wrap gap-2">
+      <div className="p-4 bg-slate-50 dark:bg-slate-950/60 border-b border-slate-200 dark:border-slate-800/80 flex items-center justify-between flex-wrap gap-2">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-500/25 flex items-center justify-center font-bold">
-            <Navigation className="w-4 h-4" />
+          <div className="w-7 h-7 rounded-md bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-300">
+            <Navigation className="w-3.5 h-3.5" strokeWidth={1.5} />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-sm font-semibold text-on-surface dark:text-white">
+              <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                 Current Route — Before Optimization
               </h2>
               <span
-                className={`text-[10px] font-mono px-2 py-0.5 rounded-[4px] font-bold border ${
+                className={`text-xs font-mono px-2 py-0.5 rounded-md border font-medium ${
                   hasOptimized
-                    ? 'bg-surface-container text-on-surface-variant border-outline-variant/80'
-                    : 'bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/30'
+                    ? 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700'
+                    : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20'
                 }`}
               >
                 {isLoading
-                  ? 'EVALUATING...'
+                  ? 'Evaluating...'
                   : hasOptimized
-                  ? 'BASELINE AUDIT'
-                  : 'LIVE BASELINE'}
+                  ? 'Baseline audit'
+                  : 'Live baseline'}
               </span>
             </div>
-            <p className="text-[11px] text-on-surface-variant mt-0.5">
-              Live evaluation using road-network matrix, actual fleet vehicle efficiency, and current delivery sequence.
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              Live evaluation using road-network matrix, fleet vehicle efficiency, and current delivery sequence.
             </p>
           </div>
         </div>
@@ -167,94 +177,94 @@ export const CurrentRouteCard: React.FC<CurrentRouteCardProps> = ({
             href={injectDeviceLocationIntoUrl(baseline.googleMapsUrls.currentRoute)}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-outline-variant bg-surface text-xs font-semibold text-secondary hover:bg-surface-high transition-colors text-decoration-none shadow-xs"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-850 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors text-decoration-none shadow-xs"
             title="Open Current Unoptimized Route in Google Maps"
           >
-            <ExternalLink className="w-3.5 h-3.5 text-blue-600" />
+            <ExternalLink className="w-3.5 h-3.5 text-slate-500" strokeWidth={1.5} />
             <span>Open Current Route in Google Maps</span>
           </a>
         )}
       </div>
 
       {/* 2. Key Metrics Grid */}
-      <div className="p-4 grid grid-cols-2 md:grid-cols-4 gap-3 bg-surface-lowest">
+      <div className="p-4 grid grid-cols-2 md:grid-cols-4 gap-3 bg-white dark:bg-slate-900/90">
         {/* Total Road Distance */}
-        <div className="p-2.5 rounded-lg bg-surface-low border border-outline-variant/60">
-          <div className="flex items-center justify-between text-on-surface-variant text-[11px]">
-            <span className="font-semibold uppercase tracking-wider text-[10px]">Total Distance</span>
-            <Navigation className="w-3.5 h-3.5 text-blue-600" />
+        <div className="p-3 rounded-md bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80">
+          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs mb-1">
+            <span className="font-medium">Total distance</span>
+            <Navigation className="w-3.5 h-3.5 text-slate-400" strokeWidth={1.5} />
           </div>
-          <div className="text-base font-bold font-mono text-on-surface mt-1">
+          <div className="text-base font-semibold font-mono tabular-nums text-slate-900 dark:text-slate-100 mt-1">
             {isLoading ? '...' : `${baseDist.toFixed(1)} km`}
           </div>
-          <span className="text-[10px] text-on-surface-variant block mt-0.5">
+          <span className="text-xs text-slate-400 block mt-0.5">
             Actual road network
           </span>
         </div>
 
         {/* Driving & Total Time */}
-        <div className="p-2.5 rounded-lg bg-surface-low border border-outline-variant/60">
-          <div className="flex items-center justify-between text-on-surface-variant text-[11px]">
-            <span className="font-semibold uppercase tracking-wider text-[10px]">Driving Time</span>
-            <Clock className="w-3.5 h-3.5 text-amber-600" />
+        <div className="p-3 rounded-md bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80">
+          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs mb-1">
+            <span className="font-medium">Driving time</span>
+            <Clock className="w-3.5 h-3.5 text-slate-400" strokeWidth={1.5} />
           </div>
-          <div className="text-base font-bold font-mono text-on-surface mt-1">
+          <div className="text-base font-semibold font-mono tabular-nums text-slate-900 dark:text-slate-100 mt-1">
             {isLoading ? '...' : `${Math.round(baseDrivingTime)} min`}
           </div>
-          <span className="text-[10px] text-on-surface-variant block mt-0.5">
+          <span className="text-xs text-slate-400 block mt-0.5">
             Total Est: {isLoading ? '...' : formatHoursMins(baseDur)}
           </span>
         </div>
 
         {/* Estimated Arrival */}
-        <div className="p-2.5 rounded-lg bg-surface-low border border-outline-variant/60">
-          <div className="flex items-center justify-between text-on-surface-variant text-[11px]">
-            <span className="font-semibold uppercase tracking-wider text-[10px]">Estimated Arrival</span>
-            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+        <div className="p-3 rounded-md bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80">
+          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs mb-1">
+            <span className="font-medium">Estimated arrival</span>
+            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" strokeWidth={1.5} />
           </div>
-          <div className="text-base font-bold font-mono text-emerald-700 dark:text-emerald-400 mt-1">
+          <div className="text-base font-semibold font-mono tabular-nums text-slate-900 dark:text-slate-100 mt-1">
             {isLoading ? '...' : metrics?.estimatedArrival || '—'}
           </div>
-          <span className="text-[10px] text-on-surface-variant block mt-0.5">
+          <span className="text-xs text-slate-400 block mt-0.5">
             Departing {metrics?.departureTime || '09:00 AM'}
           </span>
         </div>
 
         {/* Fuel / Energy Consumption & Cost */}
-        <div className="p-2.5 rounded-lg bg-surface-low border border-outline-variant/60">
-          <div className="flex items-center justify-between text-on-surface-variant text-[11px]">
-            <span className="font-semibold uppercase tracking-wider text-[10px]">
-              {isElectric ? 'Energy Consumption' : 'Fuel Consumption'}
+        <div className="p-3 rounded-md bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80">
+          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs mb-1">
+            <span className="font-medium">
+              {isElectric ? 'Energy consumption' : 'Fuel consumption'}
             </span>
             {isElectric ? (
-              <Zap className="w-3.5 h-3.5 text-emerald-600" />
+              <Zap className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" strokeWidth={1.5} />
             ) : (
-              <Fuel className="w-3.5 h-3.5 text-red-600" />
+              <Fuel className="w-3.5 h-3.5 text-slate-400" strokeWidth={1.5} />
             )}
           </div>
-          <div className="text-base font-bold font-mono text-on-surface mt-1">
+          <div className="text-base font-semibold font-mono tabular-nums text-slate-900 dark:text-slate-100 mt-1">
             {isLoading ? '...' : `${baseFuel.toFixed(2)} ${fuelUnit}`}
           </div>
-          <span className="text-[10px] text-on-surface-variant block mt-0.5 font-mono">
-            Est. Cost: ₹{baseCost.toFixed(2)}
+          <span className="text-xs text-slate-400 block mt-0.5 font-mono">
+            Est. cost: ₹{baseCost.toFixed(2)}
           </span>
         </div>
       </div>
 
       {/* 3. Starting & Ending Location Strip */}
       {metrics && (
-        <div className="px-4 py-2.5 bg-surface-low/50 border-t border-b border-outline-variant/50 flex items-center justify-between flex-wrap gap-2 text-xs">
-          <div className="flex items-center gap-2 text-on-surface-variant">
-            <MapPin className="w-3.5 h-3.5 text-secondary shrink-0" />
+        <div className="px-4 py-2.5 bg-slate-50/60 dark:bg-slate-950/40 border-t border-b border-slate-200 dark:border-slate-800/80 flex items-center justify-between flex-wrap gap-2 text-xs">
+          <div className="flex items-center gap-2 text-slate-600 dark:text-slate-400">
+            <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" strokeWidth={1.5} />
             <span>
               <strong>Starting:</strong> {metrics.startingLocation?.name || 'Depot'} ({metrics.startingLocation?.address || 'Origin'})
             </span>
           </div>
-          <div className="flex items-center gap-2 text-on-surface-variant">
-            <span className="font-mono text-[11px] px-2 py-0.5 rounded bg-surface border border-outline-variant font-semibold">
+          <div className="flex items-center gap-2 text-slate-600 dark:text-slate-400">
+            <span className="font-mono text-xs px-2 py-0.5 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-medium">
               {metrics.stopsCount} deliveries ({metrics.totalPayloadKg} kg)
             </span>
-            <ArrowRight className="w-3.5 h-3.5 text-on-surface-variant" />
+            <ArrowRight className="w-3.5 h-3.5 text-slate-400" strokeWidth={1.5} />
             <span>
               <strong>Ending:</strong> {metrics.endingLocation?.name || 'Depot'} (Return Depot)
             </span>
@@ -264,19 +274,19 @@ export const CurrentRouteCard: React.FC<CurrentRouteCardProps> = ({
 
       {/* 4. Before vs After Optimization Comparison Table (Appears after optimization) */}
       {hasOptimized && (
-        <div className="p-4 bg-surface-low/30 border-t border-outline-variant space-y-3">
+        <div className="p-4 bg-slate-50/40 dark:bg-slate-950/20 border-t border-slate-200 dark:border-slate-800/80 space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <TrendingDown className="w-4 h-4 text-primary" />
-              <h3 className="text-xs font-bold text-on-surface dark:text-white uppercase tracking-wide">
+              <TrendingDown className="w-4 h-4 text-emerald-600 dark:text-emerald-400" strokeWidth={1.5} />
+              <h3 className="text-xs font-semibold text-slate-900 dark:text-white">
                 Performance Comparison: Current Route vs Optimized Route
               </h3>
             </div>
             <span
-              className={`text-[10px] font-mono px-2 py-0.5 rounded-[4px] border font-bold ${
+              className={`text-xs font-mono px-2 py-0.5 rounded-md border font-medium ${
                 isImproved
-                  ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
-                  : 'bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/30'
+                  ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20'
+                  : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700'
               }`}
             >
               {isImproved ? 'SAVINGS VERIFIED' : 'CURRENT ROUTE ALREADY OPTIMAL'}
@@ -284,93 +294,93 @@ export const CurrentRouteCard: React.FC<CurrentRouteCardProps> = ({
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs border border-outline-variant rounded-lg overflow-hidden bg-surface-lowest">
-              <thead className="bg-surface-low border-b border-outline-variant text-[11px] uppercase tracking-wider text-on-surface-variant font-semibold">
+            <table className="w-full text-left text-xs border border-slate-200 dark:border-slate-800/80 rounded-md overflow-hidden bg-white dark:bg-slate-900/90">
+              <thead className="bg-slate-50 dark:bg-slate-950/60 border-b border-slate-200 dark:border-slate-800/80 text-xs text-slate-500 dark:text-slate-400 font-medium">
                 <tr>
-                  <th className="py-2 px-3">Metric</th>
-                  <th className="py-2 px-3">Current Route (Baseline)</th>
-                  <th className="py-2 px-3">Optimized Route</th>
-                  <th className="py-2 px-3">Difference / Savings</th>
+                  <th className="py-2.5 px-3">Metric</th>
+                  <th className="py-2.5 px-3">Current Route (Baseline)</th>
+                  <th className="py-2.5 px-3">Optimized Route</th>
+                  <th className="py-2.5 px-3">Difference / Savings</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-outline-variant/60 font-mono text-xs">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 font-mono text-xs">
                 <tr>
-                  <td className="py-2 px-3 font-sans font-medium text-on-surface">Total Distance</td>
-                  <td className="py-2 px-3 text-on-surface">{baseDist.toFixed(2)} km</td>
-                  <td className="py-2 px-3 text-on-surface font-bold">{optDist.toFixed(2)} km</td>
-                  <td className="py-2 px-3">
+                  <td className="py-2.5 px-3 font-sans font-medium text-slate-800 dark:text-slate-200">Total Distance</td>
+                  <td className="py-2.5 px-3 text-slate-600 dark:text-slate-400">{baseDist.toFixed(2)} km</td>
+                  <td className="py-2.5 px-3 text-slate-900 dark:text-slate-100 font-semibold">{optDist.toFixed(2)} km</td>
+                  <td className="py-2.5 px-3">
                     {distSaved > 0.01 ? (
-                      <span className="text-emerald-600 font-bold flex items-center gap-1">
-                        <TrendingDown className="w-3 h-3" /> -{distSaved.toFixed(2)} km ({((distSaved / (baseDist || 1)) * 100).toFixed(1)}%)
+                      <span className="text-emerald-600 dark:text-emerald-400 font-medium flex items-center gap-1">
+                        <TrendingDown className="w-3.5 h-3.5" strokeWidth={1.5} /> -{distSaved.toFixed(2)} km ({((distSaved / (baseDist || 1)) * 100).toFixed(1)}%)
                       </span>
                     ) : (
-                      <span className="text-on-surface-variant">0.00 km (Optimal)</span>
+                      <span className="text-slate-400">0.00 km (Optimal)</span>
                     )}
                   </td>
                 </tr>
 
                 <tr>
-                  <td className="py-2 px-3 font-sans font-medium text-on-surface">Driving Time</td>
-                  <td className="py-2 px-3 text-on-surface">{Math.round(baseDrivingTime)} min</td>
-                  <td className="py-2 px-3 text-on-surface font-bold">
+                  <td className="py-2.5 px-3 font-sans font-medium text-slate-800 dark:text-slate-200">Driving Time</td>
+                  <td className="py-2.5 px-3 text-slate-600 dark:text-slate-400">{Math.round(baseDrivingTime)} min</td>
+                  <td className="py-2.5 px-3 text-slate-900 dark:text-slate-100 font-semibold">
                     {Math.round(optDrivingTime)} min
                   </td>
-                  <td className="py-2 px-3">
+                  <td className="py-2.5 px-3">
                     {driveTimeSaved > 0.1 ? (
-                      <span className="text-emerald-600 font-bold flex items-center gap-1">
-                        <TrendingDown className="w-3 h-3" /> -{driveTimeSaved.toFixed(0)} min ({((driveTimeSaved / (baseDrivingTime || 1)) * 100).toFixed(1)}%)
+                      <span className="text-emerald-600 dark:text-emerald-400 font-medium flex items-center gap-1">
+                        <TrendingDown className="w-3.5 h-3.5" strokeWidth={1.5} /> -{driveTimeSaved.toFixed(0)} min ({((driveTimeSaved / (baseDrivingTime || 1)) * 100).toFixed(1)}%)
                       </span>
                     ) : (
-                      <span className="text-on-surface-variant">0 min (Optimal)</span>
+                      <span className="text-slate-400">0 min (Optimal)</span>
                     )}
                   </td>
                 </tr>
 
                 <tr>
-                  <td className="py-2 px-3 font-sans font-medium text-on-surface">Total Estimated Time</td>
-                  <td className="py-2 px-3 text-on-surface">{formatHoursMins(baseDur)}</td>
-                  <td className="py-2 px-3 text-on-surface font-bold">{formatHoursMins(optDur)}</td>
-                  <td className="py-2 px-3">
+                  <td className="py-2.5 px-3 font-sans font-medium text-slate-800 dark:text-slate-200">Total Estimated Time</td>
+                  <td className="py-2.5 px-3 text-slate-600 dark:text-slate-400">{formatHoursMins(baseDur)}</td>
+                  <td className="py-2.5 px-3 text-slate-900 dark:text-slate-100 font-semibold">{formatHoursMins(optDur)}</td>
+                  <td className="py-2.5 px-3">
                     {timeSaved > 0.1 ? (
-                      <span className="text-emerald-600 font-bold">-{formatHoursMins(timeSaved)} ({((timeSaved / (baseDur || 1)) * 100).toFixed(1)}%)</span>
+                      <span className="text-emerald-600 dark:text-emerald-400 font-medium">-{formatHoursMins(timeSaved)} ({((timeSaved / (baseDur || 1)) * 100).toFixed(1)}%)</span>
                     ) : (
-                      <span className="text-on-surface-variant">Identical duration</span>
+                      <span className="text-slate-400">Identical duration</span>
                     )}
                   </td>
                 </tr>
 
                 <tr>
-                  <td className="py-2 px-3 font-sans font-medium text-on-surface">
+                  <td className="py-2.5 px-3 font-sans font-medium text-slate-800 dark:text-slate-200">
                     {isElectric ? 'Energy Consumption' : 'Fuel Consumption'}
                   </td>
-                  <td className="py-2 px-3 text-on-surface">
+                  <td className="py-2.5 px-3 text-slate-600 dark:text-slate-400">
                     {baseFuel.toFixed(2)} {fuelUnit}
                   </td>
-                  <td className="py-2 px-3 text-on-surface font-bold">
+                  <td className="py-2.5 px-3 text-slate-900 dark:text-slate-100 font-semibold">
                     {optFuel.toFixed(2)} {fuelUnit}
                   </td>
-                  <td className="py-2 px-3">
+                  <td className="py-2.5 px-3">
                     {fuelSaved > 0.01 ? (
-                      <span className="text-emerald-600 font-bold">
+                      <span className="text-emerald-600 dark:text-emerald-400 font-medium">
                         -{fuelSaved.toFixed(2)} {fuelUnit} ({((fuelSaved / (baseFuel || 1)) * 100).toFixed(1)}%)
                       </span>
                     ) : (
-                      <span className="text-on-surface-variant">0.00 {fuelUnit}</span>
+                      <span className="text-slate-400">0.00 {fuelUnit}</span>
                     )}
                   </td>
                 </tr>
 
                 <tr>
-                  <td className="py-2 px-3 font-sans font-medium text-on-surface">Operating Cost</td>
-                  <td className="py-2 px-3 text-on-surface">₹{baseCost.toFixed(2)}</td>
-                  <td className="py-2 px-3 text-on-surface font-bold">₹{optCost.toFixed(2)}</td>
-                  <td className="py-2 px-3">
+                  <td className="py-2.5 px-3 font-sans font-medium text-slate-800 dark:text-slate-200">Operating Cost</td>
+                  <td className="py-2.5 px-3 text-slate-600 dark:text-slate-400">₹{baseCost.toFixed(2)}</td>
+                  <td className="py-2.5 px-3 text-slate-900 dark:text-slate-100 font-semibold">₹{optCost.toFixed(2)}</td>
+                  <td className="py-2.5 px-3">
                     {costSaved > 0.05 ? (
-                      <span className="text-emerald-600 font-bold flex items-center gap-1">
-                        <TrendingDown className="w-3 h-3" /> ₹{costSaved.toFixed(2)} saved ({((costSaved / (baseCost || 1)) * 100).toFixed(1)}%)
+                      <span className="text-emerald-600 dark:text-emerald-400 font-medium flex items-center gap-1">
+                        <TrendingDown className="w-3.5 h-3.5" strokeWidth={1.5} /> ₹{costSaved.toFixed(2)} saved ({((costSaved / (baseCost || 1)) * 100).toFixed(1)}%)
                       </span>
                     ) : (
-                      <span className="text-on-surface-variant">₹0.00 (Optimal)</span>
+                      <span className="text-slate-400">₹0.00 (Optimal)</span>
                     )}
                   </td>
                 </tr>
@@ -382,20 +392,20 @@ export const CurrentRouteCard: React.FC<CurrentRouteCardProps> = ({
 
       {/* 4.5 Vehicle Assignment Display (shown after optimization) */}
       {vehicleAssignments && vehicleAssignments.length > 0 && (
-        <div className="p-4 bg-surface-low/30 border-t border-outline-variant space-y-2">
+        <div className="p-4 bg-slate-50/40 dark:bg-slate-950/20 border-t border-slate-200 dark:border-slate-800/80 space-y-2">
           <div className="flex items-center gap-2 mb-3">
-            <Truck className="w-4 h-4 text-primary" />
-            <h3 className="text-xs font-bold text-on-surface dark:text-white uppercase tracking-wide">
+            <Truck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" strokeWidth={1.5} />
+            <h3 className="text-xs font-semibold text-slate-900 dark:text-white">
               Auto-Assigned Fleet
             </h3>
             {vehicleAssignments.length > 1 && (
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded-[4px] border bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30 font-semibold">
-                SPLIT ACROSS {vehicleAssignments.length} VEHICLES
+              <span className="text-xs font-mono px-2 py-0.5 rounded-md border bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/20 font-medium">
+                Split across {vehicleAssignments.length} vehicles
               </span>
             )}
           </div>
           {vehicleAssignments.length > 1 && (
-            <div className="text-[11px] text-amber-700 dark:text-amber-300 bg-amber-500/10 border border-amber-500/20 rounded-lg px-3 py-2 mb-3">
+            <div className="text-xs text-amber-700 dark:text-amber-300 bg-amber-500/10 border border-amber-500/20 rounded-md px-3 py-2 mb-3">
               Batch split across {vehicleAssignments.length} vehicles for capacity — review each route below before dispatch.
             </div>
           )}
@@ -403,23 +413,23 @@ export const CurrentRouteCard: React.FC<CurrentRouteCardProps> = ({
             {vehicleAssignments.map((va, idx) => (
               <div
                 key={va.binIndex ?? idx}
-                className="p-3 rounded-xl bg-surface-lowest border border-outline-variant/60 flex items-center justify-between flex-wrap gap-2"
+                className="p-3 rounded-md bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800/80 flex items-center justify-between flex-wrap gap-2"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-7 h-7 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
-                    <Truck className="w-3.5 h-3.5" />
+                  <div className="w-7 h-7 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0">
+                    <Truck className="w-3.5 h-3.5" strokeWidth={1.5} />
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="font-mono font-bold text-xs text-on-surface">{va.vehiclePlate}</span>
-                      <span className="text-[10px] text-on-surface-variant">{va.makeModel}</span>
+                      <span className="font-mono font-semibold text-xs text-slate-900 dark:text-slate-100">{va.vehiclePlate}</span>
+                      <span className="text-xs text-slate-400">{va.makeModel}</span>
                       {va.utilizationPercent != null && (
-                        <span className={`text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-[4px] border ${
+                        <span className={`text-xs font-mono font-medium px-1.5 py-0.5 rounded-md border ${
                           va.utilizationPercent >= 90
-                            ? 'bg-error/10 text-error border-error/30'
+                            ? 'bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/20'
                             : va.utilizationPercent >= 75
-                            ? 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30'
-                            : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
+                            ? 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/20'
+                            : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20'
                         }`}>
                           {va.utilizationPercent}% load
                         </span>
@@ -427,8 +437,8 @@ export const CurrentRouteCard: React.FC<CurrentRouteCardProps> = ({
                     </div>
                     {va.driverName && (
                       <div className="flex items-center gap-1 mt-0.5">
-                        <User className="w-3 h-3 text-on-surface-variant" />
-                        <span className="text-[11px] text-on-surface-variant font-mono">
+                        <User className="w-3 h-3 text-slate-400" strokeWidth={1.5} />
+                        <span className="text-xs text-slate-400 font-mono">
                           {va.driverName}
                           {va.driverLicenseNumber && ` · ${va.driverLicenseNumber}`}
                         </span>
@@ -436,7 +446,7 @@ export const CurrentRouteCard: React.FC<CurrentRouteCardProps> = ({
                     )}
                   </div>
                 </div>
-                <div className="flex items-center gap-1.5 shrink-0">
+                <div className="flex items-center gap-2 shrink-0">
                   <button
                     type="button"
                     data-testid={`dispatch-route-${va.routeId || (va as any).route?._id || (va as any).route?.id}`}
@@ -448,32 +458,32 @@ export const CurrentRouteCard: React.FC<CurrentRouteCardProps> = ({
                         onDispatchCurrent();
                       }
                     }}
-                    className="text-[11px] font-semibold text-emerald-600 hover:underline flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-emerald-500/10 transition-colors"
+                    className="text-xs font-medium text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-1 px-2.5 py-1 rounded-md hover:bg-emerald-500/10 transition-colors"
                     title="Dispatch this vehicle route"
                   >
-                    <Send className="w-3 h-3" />
+                    <Send className="w-3 h-3" strokeWidth={1.5} />
                     Dispatch
                   </button>
                   {onChangeVehicle && (
                     <button
                       type="button"
                       onClick={() => onChangeVehicle(va.binIndex ?? idx)}
-                      className="text-[11px] font-semibold text-primary hover:underline flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-primary/10 transition-colors"
+                      className="text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 flex items-center gap-1 px-2 py-1 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                       title="Override vehicle selection"
                     >
-                      <RefreshCw className="w-3 h-3" />
-                      Change Vehicle
+                      <RefreshCw className="w-3 h-3" strokeWidth={1.5} />
+                      Change vehicle
                     </button>
                   )}
                   {onChangeDriver && va.driverId && (
                     <button
                       type="button"
                       onClick={() => onChangeDriver(va.binIndex ?? idx)}
-                      className="text-[11px] font-semibold text-secondary hover:underline flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-secondary/10 transition-colors"
+                      className="text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 flex items-center gap-1 px-2 py-1 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                       title="Override driver assignment"
                     >
-                      <User className="w-3 h-3" />
-                      Change Driver
+                      <User className="w-3 h-3" strokeWidth={1.5} />
+                      Change driver
                     </button>
                   )}
                 </div>
@@ -484,9 +494,9 @@ export const CurrentRouteCard: React.FC<CurrentRouteCardProps> = ({
       )}
 
       {/* 5. Bottom Action Bar */}
-      <div className="p-3 bg-surface-low/80 border-t border-outline-variant flex items-center justify-between flex-wrap gap-2">
-        <div className="text-[11px] text-on-surface-variant flex items-center gap-1.5">
-          <CheckCircle2 className="w-3.5 h-3.5 text-primary" />
+      <div className="p-3 bg-slate-50/80 dark:bg-slate-950/60 border-t border-slate-200 dark:border-slate-800/80 flex items-center justify-between flex-wrap gap-2">
+        <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" strokeWidth={1.5} />
           <span>
             {hasOptimized
               ? (isImproved

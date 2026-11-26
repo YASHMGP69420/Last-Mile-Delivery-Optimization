@@ -50,90 +50,90 @@ export const ImpactMetricsBar: React.FC<ImpactMetricsBarProps> = ({
 
   return (
     <div className="space-y-3">
-      {/* 5 Stitch Impact Metric Cards */}
+      {/* 5 Impact Metric Cards */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
         {/* Card 1: Distance Reduction */}
-        <div className="p-3.5 bg-surface-lowest dark:bg-obsidian-900 rounded-xl border border-outline-variant/60 dark:border-obsidian-750 flex flex-col justify-between">
-          <div className="flex items-center justify-between text-on-surface-variant mb-1">
-            <span className="text-[11px] font-semibold tracking-tight uppercase">Distance</span>
-            <Navigation className="w-3.5 h-3.5 text-primary" />
+        <div className="p-4 bg-white dark:bg-slate-900/90 rounded-xl border border-slate-200 dark:border-slate-800/80 flex flex-col justify-between">
+          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-2">
+            <span className="text-xs font-medium">Distance</span>
+            <Navigation className="w-4 h-4 text-slate-500 dark:text-slate-400" strokeWidth={1.5} />
           </div>
           <div>
-            <div className="text-lg font-bold text-on-surface font-mono tabular-nums leading-tight">
+            <div className="text-xl font-semibold text-slate-900 dark:text-slate-100 font-mono tabular-nums leading-tight">
               {hasOptimized
                 ? `${distanceOpt.toFixed(1)} `
                 : baselineMetrics?.totalDistanceKm != null
                 ? `${baselineMetrics.totalDistanceKm.toFixed(1)} `
                 : '— '}
-              <span className="text-xs font-sans text-on-surface-variant font-normal">km</span>
+              <span className="text-xs font-sans text-slate-500 font-normal">km</span>
             </div>
             {hasOptimized ? (
               distanceSaved > 0.02 ? (
-                <div className="flex items-center gap-1 mt-1 text-[11px] text-emerald-700 font-mono font-semibold">
-                  <TrendingDown className="w-3 h-3" />
+                <div className="flex items-center gap-1 mt-1 text-xs text-emerald-600 dark:text-emerald-400 font-mono font-medium">
+                  <TrendingDown className="w-3.5 h-3.5" strokeWidth={1.5} />
                   <span className="tabular-nums">-{distanceSaved.toFixed(1)} km (-{distancePct.toFixed(1)}%)</span>
                 </div>
               ) : (
-                <div className="mt-1 text-[11px] text-amber-700 font-mono font-semibold">
-                  Optimal Sequence (0% diff)
+                <div className="mt-1 text-xs text-slate-500 font-mono font-normal">
+                  Optimal sequence
                 </div>
               )
             ) : (
-              <div className="text-[11px] text-on-surface-variant font-mono mt-1">
-                Awaiting route run
+              <div className="text-xs text-slate-400 font-mono mt-1">
+                Awaiting run
               </div>
             )}
           </div>
-          <span className="text-[10px] text-on-surface-variant font-mono mt-1 pt-1 border-t border-outline-variant/50">
+          <span className="text-xs text-slate-400 dark:text-slate-500 font-mono mt-2 pt-2 border-t border-slate-100 dark:border-slate-800/80">
             Baseline: {distanceBaseline > 0 ? `${distanceBaseline.toFixed(1)} km` : '—'}
           </span>
         </div>
 
         {/* Card 2: Drive Time Saved */}
-        <div className="p-3.5 bg-surface-lowest dark:bg-obsidian-900 rounded-xl border border-outline-variant/60 dark:border-obsidian-750 flex flex-col justify-between">
-          <div className="flex items-center justify-between text-on-surface-variant mb-1">
-            <span className="text-[11px] font-semibold tracking-tight uppercase">Drive Time</span>
-            <Clock className="w-3.5 h-3.5 text-primary" />
+        <div className="p-4 bg-white dark:bg-slate-900/90 rounded-xl border border-slate-200 dark:border-slate-800/80 flex flex-col justify-between">
+          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-2">
+            <span className="text-xs font-medium">Drive time</span>
+            <Clock className="w-4 h-4 text-slate-500 dark:text-slate-400" strokeWidth={1.5} />
           </div>
           <div>
-            <div className="text-lg font-bold text-on-surface font-mono tabular-nums leading-tight">
+            <div className="text-xl font-semibold text-slate-900 dark:text-slate-100 font-mono tabular-nums leading-tight">
               {hasOptimized
                 ? `${durationOpt} `
                 : baselineMetrics?.totalDurationMin != null
                 ? `${baselineMetrics.totalDurationMin} `
                 : '— '}
-              <span className="text-xs font-sans text-on-surface-variant font-normal">min</span>
+              <span className="text-xs font-sans text-slate-500 font-normal">min</span>
             </div>
             {hasOptimized ? (
               durationSaved > 0.1 ? (
-                <div className="flex items-center gap-1 mt-1 text-[11px] text-emerald-700 font-mono font-semibold">
-                  <TrendingDown className="w-3 h-3" />
+                <div className="flex items-center gap-1 mt-1 text-xs text-emerald-600 dark:text-emerald-400 font-mono font-medium">
+                  <TrendingDown className="w-3.5 h-3.5" strokeWidth={1.5} />
                   <span className="tabular-nums">-{durationSaved.toFixed(0)} min (-{durationPct.toFixed(1)}%)</span>
                 </div>
               ) : (
-                <div className="mt-1 text-[11px] text-amber-700 font-mono font-semibold">
-                  Optimal Time (0% diff)
+                <div className="mt-1 text-xs text-slate-500 font-mono font-normal">
+                  Optimal time
                 </div>
               )
             ) : (
-              <div className="text-[11px] text-on-surface-variant font-mono mt-1">
-                Awaiting route run
+              <div className="text-xs text-slate-400 font-mono mt-1">
+                Awaiting run
               </div>
             )}
           </div>
-          <span className="text-[10px] text-on-surface-variant font-mono mt-1 pt-1 border-t border-outline-variant/50">
+          <span className="text-xs text-slate-400 dark:text-slate-500 font-mono mt-2 pt-2 border-t border-slate-100 dark:border-slate-800/80">
             Baseline: {durationBaseline > 0 ? `${durationBaseline.toFixed(0)} min` : '—'}
           </span>
         </div>
 
         {/* Card 3: Fuel & Energy Cost Saved */}
-        <div className="p-3.5 bg-surface-lowest dark:bg-obsidian-900 rounded-xl border border-outline-variant/60 dark:border-obsidian-750 flex flex-col justify-between">
-          <div className="flex items-center justify-between text-on-surface-variant mb-1">
-            <span className="text-[11px] font-semibold tracking-tight uppercase">Operating Cost</span>
-            <IndianRupee className="w-3.5 h-3.5 text-primary" />
+        <div className="p-4 bg-white dark:bg-slate-900/90 rounded-xl border border-slate-200 dark:border-slate-800/80 flex flex-col justify-between">
+          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-2">
+            <span className="text-xs font-medium">Operating cost</span>
+            <IndianRupee className="w-4 h-4 text-slate-500 dark:text-slate-400" strokeWidth={1.5} />
           </div>
           <div>
-            <div className="text-lg font-bold text-on-surface font-mono tabular-nums leading-tight">
+            <div className="text-xl font-semibold text-slate-900 dark:text-slate-100 font-mono tabular-nums leading-tight">
               {hasOptimized
                 ? `₹${costOpt.toLocaleString('en-IN')}`
                 : baselineMetrics?.costInr != null
@@ -142,96 +142,96 @@ export const ImpactMetricsBar: React.FC<ImpactMetricsBarProps> = ({
             </div>
             {hasOptimized ? (
               costSaved > 0.5 ? (
-                <div className="flex items-center gap-1 mt-1 text-[11px] text-emerald-700 font-mono font-semibold">
-                  <TrendingDown className="w-3 h-3" />
+                <div className="flex items-center gap-1 mt-1 text-xs text-emerald-600 dark:text-emerald-400 font-mono font-medium">
+                  <TrendingDown className="w-3.5 h-3.5" strokeWidth={1.5} />
                   <span className="tabular-nums">₹{costSaved.toLocaleString('en-IN')} saved</span>
                 </div>
               ) : (
-                <div className="mt-1 text-[11px] text-slate-500 font-mono font-medium">
+                <div className="mt-1 text-xs text-slate-500 font-mono font-normal">
                   Verified optimal
                 </div>
               )
             ) : (
-              <div className="text-[11px] text-on-surface-variant font-mono mt-1">
-                Awaiting route run
+              <div className="text-xs text-slate-400 font-mono mt-1">
+                Awaiting run
               </div>
             )}
           </div>
-          <span className="text-[10px] text-on-surface-variant font-mono mt-1 pt-1 border-t border-outline-variant/50">
+          <span className="text-xs text-slate-400 dark:text-slate-500 font-mono mt-2 pt-2 border-t border-slate-100 dark:border-slate-800/80">
             Baseline: {costBaseline > 0 ? `₹${costBaseline.toLocaleString('en-IN')}` : '—'}
           </span>
         </div>
 
         {/* Card 4: Carbon Avoided */}
-        <div className="p-3.5 bg-surface-lowest dark:bg-obsidian-900 rounded-xl border border-outline-variant/60 dark:border-obsidian-750 flex flex-col justify-between">
-          <div className="flex items-center justify-between text-on-surface-variant mb-1">
-            <span className="text-[11px] font-semibold tracking-tight uppercase">CO2 Avoided</span>
-            <Leaf className="w-3.5 h-3.5 text-emerald-600" />
+        <div className="p-4 bg-white dark:bg-slate-900/90 rounded-xl border border-slate-200 dark:border-slate-800/80 flex flex-col justify-between">
+          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-2">
+            <span className="text-xs font-medium">CO2 avoided</span>
+            <Leaf className="w-4 h-4 text-emerald-600 dark:text-emerald-400" strokeWidth={1.5} />
           </div>
           <div>
-            <div className="text-lg font-bold text-emerald-600 dark:text-emerald-400 font-mono tabular-nums leading-tight">
+            <div className="text-xl font-semibold text-slate-900 dark:text-slate-100 font-mono tabular-nums leading-tight">
               {hasOptimized ? `${co2Avoided.toFixed(1)} ` : '— '}
-              <span className="text-xs font-sans text-on-surface-variant font-normal">kg</span>
+              <span className="text-xs font-sans text-slate-500 font-normal">kg</span>
             </div>
-            <div className="flex items-center gap-1 mt-1 text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">
+            <div className="flex items-center gap-1 mt-1 text-xs text-slate-500 font-normal">
               <span>{hasOptimized ? 'Calculated reduction' : 'Emissions model'}</span>
             </div>
           </div>
-          <span className="text-[10px] text-on-surface-variant font-mono mt-1 pt-1 border-t border-outline-variant/50">
-            Efficiency Baseline
+          <span className="text-xs text-slate-400 dark:text-slate-500 font-mono mt-2 pt-2 border-t border-slate-100 dark:border-slate-800/80">
+            Emissions baseline
           </span>
         </div>
 
         {/* Card 5: Stops & SLA Certainty */}
-        <div className="col-span-2 md:col-span-1 p-3.5 bg-surface-lowest dark:bg-obsidian-900 rounded-xl border border-outline-variant/60 dark:border-obsidian-750 flex flex-col justify-between">
-          <div className="flex items-center justify-between text-on-surface-variant mb-1">
-            <span className="text-[11px] font-semibold tracking-tight uppercase">SLA & Stops</span>
-            <CheckCircle2 className="w-3.5 h-3.5 text-primary" />
+        <div className="col-span-2 md:col-span-1 p-4 bg-white dark:bg-slate-900/90 rounded-xl border border-slate-200 dark:border-slate-800/80 flex flex-col justify-between">
+          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-2">
+            <span className="text-xs font-medium">SLA & stops</span>
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" strokeWidth={1.5} />
           </div>
           <div>
-            <div className="text-lg font-bold text-on-surface font-mono tabular-nums leading-tight">
+            <div className="text-xl font-semibold text-slate-900 dark:text-slate-100 font-mono tabular-nums leading-tight">
               {hasOptimized ? `${slaCertainty.toFixed(1)}% ` : '— '}
-              <span className="text-xs font-sans text-on-surface-variant font-normal">on-time</span>
+              <span className="text-xs font-sans text-slate-500 font-normal">on-time</span>
             </div>
-            <div className="flex items-center gap-1 mt-1 text-[11px] text-primary font-mono font-semibold">
+            <div className="flex items-center gap-1 mt-1 text-xs text-slate-500 font-mono">
               <span>{hasOptimized ? `${stopsCount} manifest stops` : '— stops'}</span>
             </div>
           </div>
-          <div className="text-[10px] text-on-surface-variant font-mono mt-1 pt-1 border-t border-outline-variant/50 flex items-center justify-between">
+          <div className="text-xs text-slate-400 dark:text-slate-500 font-mono mt-2 pt-2 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between">
             <span>Unassigned:</span>
             {hasOptimized ? (
               unassignedCount > 0 ? (
-                <span className="text-error font-bold">{unassignedCount} parcels</span>
+                <span className="text-amber-600 dark:text-amber-400 font-medium">{unassignedCount} parcels</span>
               ) : (
-                <span className="text-emerald-600 dark:text-emerald-400 font-semibold">0 unassigned</span>
+                <span className="text-emerald-600 dark:text-emerald-400 font-medium">0 unassigned</span>
               )
             ) : (
-              <span className="text-on-surface-variant">—</span>
+              <span className="text-slate-400">—</span>
             )}
           </div>
         </div>
       </div>
 
       {/* Master Dispatch Route Banner */}
-      <div className="p-3.5 bg-surface-lowest dark:bg-obsidian-900 rounded-xl border border-outline-variant/60 dark:border-obsidian-750 flex items-center justify-between flex-wrap gap-2">
-        <div className="flex items-center gap-2">
+      <div className="p-4 bg-white dark:bg-slate-900/90 rounded-xl border border-slate-200 dark:border-slate-800/80 flex items-center justify-between flex-wrap gap-3">
+        <div className="flex items-center gap-2.5">
           <div
             className={`w-2 h-2 rounded-full ${
               isDispatched
                 ? 'bg-emerald-500'
                 : hasOptimized
                 ? 'bg-emerald-500'
-                : 'bg-primary'
+                : 'bg-slate-400'
             }`}
           />
-          <span className="text-xs font-medium text-on-surface dark:text-slate-200">
+          <span className="text-xs font-medium text-slate-700 dark:text-slate-200">
             {isDispatched
-              ? 'Route Dispatched • Active in Driver Mobile HUD'
+              ? 'Route dispatched • Active in driver mobile HUD'
               : hasOptimized
               ? (deltas?.isImproved
-                ? 'Optimization Ready • Verified Efficiency Improvements'
-                : 'Route is Verified Optimal • Ready for Dispatch')
-              : 'Manifest Sequence Ready • Ready for Dispatch'}
+                ? 'Optimization ready • Verified efficiency improvements'
+                : 'Route verified optimal • Ready for dispatch')
+              : 'Manifest sequence ready • Ready for dispatch'}
           </span>
         </div>
 
@@ -241,15 +241,16 @@ export const ImpactMetricsBar: React.FC<ImpactMetricsBarProps> = ({
             variant="primary"
             disabled={isDispatched}
             onClick={onTriggerDispatch}
-            leftIcon={<Send className="w-3.5 h-3.5" />}
+            className="rounded-md"
+            leftIcon={<Send className="w-3.5 h-3.5" strokeWidth={1.5} />}
           >
             {isDispatched
               ? 'Dispatched'
               : hasOptimized
               ? (deltas?.isImproved
-                ? 'Dispatch Optimized Route'
-                : 'Dispatch Route (Already Optimal)')
-              : 'Dispatch Current Route'}
+                ? 'Dispatch optimized route'
+                : 'Dispatch route (already optimal)')
+              : 'Dispatch current route'}
           </Button>
         )}
       </div>
