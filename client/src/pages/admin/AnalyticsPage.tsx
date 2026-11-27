@@ -284,7 +284,7 @@ export const AnalyticsPage: React.FC = () => {
   );
 
   return (
-    <div className="flex flex-col h-full space-y-6 pb-12">
+    <div className="flex flex-col h-full space-y-4 pb-8">
       {/* Header */}
       <AdminHeader
         title="Operations Analytics & KPI Reporting"
@@ -293,11 +293,11 @@ export const AnalyticsPage: React.FC = () => {
           <div className="flex items-center gap-2">
             <div
               data-testid="live-sync-indicator"
-              className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20"
+              className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium bg-surface-low dark:bg-obsidian-850 text-on-surface border border-outline-variant/60 dark:border-obsidian-750"
               title="Real-time KPI and analytics synchronization active"
             >
-              <span className={`w-1.5 h-1.5 rounded-full ${isRefreshing ? 'bg-amber-500 animate-ping' : 'bg-emerald-500 animate-pulse'}`} />
-              <span>{isRefreshing ? 'Updating...' : 'Live Stream'}</span>
+              <span className={`w-1.5 h-1.5 rounded-full ${isRefreshing ? 'bg-amber-500' : 'bg-emerald-500'}`} />
+              <span>{isRefreshing ? 'Updating...' : 'Live stream'}</span>
             </div>
             <Button
               size="sm"
@@ -307,7 +307,7 @@ export const AnalyticsPage: React.FC = () => {
                 fetchData();
               }}
               data-testid="refresh-analytics"
-              leftIcon={<RefreshCw className={`w-3.5 h-3.5 ${isLoading || isRefreshing ? 'animate-spin' : ''}`} />}
+              leftIcon={<RefreshCw className={`w-3.5 h-3.5 ${isLoading || isRefreshing ? 'animate-spin' : ''}`} strokeWidth={1.5} />}
             >
               Refresh
             </Button>
@@ -316,69 +316,69 @@ export const AnalyticsPage: React.FC = () => {
               variant="secondary"
               onClick={handleExportCsv}
               data-testid="export-analytics"
-              leftIcon={<Download className="w-3.5 h-3.5" />}
+              leftIcon={<Download className="w-3.5 h-3.5" strokeWidth={1.5} />}
             >
-              Export CSV Log
+              Export CSV log
             </Button>
           </div>
         }
       />
 
       {/* Core Operational KPI Strip (6 Cards) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3.5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
         {/* Card 1: Total Deliveries */}
         <div data-testid="kpi-totalRoutes" className="p-4 rounded-xl border border-outline-variant/60 dark:border-obsidian-750 bg-surface-lowest dark:bg-obsidian-900 space-y-1.5">
-          <div className="flex items-center justify-between text-on-surface-variant dark:text-slate-400">
-            <span className="text-[10px] uppercase font-semibold tracking-wider">Total Consignments</span>
-            <Package className="w-4 h-4 text-primary" />
+          <div className="flex items-center justify-between text-on-surface-variant dark:text-zinc-400">
+            <span className="text-xs font-medium">Total consignments</span>
+            <Package className="w-4 h-4 text-on-surface-variant" strokeWidth={1.5} />
           </div>
-          <div data-testid="kpi-value" className="text-2xl font-bold font-mono tabular-nums text-on-surface dark:text-white">
+          <div data-testid="kpi-value" className="text-2xl font-semibold font-mono tabular-nums text-on-surface dark:text-white">
             {totalDeliveries}
           </div>
           <div className="flex items-center gap-1 text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">
-            <TrendingUp className="w-3.5 h-3.5" />
-            <span>Active Manifest</span>
+            <TrendingUp className="w-3.5 h-3.5" strokeWidth={1.5} />
+            <span>Active manifest</span>
           </div>
         </div>
 
         {/* Card 2: Completed */}
         <div data-testid="kpi-completedRoutes" className="p-4 rounded-xl border border-outline-variant/60 dark:border-obsidian-750 bg-surface-lowest dark:bg-obsidian-900 space-y-1.5">
-          <div className="flex items-center justify-between text-on-surface-variant dark:text-slate-400">
-            <span className="text-[10px] uppercase font-semibold tracking-wider">Completed (POD)</span>
-            <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+          <div className="flex items-center justify-between text-on-surface-variant dark:text-zinc-400">
+            <span className="text-xs font-medium">Completed (POD)</span>
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" strokeWidth={1.5} />
           </div>
-          <div data-testid="kpi-value" className="text-2xl font-bold font-mono tabular-nums text-emerald-600 dark:text-emerald-400">
+          <div data-testid="kpi-value" className="text-2xl font-semibold font-mono tabular-nums text-emerald-600 dark:text-emerald-400">
             {completedDeliveries}
           </div>
-          <div className="text-[11px] text-on-surface-variant dark:text-slate-400">
-            <span className="font-semibold text-on-surface dark:text-slate-200">{clearanceRate.toFixed(1)}%</span> clearance rate
+          <div className="text-[11px] text-on-surface-variant dark:text-zinc-400">
+            <span className="font-mono tabular-nums font-medium text-on-surface dark:text-zinc-200">{clearanceRate.toFixed(1)}%</span> clearance rate
           </div>
         </div>
 
         {/* Card 3: In Transit */}
         <div data-testid="kpi-activeRoutes" className="p-4 rounded-xl border border-outline-variant/60 dark:border-obsidian-750 bg-surface-lowest dark:bg-obsidian-900 space-y-1.5">
-          <div className="flex items-center justify-between text-on-surface-variant dark:text-slate-400">
-            <span className="text-[10px] uppercase font-semibold tracking-wider">Active Transit</span>
-            <Navigation className="w-4 h-4 text-sky-500" />
+          <div className="flex items-center justify-between text-on-surface-variant dark:text-zinc-400">
+            <span className="text-xs font-medium">Active transit</span>
+            <Navigation className="w-4 h-4 text-on-surface-variant" strokeWidth={1.5} />
           </div>
-          <div data-testid="kpi-value" className="text-2xl font-bold font-mono tabular-nums text-sky-600 dark:text-sky-400">
+          <div data-testid="kpi-value" className="text-2xl font-semibold font-mono tabular-nums text-on-surface dark:text-white">
             {inTransitDeliveries}
           </div>
-          <div className="text-[11px] text-on-surface-variant dark:text-slate-400">
-            Couriers En-Route
+          <div className="text-[11px] text-on-surface-variant dark:text-zinc-400">
+            Couriers en-route
           </div>
         </div>
 
         {/* Card 4: SLA On-Time % (Honest 0 / — fallback when no resolved deliveries) */}
         <div data-testid="kpi-onTimeRate" className="p-4 rounded-xl border border-outline-variant/60 dark:border-obsidian-750 bg-surface-lowest dark:bg-obsidian-900 space-y-1.5">
-          <div className="flex items-center justify-between text-on-surface-variant dark:text-slate-400">
-            <span className="text-[10px] uppercase font-semibold tracking-wider">On-Time SLA</span>
-            <Clock className="w-4 h-4 text-primary" />
+          <div className="flex items-center justify-between text-on-surface-variant dark:text-zinc-400">
+            <span className="text-xs font-medium">On-time SLA</span>
+            <Clock className="w-4 h-4 text-on-surface-variant" strokeWidth={1.5} />
           </div>
-          <div data-testid="kpi-value" className="text-2xl font-bold font-mono tabular-nums text-on-surface dark:text-white">
+          <div data-testid="kpi-value" className="text-2xl font-semibold font-mono tabular-nums text-on-surface dark:text-white">
             {hasResolvedDeliveries ? `${onTimeRatePct.toFixed(1)}%` : '—'}
           </div>
-          <div className="text-[11px] text-on-surface-variant dark:text-slate-400">
+          <div className="text-[11px] text-on-surface-variant dark:text-zinc-400 font-mono tabular-nums">
             {hasResolvedDeliveries ? (
               <span className="text-emerald-600 dark:text-emerald-400 font-medium">
                 {completedDeliveries}/{completedDeliveries + failedDeliveries} resolved
@@ -391,29 +391,29 @@ export const AnalyticsPage: React.FC = () => {
 
         {/* Card 5: Operating / Fuel Expenditure (non-draft routes) */}
         <div data-testid="kpi-operatingCost" className="p-4 rounded-xl border border-outline-variant/60 dark:border-obsidian-750 bg-surface-lowest dark:bg-obsidian-900 space-y-1.5">
-          <div className="flex items-center justify-between text-on-surface-variant dark:text-slate-400">
-            <span className="text-[10px] uppercase font-semibold tracking-wider">Est. Operating Cost</span>
-            <Fuel className="w-4 h-4 text-amber-500" />
+          <div className="flex items-center justify-between text-on-surface-variant dark:text-zinc-400">
+            <span className="text-xs font-medium">Est. operating cost</span>
+            <Fuel className="w-4 h-4 text-on-surface-variant" strokeWidth={1.5} />
           </div>
-          <div data-testid="kpi-value" className="text-2xl font-bold font-mono tabular-nums text-on-surface dark:text-white">
+          <div data-testid="kpi-value" className="text-2xl font-semibold font-mono tabular-nums text-on-surface dark:text-white">
             ₹{totalOperatingCostInr.toFixed(0)}
           </div>
-          <div className="text-[11px] text-on-surface-variant dark:text-slate-400">
-            {nonDraftRoutesCount} Non-Draft Route(s)
+          <div className="text-[11px] text-on-surface-variant dark:text-zinc-400 font-mono tabular-nums">
+            {nonDraftRoutesCount} non-draft route(s)
           </div>
         </div>
 
         {/* Card 6: CO2 Avoided */}
         <div data-testid="kpi-co2Saved" className="p-4 rounded-xl border border-outline-variant/60 dark:border-obsidian-750 bg-surface-lowest dark:bg-obsidian-900 space-y-1.5">
-          <div className="flex items-center justify-between text-on-surface-variant dark:text-slate-400">
-            <span className="text-[10px] uppercase font-semibold tracking-wider">CO₂ Saved</span>
-            <Leaf className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+          <div className="flex items-center justify-between text-on-surface-variant dark:text-zinc-400">
+            <span className="text-xs font-medium">CO₂ saved</span>
+            <Leaf className="w-4 h-4 text-emerald-600 dark:text-emerald-400" strokeWidth={1.5} />
           </div>
-          <div data-testid="kpi-value" className="text-2xl font-bold font-mono tabular-nums text-emerald-600 dark:text-emerald-400">
+          <div data-testid="kpi-value" className="text-2xl font-semibold font-mono tabular-nums text-emerald-600 dark:text-emerald-400">
             {totalCo2AvoidedKg.toFixed(1)} kg
           </div>
           <div className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">
-            Emissions Abatement
+            Emissions abatement
           </div>
         </div>
       </div>
@@ -421,30 +421,30 @@ export const AnalyticsPage: React.FC = () => {
       {/* PRD Efficiency & Utilization KPIs (D-06) */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-[4px] border border-outline-variant/80 dark:border-obsidian-750 border-l-[3px] border-l-primary bg-surface-low dark:bg-obsidian-850">
-            <Gauge className="w-3.5 h-3.5 text-primary" />
-            <span className="text-[11px] font-mono uppercase tracking-wider font-semibold text-on-surface dark:text-slate-200">
-              PRD Fleet Efficiency KPIs
+          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md border border-outline-variant/60 dark:border-obsidian-750 bg-surface-low dark:bg-obsidian-850">
+            <Gauge className="w-3.5 h-3.5 text-on-surface-variant" strokeWidth={1.5} />
+            <span className="text-xs font-medium text-on-surface dark:text-zinc-200">
+              PRD fleet efficiency KPIs
             </span>
           </div>
-          <span className="text-[11px] font-mono text-on-surface-variant dark:text-slate-400">
-            Excludes DRAFT & CANCELLED routes
+          <span className="text-[11px] font-mono text-on-surface-variant dark:text-zinc-400">
+            Excludes draft & cancelled routes
           </span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
           {/* Average Delivery Time */}
-          <div className="p-4 rounded-xl border border-outline-variant/60 dark:border-obsidian-750 bg-surface-lowest dark:bg-obsidian-900 space-y-2">
+          <div className="p-4 rounded-xl border border-outline-variant/60 dark:border-obsidian-750 bg-surface-lowest dark:bg-obsidian-900 space-y-1.5">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] uppercase font-semibold tracking-wider text-on-surface-variant dark:text-slate-400">
-                Average Delivery Time
+              <span className="text-xs font-medium text-on-surface-variant dark:text-zinc-400">
+                Average delivery time
               </span>
-              <Clock className="w-4 h-4 text-primary" />
+              <Clock className="w-4 h-4 text-on-surface-variant" strokeWidth={1.5} />
             </div>
-            <div className="text-2xl font-bold font-mono tabular-nums text-on-surface dark:text-white">
+            <div className="text-2xl font-semibold font-mono tabular-nums text-on-surface dark:text-white">
               {averageDeliveryTimeMin !== null ? `${averageDeliveryTimeMin} min` : '—'}
             </div>
-            <div className="text-[11px] text-on-surface-variant dark:text-slate-400">
+            <div className="text-[11px] text-on-surface-variant dark:text-zinc-400 font-mono tabular-nums">
               {avgPlannedStopDurationMin !== null
                 ? `Planned avg ${avgPlannedStopDurationMin} min/stop`
                 : 'Awaiting completed PODs'}
@@ -452,49 +452,49 @@ export const AnalyticsPage: React.FC = () => {
           </div>
 
           {/* Fuel Cost per Delivery */}
-          <div data-testid="kpi-fuelEfficiency" className="p-4 rounded-xl border border-outline-variant/60 dark:border-obsidian-750 bg-surface-lowest dark:bg-obsidian-900 space-y-2">
+          <div data-testid="kpi-fuelEfficiency" className="p-4 rounded-xl border border-outline-variant/60 dark:border-obsidian-750 bg-surface-lowest dark:bg-obsidian-900 space-y-1.5">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] uppercase font-semibold tracking-wider text-on-surface-variant dark:text-slate-400">
-                Fuel Cost per Delivery
+              <span className="text-xs font-medium text-on-surface-variant dark:text-zinc-400">
+                Fuel cost per delivery
               </span>
-              <IndianRupee className="w-4 h-4 text-amber-500" />
+              <IndianRupee className="w-4 h-4 text-on-surface-variant" strokeWidth={1.5} />
             </div>
-            <div data-testid="kpi-value" className="text-2xl font-bold font-mono tabular-nums text-on-surface dark:text-white">
+            <div data-testid="kpi-value" className="text-2xl font-semibold font-mono tabular-nums text-on-surface dark:text-white">
               ₹{fuelCostPerDeliveryInr.toFixed(0)}
             </div>
-            <div className="text-[11px] text-on-surface-variant dark:text-slate-400">
+            <div className="text-[11px] text-on-surface-variant dark:text-zinc-400">
               {completedDeliveries > 0 ? 'per completed POD' : 'per consignment'}
             </div>
           </div>
 
           {/* Route Efficiency Score */}
-          <div data-testid="kpi-routeEfficiency" className="p-4 rounded-xl border border-outline-variant/60 dark:border-obsidian-750 bg-surface-lowest dark:bg-obsidian-900 space-y-2">
+          <div data-testid="kpi-routeEfficiency" className="p-4 rounded-xl border border-outline-variant/60 dark:border-obsidian-750 bg-surface-lowest dark:bg-obsidian-900 space-y-1.5">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] uppercase font-semibold tracking-wider text-on-surface-variant dark:text-slate-400">
-                Route Efficiency Score
+              <span className="text-xs font-medium text-on-surface-variant dark:text-zinc-400">
+                Route efficiency score
               </span>
-              <RouteIcon className="w-4 h-4 text-emerald-500" />
+              <RouteIcon className="w-4 h-4 text-emerald-600 dark:text-emerald-400" strokeWidth={1.5} />
             </div>
-            <div data-testid="kpi-value" className="text-2xl font-bold font-mono tabular-nums text-emerald-600 dark:text-emerald-400">
+            <div data-testid="kpi-value" className="text-2xl font-semibold font-mono tabular-nums text-emerald-600 dark:text-emerald-400">
               {routeEfficiencyScorePct.toFixed(1)}%
             </div>
-            <div className="text-[11px] text-on-surface-variant dark:text-slate-400">
+            <div className="text-[11px] text-on-surface-variant dark:text-zinc-400 font-mono tabular-nums">
               Distance reduction • {costEfficiencyPct.toFixed(1)}% cost gain
             </div>
           </div>
 
           {/* Vehicle Utilization Rate */}
-          <div data-testid="kpi-avgUtilization" className="p-4 rounded-xl border border-outline-variant/60 dark:border-obsidian-750 bg-surface-lowest dark:bg-obsidian-900 space-y-2">
+          <div data-testid="kpi-avgUtilization" className="p-4 rounded-xl border border-outline-variant/60 dark:border-obsidian-750 bg-surface-lowest dark:bg-obsidian-900 space-y-1.5">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] uppercase font-semibold tracking-wider text-on-surface-variant dark:text-slate-400">
-                Vehicle Utilization Rate
+              <span className="text-xs font-medium text-on-surface-variant dark:text-zinc-400">
+                Vehicle utilization rate
               </span>
-              <Truck className="w-4 h-4 text-sky-500" />
+              <Truck className="w-4 h-4 text-on-surface-variant" strokeWidth={1.5} />
             </div>
-            <div data-testid="kpi-value" className="text-2xl font-bold font-mono tabular-nums text-on-surface dark:text-white">
+            <div data-testid="kpi-value" className="text-2xl font-semibold font-mono tabular-nums text-on-surface dark:text-white">
               {vehicleUtilizationRatePct.toFixed(1)}%
             </div>
-            <div className="text-[11px] text-on-surface-variant dark:text-slate-400">
+            <div className="text-[11px] text-on-surface-variant dark:text-zinc-400 font-mono tabular-nums">
               {activeVehiclesCount}/{nonRetiredVehiclesCount} active • {cargoLoadPct.toFixed(1)}% cargo load
             </div>
           </div>
@@ -502,50 +502,50 @@ export const AnalyticsPage: React.FC = () => {
       </div>
 
       {/* Planned vs Actual Performance Section (D-07) */}
-      <div data-testid="charts-container" className="p-5 rounded-xl border border-outline-variant/60 dark:border-obsidian-750 bg-surface-lowest dark:bg-obsidian-900 space-y-4">
+      <div data-testid="charts-container" className="p-4 rounded-xl border border-outline-variant/60 dark:border-obsidian-750 bg-surface-lowest dark:bg-obsidian-900 space-y-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
-            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-[4px] border border-outline-variant/80 dark:border-obsidian-750 border-l-[3px] border-l-primary bg-surface-low dark:bg-obsidian-850">
-              <Activity className="w-3.5 h-3.5 text-primary" />
-              <span className="text-[11px] font-mono uppercase tracking-wider font-semibold text-on-surface dark:text-slate-200">
-                Planned vs Actual Performance
+            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md border border-outline-variant/60 dark:border-obsidian-750 bg-surface-low dark:bg-obsidian-850">
+              <Activity className="w-3.5 h-3.5 text-on-surface-variant" strokeWidth={1.5} />
+              <span className="text-xs font-medium text-on-surface dark:text-zinc-200">
+                Planned vs. actual performance
               </span>
             </div>
-            <span className="text-xs text-on-surface-variant dark:text-slate-400">
-              Executed Routes ({pva.executedRoutesCount}) vs Completed Driver Shifts ({pva.completedShiftsCount})
+            <span className="text-xs text-on-surface-variant dark:text-zinc-400 font-mono tabular-nums">
+              Executed routes ({pva.executedRoutesCount}) vs. completed shifts ({pva.completedShiftsCount})
             </span>
           </div>
 
           {!hasShiftTelemetry && (
-            <span className="px-2.5 py-1 rounded-[4px] border border-amber-500/30 border-l-[3px] border-l-amber-500 bg-amber-500/10 text-[11px] font-mono text-amber-800 dark:text-amber-300">
+            <span className="px-2.5 py-1 rounded-md border border-amber-500/20 bg-amber-500/10 text-[11px] font-mono text-amber-700 dark:text-amber-300">
               Awaiting completed shift telemetry
             </span>
           )}
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3.5">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
           {/* Planned Baseline vs Optimized Distance */}
-          <div data-testid="chart-planned-vs-actual-distance" className="p-4 rounded-lg bg-surface-low dark:bg-obsidian-850 border border-outline-variant/50 dark:border-obsidian-750 space-y-1.5">
-            <span className="text-[10px] uppercase font-semibold tracking-wider text-on-surface-variant dark:text-slate-400">
-              Planned Distance (Opt / Base)
+          <div data-testid="chart-planned-vs-actual-distance" className="p-3.5 rounded-lg bg-surface-low dark:bg-obsidian-850 border border-outline-variant/40 dark:border-obsidian-750 space-y-1">
+            <span className="text-xs font-medium text-on-surface-variant dark:text-zinc-400">
+              Planned distance (opt / base)
             </span>
-            <div className="text-xl font-bold font-mono tabular-nums text-on-surface dark:text-white">
+            <div className="text-xl font-semibold font-mono tabular-nums text-on-surface dark:text-white">
               {pva.plannedOptimizedDistanceKm.toFixed(1)} km
             </div>
-            <div className="text-[11px] font-mono text-on-surface-variant dark:text-slate-400">
+            <div className="text-[11px] font-mono tabular-nums text-on-surface-variant dark:text-zinc-400">
               Baseline: {pva.plannedBaselineDistanceKm.toFixed(1)} km ({plannedDistanceSavedKm} km saved)
             </div>
           </div>
 
           {/* Actual Odometer Distance */}
-          <div data-testid="chart-actual-distance" className="p-4 rounded-lg bg-surface-low dark:bg-obsidian-850 border border-outline-variant/50 dark:border-obsidian-750 space-y-1.5">
-            <span className="text-[10px] uppercase font-semibold tracking-wider text-on-surface-variant dark:text-slate-400">
-              Actual Shift Distance
+          <div data-testid="chart-actual-distance" className="p-3.5 rounded-lg bg-surface-low dark:bg-obsidian-850 border border-outline-variant/40 dark:border-obsidian-750 space-y-1">
+            <span className="text-xs font-medium text-on-surface-variant dark:text-zinc-400">
+              Actual shift distance
             </span>
-            <div className="text-xl font-bold font-mono tabular-nums text-on-surface dark:text-white">
+            <div className="text-xl font-semibold font-mono tabular-nums text-on-surface dark:text-white">
               {pva.actualDistanceKm.toFixed(1)} km
             </div>
-            <div className="text-[11px] font-mono text-on-surface-variant dark:text-slate-400">
+            <div className="text-[11px] font-mono tabular-nums text-on-surface-variant dark:text-zinc-400">
               {hasShiftTelemetry
                 ? `Variance vs planned: ${varianceSign}${pva.distanceVarianceKm.toFixed(1)} km`
                 : '0 shifts logged'}
@@ -553,27 +553,27 @@ export const AnalyticsPage: React.FC = () => {
           </div>
 
           {/* Planned Fuel / EV Energy */}
-          <div data-testid="chart-planned-energy" className="p-4 rounded-lg bg-surface-low dark:bg-obsidian-850 border border-outline-variant/50 dark:border-obsidian-750 space-y-1.5">
-            <span className="text-[10px] uppercase font-semibold tracking-wider text-on-surface-variant dark:text-slate-400">
-              Planned Energy & Cost
+          <div data-testid="chart-planned-energy" className="p-3.5 rounded-lg bg-surface-low dark:bg-obsidian-850 border border-outline-variant/40 dark:border-obsidian-750 space-y-1">
+            <span className="text-xs font-medium text-on-surface-variant dark:text-zinc-400">
+              Planned energy & cost
             </span>
-            <div className="text-xl font-bold font-mono tabular-nums text-on-surface dark:text-white">
+            <div className="text-xl font-semibold font-mono tabular-nums text-on-surface dark:text-white">
               {pva.plannedFuelLitres.toFixed(1)} L{pva.plannedEnergyKwh > 0 ? ` / ${pva.plannedEnergyKwh.toFixed(1)} kWh` : ''}
             </div>
-            <div className="text-[11px] font-mono text-on-surface-variant dark:text-slate-400">
-              Est. Cost: ₹{pva.plannedCostInr.toFixed(0)} (Base {pva.plannedBaselineFuelLitres.toFixed(1)} L)
+            <div className="text-[11px] font-mono tabular-nums text-on-surface-variant dark:text-zinc-400">
+              Est. cost: ₹{pva.plannedCostInr.toFixed(0)} (Base {pva.plannedBaselineFuelLitres.toFixed(1)} L)
             </div>
           </div>
 
           {/* Actual Fuel & Battery Telemetry */}
-          <div data-testid="chart-fuel-efficiency" className="p-4 rounded-lg bg-surface-low dark:bg-obsidian-850 border border-outline-variant/50 dark:border-obsidian-750 space-y-1.5">
-            <span className="text-[10px] uppercase font-semibold tracking-wider text-on-surface-variant dark:text-slate-400">
-              Actual Fuel / Battery Used
+          <div data-testid="chart-fuel-efficiency" className="p-3.5 rounded-lg bg-surface-low dark:bg-obsidian-850 border border-outline-variant/40 dark:border-obsidian-750 space-y-1">
+            <span className="text-xs font-medium text-on-surface-variant dark:text-zinc-400">
+              Actual fuel / battery used
             </span>
-            <div className="text-xl font-bold font-mono tabular-nums text-on-surface dark:text-white">
+            <div className="text-xl font-semibold font-mono tabular-nums text-on-surface dark:text-white">
               {pva.actualFuelLitres.toFixed(1)} L{pva.actualAvgBatteryUsedPct > 0 ? ` • ${pva.actualAvgBatteryUsedPct.toFixed(1)}% EV` : ''}
             </div>
-            <div className="text-[11px] font-mono text-on-surface-variant dark:text-slate-400">
+            <div className="text-[11px] font-mono tabular-nums text-on-surface-variant dark:text-zinc-400">
               {hasShiftTelemetry
                 ? `Across ${pva.completedShiftsCount} completed shift(s)`
                 : 'Awaiting driver shift clock-out'}
@@ -583,36 +583,36 @@ export const AnalyticsPage: React.FC = () => {
       </div>
 
       {/* Analytical Detail Sections */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         {/* Zone Distribution Breakdown (7 cols) */}
-        <div className="lg:col-span-7 p-5 rounded-xl border border-outline-variant/60 dark:border-obsidian-750 bg-surface-lowest dark:bg-obsidian-900 space-y-4">
+        <div className="lg:col-span-7 p-4 rounded-xl border border-outline-variant/60 dark:border-obsidian-750 bg-surface-lowest dark:bg-obsidian-900 space-y-3.5">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <MapPin className="w-4 h-4 text-primary" />
-              <h3 className="text-sm font-semibold text-on-surface dark:text-white">Consignment Density by Urban Zone</h3>
+              <MapPin className="w-4 h-4 text-on-surface-variant" strokeWidth={1.5} />
+              <h3 className="text-sm font-semibold text-on-surface dark:text-white">Consignment density by urban zone</h3>
             </div>
-            <span className="text-xs text-on-surface-variant dark:text-slate-400 font-mono">
-              Total Cargo: {totalWeightKg.toFixed(1)} kg
+            <span className="text-xs text-on-surface-variant dark:text-zinc-400 font-mono tabular-nums">
+              Total cargo: {totalWeightKg.toFixed(1)} kg
             </span>
           </div>
 
           <div className="space-y-3 pt-1">
             {zoneBreakdown.length === 0 ? (
-              <div className="py-6 text-center text-xs text-on-surface-variant dark:text-slate-400 font-mono">
+              <div className="py-6 text-center text-xs text-on-surface-variant dark:text-zinc-400 font-mono">
                 No zone consignment records found.
               </div>
             ) : (
               zoneBreakdown.map(({ zone, count, pct }) => (
                 <div key={zone} className="space-y-1">
                   <div className="flex items-center justify-between text-xs font-medium">
-                    <span className="text-on-surface dark:text-slate-200">{zone}</span>
-                    <span className="font-mono tabular-nums text-on-surface-variant dark:text-slate-400">
+                    <span className="text-on-surface dark:text-zinc-200">{zone}</span>
+                    <span className="font-mono tabular-nums text-on-surface-variant dark:text-zinc-400">
                       {count} stops ({Math.round(pct)}%)
                     </span>
                   </div>
-                  <div className="w-full bg-surface-low dark:bg-obsidian-950 rounded-[4px] h-2 overflow-hidden border border-outline-variant/40 dark:border-obsidian-750">
+                  <div className="w-full bg-surface-low dark:bg-obsidian-950 rounded-full h-1.5 overflow-hidden border border-outline-variant/40 dark:border-obsidian-750">
                     <div
-                      className="bg-primary h-2 w-full rounded-[4px] origin-left transition-transform duration-300"
+                      className="bg-emerald-600 h-1.5 w-full rounded-full origin-left transition-transform duration-300"
                       style={{ transform: `scaleX(${Math.min(1, pct / 100)})` }}
                     />
                   </div>
@@ -623,32 +623,32 @@ export const AnalyticsPage: React.FC = () => {
         </div>
 
         {/* Fleet Propulsion & Asset Utilization (5 cols) */}
-        <div className="lg:col-span-5 p-5 rounded-xl border border-outline-variant/60 dark:border-obsidian-750 bg-surface-lowest dark:bg-obsidian-900 space-y-4">
+        <div className="lg:col-span-5 p-4 rounded-xl border border-outline-variant/60 dark:border-obsidian-750 bg-surface-lowest dark:bg-obsidian-900 space-y-3.5">
           <div className="flex items-center gap-2">
-            <Layers className="w-4 h-4 text-primary" />
-            <h3 className="text-sm font-semibold text-on-surface dark:text-white">Fleet Propulsion Breakdown</h3>
+            <Layers className="w-4 h-4 text-on-surface-variant" strokeWidth={1.5} />
+            <h3 className="text-sm font-semibold text-on-surface dark:text-white">Fleet propulsion breakdown</h3>
           </div>
 
           <div className="grid grid-cols-3 gap-2.5 text-center pt-1">
             <div className="p-3 rounded-lg bg-surface-low dark:bg-obsidian-850 border border-outline-variant/40 dark:border-obsidian-750">
-              <span className="text-[10px] uppercase font-semibold text-emerald-600 dark:text-emerald-400 block">Electric</span>
-              <span className="text-xl font-bold font-mono tabular-nums text-on-surface dark:text-white block mt-0.5">{evVehicles}</span>
-              <span className="text-[10px] text-on-surface-variant dark:text-slate-400 block">Zero Emission</span>
+              <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400 block">Electric</span>
+              <span className="text-xl font-semibold font-mono tabular-nums text-on-surface dark:text-white block mt-0.5">{evVehicles}</span>
+              <span className="text-[11px] text-on-surface-variant dark:text-zinc-400 block">Zero emission</span>
             </div>
             <div className="p-3 rounded-lg bg-surface-low dark:bg-obsidian-850 border border-outline-variant/40 dark:border-obsidian-750">
-              <span className="text-[10px] uppercase font-semibold text-amber-500 block">Diesel</span>
-              <span className="text-xl font-bold font-mono tabular-nums text-on-surface dark:text-white block mt-0.5">{dieselVehicles}</span>
-              <span className="text-[10px] text-on-surface-variant dark:text-slate-400 block">Heavy Cargo</span>
+              <span className="text-xs font-medium text-on-surface-variant dark:text-zinc-300 block">Diesel</span>
+              <span className="text-xl font-semibold font-mono tabular-nums text-on-surface dark:text-white block mt-0.5">{dieselVehicles}</span>
+              <span className="text-[11px] text-on-surface-variant dark:text-zinc-400 block">Heavy cargo</span>
             </div>
             <div className="p-3 rounded-lg bg-surface-low dark:bg-obsidian-850 border border-outline-variant/40 dark:border-obsidian-750">
-              <span className="text-[10px] uppercase font-semibold text-sky-500 block">Petrol / Bikes</span>
-              <span className="text-xl font-bold font-mono tabular-nums text-on-surface dark:text-white block mt-0.5">{petrolVehicles}</span>
-              <span className="text-[10px] text-on-surface-variant dark:text-slate-400 block">Express Delivery</span>
+              <span className="text-xs font-medium text-on-surface-variant dark:text-zinc-300 block">Petrol / bikes</span>
+              <span className="text-xl font-semibold font-mono tabular-nums text-on-surface dark:text-white block mt-0.5">{petrolVehicles}</span>
+              <span className="text-[11px] text-on-surface-variant dark:text-zinc-400 block">Express</span>
             </div>
           </div>
 
-          <div className="p-3 rounded-[4px] bg-surface-low dark:bg-obsidian-850 border border-outline-variant/60 dark:border-obsidian-750 border-l-[3px] border-l-primary text-xs text-on-surface-variant dark:text-slate-400 space-y-1">
-            <div className="font-medium text-on-surface dark:text-slate-200">Dispatch Routing Policy</div>
+          <div className="p-3 rounded-lg bg-surface-low dark:bg-obsidian-850 border border-outline-variant/40 dark:border-obsidian-750 text-xs text-on-surface-variant dark:text-zinc-400 space-y-1">
+            <div className="font-medium text-on-surface dark:text-zinc-200">Dispatch routing policy</div>
             <p className="text-[11px] leading-relaxed">
               Vehicles are matched to zone density and cargo weight thresholds. Electric vehicles are prioritized for dense urban clusters to lower operating costs.
             </p>
