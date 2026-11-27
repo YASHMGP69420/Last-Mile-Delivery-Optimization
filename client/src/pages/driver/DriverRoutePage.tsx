@@ -124,7 +124,7 @@ export const DriverRoutePage: React.FC = () => {
   if (isLoading) {
     return (
       <div className="flex-1 min-h-0 flex items-center justify-center bg-surface">
-        <RotateCw className="w-8 h-8 text-primary animate-spin" />
+        <RotateCw className="w-6 h-6 text-emerald-600 dark:text-emerald-400 animate-spin" strokeWidth={1.5} />
       </div>
     );
   }
@@ -136,20 +136,20 @@ export const DriverRoutePage: React.FC = () => {
           <div
             data-testid="demo-handheld-banner"
             role="status"
-            className="sticky top-0 z-40 bg-amber-500/15 border-b border-amber-500/30 text-amber-800 dark:text-amber-200 px-3 py-1.5 text-xs font-bold flex items-center justify-center gap-2 shadow-xs backdrop-blur-xs rounded-lg"
+            className="sticky top-0 z-40 bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-300 px-3 py-1.5 text-xs font-medium flex items-center justify-center gap-2 rounded-lg"
           >
-            <AlertTriangle className="shrink-0 w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+            <AlertTriangle className="shrink-0 w-3.5 h-3.5 text-amber-600 dark:text-amber-400" strokeWidth={1.5} />
             <span>Demo Driver Session — Simulated Handheld</span>
           </div>
         )}
         <div className="flex-1 min-h-0 flex flex-col items-center justify-center p-8 text-center space-y-3">
-          <Package className="w-10 h-10 text-on-surface-variant mx-auto opacity-40" />
-          <h2 className="text-sm font-bold text-on-surface">No Active Route Dispatched</h2>
+          <Package className="w-9 h-9 text-on-surface-variant mx-auto opacity-40" strokeWidth={1.5} />
+          <h2 className="text-sm font-semibold text-on-surface">No active route dispatched</h2>
           <p className="text-xs text-on-surface-variant max-w-xs mx-auto">
             Contact your fleet dispatcher to assign a delivery batch to your vehicle.
           </p>
           <Button size="sm" variant="outline" onClick={() => fetchRoute()}>
-            <RotateCw className="w-3.5 h-3.5 mr-1" /> Check for New Route
+            <RotateCw className="w-3.5 h-3.5 mr-1" strokeWidth={1.5} /> Check for new route
           </Button>
         </div>
       </div>

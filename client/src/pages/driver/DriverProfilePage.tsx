@@ -57,78 +57,78 @@ export const DriverProfilePage: React.FC = () => {
             {driver.name ? driver.name.slice(0, 2).toUpperCase() : 'DR'}
           </div>
           <div>
-            <h1 className="text-base font-bold text-on-surface leading-tight">{driver.name || 'Driver'}</h1>
-            <p className="text-xs text-on-surface-variant font-mono">LIC: {driver.licenseNumber || '—'}</p>
+            <h1 className="text-base font-semibold text-on-surface leading-tight">{driver.name || 'Driver'}</h1>
+            <p className="text-xs text-on-surface-variant font-mono tabular-nums">LIC: {driver.licenseNumber || '—'}</p>
           </div>
         </div>
 
-        <div className="pt-3 border-t border-outline-variant/60 grid grid-cols-2 gap-2 text-xs text-on-surface-variant">
+        <div className="pt-3 border-t border-outline-variant/60 dark:border-obsidian-750 grid grid-cols-2 gap-2 text-xs text-on-surface-variant">
           <div className="flex items-center gap-1.5">
-            <Phone className="w-3.5 h-3.5 text-primary" />
-            <span className="font-mono">{driver.phone || '—'}</span>
+            <Phone className="w-3.5 h-3.5 text-on-surface-variant" strokeWidth={1.5} />
+            <span className="font-mono tabular-nums">{driver.phone || '—'}</span>
           </div>
           <div className="flex items-center gap-1.5 truncate">
-            <Mail className="w-3.5 h-3.5 text-primary" />
+            <Mail className="w-3.5 h-3.5 text-on-surface-variant" strokeWidth={1.5} />
             <span className="truncate">{driver.email || '—'}</span>
           </div>
         </div>
       </div>
 
       {/* Lifetime Performance Statistics */}
-      <div className="p-5 rounded-xl bg-surface-lowest border border-outline-variant/60 shadow-sm space-y-4">
-        <h2 className="text-xs font-bold text-on-surface uppercase tracking-wider flex items-center gap-2">
-          <TrendingUp className="w-4 h-4 text-emerald-600" />
-          Performance Summary
+      <div className="p-4 rounded-xl bg-surface-lowest dark:bg-obsidian-900 border border-outline-variant/60 dark:border-obsidian-750 space-y-3.5">
+        <h2 className="text-xs font-semibold text-on-surface flex items-center gap-2">
+          <TrendingUp className="w-4 h-4 text-emerald-600 dark:text-emerald-400" strokeWidth={1.5} />
+          Performance summary
         </h2>
 
-        <div className="grid grid-cols-2 gap-3 text-xs">
-          <div className="p-3.5 rounded-lg bg-surface border border-outline-variant/60">
-            <span className="text-[10px] text-on-surface-variant block font-medium">Delivery Completion Rate</span>
-            <span className="text-xl font-black text-emerald-700 dark:text-emerald-400">
+        <div className="grid grid-cols-2 gap-2.5 text-xs">
+          <div className="p-3 rounded-lg bg-surface-low dark:bg-obsidian-850 border border-outline-variant/40 dark:border-obsidian-750">
+            <span className="text-[11px] text-on-surface-variant block font-medium">Delivery completion rate</span>
+            <span className="text-xl font-semibold font-mono tabular-nums text-emerald-600 dark:text-emerald-400">
               {perf.totalCompletedDeliveries + perf.totalFailedDeliveries > 0 && perf.onTimeDeliveryPercentage != null
                 ? `${perf.onTimeDeliveryPercentage}%`
                 : '—'}
             </span>
           </div>
 
-          <div className="p-3.5 rounded-lg bg-surface border border-outline-variant/60">
-            <span className="text-[10px] text-on-surface-variant block font-medium">Delivered Consignments</span>
-            <span className="text-xl font-black text-on-surface">{perf.totalCompletedDeliveries ?? 0}</span>
+          <div className="p-3 rounded-lg bg-surface-low dark:bg-obsidian-850 border border-outline-variant/40 dark:border-obsidian-750">
+            <span className="text-[11px] text-on-surface-variant block font-medium">Delivered consignments</span>
+            <span className="text-xl font-semibold font-mono tabular-nums text-on-surface">{perf.totalCompletedDeliveries ?? 0}</span>
           </div>
 
-          <div className="p-3.5 rounded-lg bg-surface border border-outline-variant/60">
-            <span className="text-[10px] text-on-surface-variant block font-medium">Completed Dispatches</span>
-            <span className="text-xl font-black text-primary">{perf.completedRuns ?? 0}</span>
+          <div className="p-3 rounded-lg bg-surface-low dark:bg-obsidian-850 border border-outline-variant/40 dark:border-obsidian-750">
+            <span className="text-[11px] text-on-surface-variant block font-medium">Completed dispatches</span>
+            <span className="text-xl font-semibold font-mono tabular-nums text-on-surface">{perf.completedRuns ?? 0}</span>
           </div>
 
-          <div className="p-3.5 rounded-lg bg-surface border border-outline-variant/60">
-            <span className="text-[10px] text-on-surface-variant block font-medium">Pre-Trip Inspections</span>
-            <span className="text-xl font-black text-amber-600 dark:text-amber-400">{perf.preTripInspectionsCompleted ?? 0}</span>
+          <div className="p-3 rounded-lg bg-surface-low dark:bg-obsidian-850 border border-outline-variant/40 dark:border-obsidian-750">
+            <span className="text-[11px] text-on-surface-variant block font-medium">Pre-trip inspections</span>
+            <span className="text-xl font-semibold font-mono tabular-nums text-on-surface">{perf.preTripInspectionsCompleted ?? 0}</span>
           </div>
 
-          <div className="p-3.5 rounded-lg bg-surface border border-outline-variant/60">
-            <span className="text-[10px] text-on-surface-variant block font-medium">Kilometers Saved</span>
-            <span className="text-xl font-black text-emerald-600 dark:text-emerald-400 font-mono">{perf.kmSaved ?? 0} km</span>
+          <div className="p-3 rounded-lg bg-surface-low dark:bg-obsidian-850 border border-outline-variant/40 dark:border-obsidian-750">
+            <span className="text-[11px] text-on-surface-variant block font-medium">Kilometers saved</span>
+            <span className="text-xl font-semibold font-mono tabular-nums text-emerald-600 dark:text-emerald-400">{perf.kmSaved ?? 0} km</span>
           </div>
 
-          <div className="p-3.5 rounded-lg bg-surface border border-outline-variant/60">
-            <span className="text-[10px] text-on-surface-variant block font-medium">Fuel / Energy Saved</span>
-            <span className="text-lg font-black text-emerald-600 dark:text-emerald-400 font-mono block">
+          <div className="p-3 rounded-lg bg-surface-low dark:bg-obsidian-850 border border-outline-variant/40 dark:border-obsidian-750">
+            <span className="text-[11px] text-on-surface-variant block font-medium">Fuel / energy saved</span>
+            <span className="text-lg font-semibold font-mono tabular-nums text-emerald-600 dark:text-emerald-400 block">
               {perf.fuelSavedLitres ?? 0} L{perf.energySavedKwh ? ` + ${perf.energySavedKwh} kWh` : ''}
             </span>
-            <span className="text-[10px] text-on-surface-variant font-mono">
+            <span className="text-[11px] text-on-surface-variant font-mono tabular-nums">
               ₹{(perf.costSavedInr ?? 0).toLocaleString('en-IN')} saved
             </span>
           </div>
 
-          <div className="p-3.5 rounded-lg bg-surface border border-outline-variant/60">
-            <span className="text-[10px] text-on-surface-variant block font-medium">Odometer Driven</span>
-            <span className="text-lg font-black text-on-surface font-mono">{perf.actualDistanceKm ?? 0} km</span>
+          <div className="p-3 rounded-lg bg-surface-low dark:bg-obsidian-850 border border-outline-variant/40 dark:border-obsidian-750">
+            <span className="text-[11px] text-on-surface-variant block font-medium">Odometer driven</span>
+            <span className="text-lg font-semibold font-mono tabular-nums text-on-surface">{perf.actualDistanceKm ?? 0} km</span>
           </div>
 
-          <div className="p-3.5 rounded-lg bg-surface border border-outline-variant/60">
-            <span className="text-[10px] text-on-surface-variant block font-medium">Fuel / Charge Used</span>
-            <span className="text-lg font-black text-on-surface font-mono">
+          <div className="p-3 rounded-lg bg-surface-low dark:bg-obsidian-850 border border-outline-variant/40 dark:border-obsidian-750">
+            <span className="text-[11px] text-on-surface-variant block font-medium">Fuel / charge used</span>
+            <span className="text-lg font-semibold font-mono tabular-nums text-on-surface">
               {(perf.actualFuelUsedLitres ?? 0) > 0
                 ? `${perf.actualFuelUsedLitres} L`
                 : `${perf.actualChargeUsedPct ?? 0}%`}
@@ -137,27 +137,27 @@ export const DriverProfilePage: React.FC = () => {
         </div>
 
         {Array.isArray(perf.recentShifts) && perf.recentShifts.length > 0 && (
-          <div className="pt-3 border-t border-outline-variant/60 space-y-2">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant block">
-              Recent Shift Odometer & Usage Logs
+          <div className="pt-3 border-t border-outline-variant/60 dark:border-obsidian-750 space-y-2">
+            <span className="text-xs font-medium text-on-surface-variant block">
+              Recent shift odometer & usage logs
             </span>
             <div className="space-y-1.5">
               {perf.recentShifts.map((s: any) => (
                 <div
                   key={s.id}
-                  className="p-2.5 rounded-lg bg-surface border border-outline-variant/40 flex items-center justify-between text-xs font-mono"
+                  className="p-2.5 rounded-md bg-surface-low dark:bg-obsidian-850 border border-outline-variant/40 dark:border-obsidian-750 flex items-center justify-between text-xs font-mono tabular-nums"
                 >
                   <div>
-                    <span className="text-on-surface font-semibold block">
+                    <span className="text-on-surface font-medium block">
                       {s.startOdometerKm ?? '—'} → {s.endOdometerKm ?? '—'} km
                     </span>
-                    <span className="text-[10px] text-on-surface-variant">
+                    <span className="text-[11px] text-on-surface-variant">
                       {s.startTime} - {s.endTime}
                     </span>
                   </div>
                   <div className="text-right">
-                    <span className="text-primary font-bold block">{s.actualDistanceKm ?? 0} km driven</span>
-                    <span className="text-[10px] text-on-surface-variant">
+                    <span className="text-emerald-600 dark:text-emerald-400 font-semibold block">{s.actualDistanceKm ?? 0} km driven</span>
+                    <span className="text-[11px] text-on-surface-variant">
                       Used {s.actualFuelOrChargeUsed ?? 0} {s.fuelUnit || 'L'}
                     </span>
                   </div>

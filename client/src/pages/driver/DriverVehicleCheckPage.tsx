@@ -160,30 +160,30 @@ export const DriverVehicleCheckPage: React.FC = () => {
         <button
           onClick={() => navigate('/driver')}
           aria-label="Back to Cockpit"
-          className="text-xs font-semibold text-on-surface-variant hover:text-on-surface flex items-center gap-1.5 transition-colors"
+          className="text-xs font-medium text-on-surface-variant hover:text-on-surface flex items-center gap-1.5 transition-colors"
         >
-          <ArrowLeft className="w-4 h-4 text-primary" /> Cockpit
+          <ArrowLeft className="w-4 h-4 text-on-surface-variant" strokeWidth={1.5} /> Cockpit
         </button>
-        <span className="font-mono text-xs font-bold text-on-surface px-2.5 py-0.5 rounded-[4px] bg-surface-low dark:bg-obsidian-850 border border-outline-variant/80 dark:border-obsidian-750 border-l-[3px] border-l-primary">
-          {vehicle?.registrationNumber || 'No Vehicle Assigned'}
+        <span className="font-mono tabular-nums text-xs font-medium text-on-surface px-2.5 py-1 rounded-md bg-surface-low dark:bg-obsidian-850 border border-outline-variant/60 dark:border-obsidian-750">
+          {vehicle?.registrationNumber || 'No vehicle assigned'}
         </span>
       </div>
 
       {!vehicle && (
-        <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-xs flex items-start gap-2.5">
-          <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5" />
+        <div className="p-3.5 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-300 text-xs flex items-start gap-2.5">
+          <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5" strokeWidth={1.5} />
           <span>
-            No vehicle is currently assigned to your driver profile. Ask Fleet Operations to assign a vehicle before submitting an inspection.
+            No vehicle is currently assigned to your driver profile. Ask fleet operations to assign a vehicle before submitting an inspection.
           </span>
         </div>
       )}
 
       <div>
-        <h1 className="text-lg font-black text-on-surface flex items-center gap-2">
-          <Wrench className="w-5 h-5 text-amber-500" />
-          Pre-Trip Vehicle Safety Inspection
+        <h1 className="text-lg font-semibold text-on-surface flex items-center gap-2">
+          <Wrench className="w-4 h-4 text-on-surface-variant" strokeWidth={1.5} />
+          Pre-trip vehicle safety inspection
         </h1>
-        <p className="text-[11px] text-on-surface-variant">
+        <p className="text-xs text-on-surface-variant mt-0.5">
           Daily roadworthiness checklist required before operating route dispatches.
         </p>
       </div>
@@ -191,30 +191,30 @@ export const DriverVehicleCheckPage: React.FC = () => {
       {formError && (
         <div
           role="alert"
-          className="p-3.5 rounded-2xl bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400 text-xs flex items-start gap-2"
+          className="p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 text-xs flex items-start gap-2"
         >
-          <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5" />
+          <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5" strokeWidth={1.5} />
           <span>{formError}</span>
         </div>
       )}
 
       {resultNotice && (
         <div
-          className={`p-4 rounded-2xl border ${
+          className={`p-3.5 rounded-lg border ${
             resultNotice.data?.checklist?.hasCriticalFailure
-              ? 'bg-red-500/10 border-red-500/30 text-red-600 dark:text-red-400'
-              : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
+              ? 'bg-red-500/10 border-red-500/20 text-red-600 dark:text-red-400'
+              : 'bg-emerald-500/10 border-emerald-500/20 text-emerald-700 dark:text-emerald-300'
           } space-y-1`}
         >
-          <div className="flex items-center gap-2 font-bold text-xs">
+          <div className="flex items-center gap-2 font-semibold text-xs">
             {resultNotice.data?.checklist?.hasCriticalFailure ? (
-              <ShieldAlert className="w-4 h-4 shrink-0" />
+              <ShieldAlert className="w-4 h-4 shrink-0" strokeWidth={1.5} />
             ) : (
-              <CheckCircle2 className="w-4 h-4 shrink-0" />
+              <CheckCircle2 className="w-4 h-4 shrink-0" strokeWidth={1.5} />
             )}
             <span>{resultNotice.message}</span>
           </div>
-          <p className="text-[11px] text-on-surface">
+          <p className="text-[11px] text-on-surface font-mono">
             Status: {resultNotice.data?.checklist?.status} | Vehicle State: {resultNotice.data?.vehicleStatus}
           </p>
         </div>
@@ -222,11 +222,11 @@ export const DriverVehicleCheckPage: React.FC = () => {
 
       <form onSubmit={handleSubmit} className="space-y-4">
         {/* Readings */}
-        <div className="p-5 rounded-xl bg-surface-lowest border border-outline-variant/60 shadow-soft space-y-3">
-          <h2 className="text-xs font-bold text-on-surface uppercase tracking-wider">Odometer & Energy Readings</h2>
+        <div className="p-4 rounded-xl bg-surface-lowest dark:bg-obsidian-900 border border-outline-variant/60 dark:border-obsidian-750 space-y-3">
+          <h2 className="text-xs font-semibold text-on-surface">Odometer & energy readings</h2>
           <div className="grid grid-cols-2 gap-3 text-xs">
             <div>
-              <label htmlFor="check-odometer-km" className="font-semibold text-on-surface block mb-1">
+              <label htmlFor="check-odometer-km" className="font-medium text-on-surface block mb-1">
                 Odometer (km)
               </label>
               <input
@@ -242,10 +242,10 @@ export const DriverVehicleCheckPage: React.FC = () => {
                     ? `Last recorded: ${lastRecordedOdo} km`
                     : 'e.g. 12450.5'
                 }
-                className="w-full px-3 py-2 rounded-xl bg-surface border border-outline-variant text-on-surface font-mono focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+                className="w-full px-3 py-2 rounded-md bg-surface-low dark:bg-obsidian-850 border border-outline-variant/60 dark:border-obsidian-750 text-on-surface font-mono tabular-nums focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 focus:outline-none"
               />
               {lastRecordedOdo !== null && (
-                <p className="text-[11px] text-on-surface-variant mt-1">
+                <p className="text-[11px] text-on-surface-variant mt-1 font-mono tabular-nums">
                   Last recorded: {lastRecordedOdo} km
                 </p>
               )}

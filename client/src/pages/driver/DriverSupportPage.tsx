@@ -98,54 +98,54 @@ export const DriverSupportPage: React.FC = () => {
       </div>
 
       {/* Offline Emergency Contacts Box */}
-      <div className="p-4 rounded-2xl bg-red-500/10 border border-red-500/30 space-y-2">
-        <div className="flex items-center gap-2 text-red-500 font-bold text-xs uppercase tracking-wider">
-          <ShieldAlert className="w-4 h-4" />
-          Immediate Emergency Contacts (Offline Accessible)
+      <div className="p-4 rounded-xl bg-red-500/10 border border-red-500/20 space-y-2">
+        <div className="flex items-center gap-2 text-red-600 dark:text-red-400 font-semibold text-xs">
+          <ShieldAlert className="w-4 h-4" strokeWidth={1.5} />
+          Immediate emergency contacts (offline accessible)
         </div>
-        <p className="text-[11px] text-on-surface">
+        <p className="text-xs text-on-surface-variant">
           In case of severe accident or physical hazard, dial immediately:
         </p>
         <div className="grid grid-cols-3 gap-2 pt-1">
           <a
             href="tel:112"
-            className="p-2 rounded-xl bg-surface border border-red-500/30 text-center block text-xs font-bold text-red-500"
+            className="p-2 rounded-md bg-surface-lowest dark:bg-obsidian-900 border border-red-500/20 text-center block text-xs font-medium text-red-600 dark:text-red-400 hover:bg-red-500/10 transition-colors"
           >
             Police (112)
           </a>
           <a
             href="tel:108"
-            className="p-2 rounded-xl bg-surface border border-red-500/30 text-center block text-xs font-bold text-red-500"
+            className="p-2 rounded-md bg-surface-lowest dark:bg-obsidian-900 border border-red-500/20 text-center block text-xs font-medium text-red-600 dark:text-red-400 hover:bg-red-500/10 transition-colors"
           >
             Ambulance (108)
           </a>
           <a
             href="tel:+916742580100"
-            className="p-2 rounded-xl bg-surface border border-red-500/30 text-center block text-xs font-bold text-secondary"
+            className="p-2 rounded-md bg-surface-lowest dark:bg-obsidian-900 border border-outline-variant/60 dark:border-obsidian-750 text-center block text-xs font-medium text-on-surface hover:bg-surface-low transition-colors"
           >
-            Hub Dispatch
+            Hub dispatch
           </a>
         </div>
       </div>
 
       {submitNotice && (
-        <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-700 dark:text-emerald-300 flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4 shrink-0" />
+        <div className="p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-700 dark:text-emerald-300 flex items-center gap-2">
+          <CheckCircle2 className="w-4 h-4 shrink-0" strokeWidth={1.5} />
           <span>{submitNotice}</span>
         </div>
       )}
 
       {/* Incident Reporting Form */}
-      <form onSubmit={handleSubmit} className="p-4 rounded-2xl bg-surface-lowest border border-outline-variant shadow-sm space-y-3 text-xs">
-        <h2 className="font-bold text-on-surface uppercase tracking-wider">Report Operational Issue</h2>
+      <form onSubmit={handleSubmit} className="p-4 rounded-xl bg-surface-lowest dark:bg-obsidian-900 border border-outline-variant/60 dark:border-obsidian-750 space-y-3 text-xs">
+        <h2 className="font-semibold text-on-surface">Report operational issue</h2>
 
         <div>
-          <label htmlFor="incident-category-select" className="font-semibold text-on-surface block mb-1">Issue Category</label>
+          <label htmlFor="incident-category-select" className="font-medium text-on-surface block mb-1">Issue category</label>
           <select
             id="incident-category-select"
             value={formData.category}
             onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-            className="w-full px-2.5 py-2 rounded-xl bg-surface border border-outline-variant text-on-surface focus:outline-none"
+            className="w-full px-2.5 py-2 rounded-md bg-surface-low dark:bg-obsidian-850 border border-outline-variant/60 dark:border-obsidian-750 text-on-surface focus:outline-none focus:ring-1 focus:ring-emerald-500"
           >
             <option value="ROUTE_OBSTRUCTION">Route Obstruction (Road blocked / flooded)</option>
             <option value="VEHICLE_PROBLEM">Vehicle Breakdown / Puncture / Flat battery</option>
@@ -157,12 +157,12 @@ export const DriverSupportPage: React.FC = () => {
         </div>
 
         <div>
-          <label htmlFor="incident-severity-select" className="font-semibold text-on-surface block mb-1">Severity</label>
+          <label htmlFor="incident-severity-select" className="font-medium text-on-surface block mb-1">Severity</label>
           <select
             id="incident-severity-select"
             value={formData.severity}
             onChange={(e) => setFormData({ ...formData, severity: e.target.value })}
-            className="w-full px-2.5 py-2 rounded-xl bg-surface border border-outline-variant text-on-surface focus:outline-none font-mono"
+            className="w-full px-2.5 py-2 rounded-md bg-surface-low dark:bg-obsidian-850 border border-outline-variant/60 dark:border-obsidian-750 text-on-surface focus:outline-none focus:ring-1 focus:ring-emerald-500 font-mono"
           >
             <option value="LOW">LOW</option>
             <option value="MEDIUM">MEDIUM</option>
@@ -172,7 +172,7 @@ export const DriverSupportPage: React.FC = () => {
         </div>
 
         <div>
-          <label htmlFor="incident-description-input" className="font-semibold text-on-surface block mb-1">Description & Location</label>
+          <label htmlFor="incident-description-input" className="font-medium text-on-surface block mb-1">Description & location</label>
           <textarea
             id="incident-description-input"
             required
@@ -181,7 +181,7 @@ export const DriverSupportPage: React.FC = () => {
             placeholder="Describe the obstruction, landmark, and what assistance is needed..."
             value={formData.description}
             onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-            className="w-full p-2.5 rounded-xl bg-surface border border-outline-variant text-on-surface focus:outline-none"
+            className="w-full p-2.5 rounded-md bg-surface-low dark:bg-obsidian-850 border border-outline-variant/60 dark:border-obsidian-750 text-on-surface focus:outline-none focus:ring-1 focus:ring-emerald-500"
           />
         </div>
 
