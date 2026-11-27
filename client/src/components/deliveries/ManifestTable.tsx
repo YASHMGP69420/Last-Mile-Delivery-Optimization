@@ -81,37 +81,37 @@ export const ManifestTable: React.FC<ManifestTableProps> = ({
     <div className="flex flex-col h-full bg-surface-lowest dark:bg-obsidian-900 rounded-xl border border-outline-variant/60 dark:border-obsidian-750 overflow-hidden">
       {/* Bulk Action Sticky Bar when items are selected */}
       {selectedIds.length > 0 && (
-        <div className="bg-primary px-4 py-2.5 flex items-center justify-between text-white transition-colors shrink-0">
-          <div className="flex items-center gap-4 text-xs">
-            <span className="font-semibold px-2.5 py-0.5 rounded-[4px] bg-white/15 text-white text-[11px] border border-white/20">
-              {selectedIds.length} Consignments Selected
+        <div className="bg-surface-low dark:bg-obsidian-850 border-b border-emerald-500/30 px-4 py-2.5 flex items-center justify-between text-on-surface transition-colors shrink-0">
+          <div className="flex items-center gap-3 text-xs">
+            <span className="font-medium font-mono tabular-nums px-2.5 py-0.5 rounded-md bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 text-[11px]">
+              {selectedIds.length} selected
             </span>
-            <span className="text-emerald-100 tabular-nums">
-              Total Weight: <strong className="font-mono">{totalSelectedWeight.toFixed(1)} kg</strong>
+            <span className="text-on-surface-variant tabular-nums">
+              Total weight: <strong className="font-mono font-semibold text-on-surface">{totalSelectedWeight.toFixed(1)} kg</strong>
             </span>
           </div>
           <div className="flex items-center gap-2">
             <Button
               size="sm"
-              variant="outline"
-              className="bg-white text-primary hover:bg-slate-50 font-bold border-none shadow-sm"
-              leftIcon={<Layers className="w-3.5 h-3.5 text-primary" />}
+              variant="primary"
+              className="font-medium"
+              leftIcon={<Layers className="w-3.5 h-3.5" strokeWidth={1.5} />}
               onClick={onOpenBatchComposer}
             >
-              Compose Operational Batch ({selectedIds.length})
+              Compose batch ({selectedIds.length})
             </Button>
             {onDeleteSelected && (
               <Button
                 size="sm"
                 variant="danger"
-                className="bg-red-600 hover:bg-red-700 text-white font-bold border-none shadow-sm"
-                leftIcon={<Trash2 className="w-3.5 h-3.5 text-white" />}
+                className="font-medium"
+                leftIcon={<Trash2 className="w-3.5 h-3.5" strokeWidth={1.5} />}
                 onClick={() => onDeleteSelected(selectedIds)}
               >
                 Delete Selected ({selectedIds.length})
               </Button>
             )}
-            <Button size="sm" variant="ghost" className="text-white hover:bg-white/10" onClick={() => onSelectAll([])}>
+            <Button size="sm" variant="ghost" onClick={() => onSelectAll([])}>
               Clear
             </Button>
           </div>
@@ -122,7 +122,7 @@ export const ManifestTable: React.FC<ManifestTableProps> = ({
       <div className="flex-1 overflow-x-auto overflow-y-auto">
         <table className="w-full text-left text-xs border-collapse">
           {/* Table Header */}
-          <thead className="bg-surface-low text-on-surface-variant font-semibold sticky top-0 border-b border-outline-variant/60 z-10 select-none">
+          <thead className="bg-surface-low dark:bg-obsidian-850 text-on-surface-variant font-medium sticky top-0 border-b border-outline-variant/60 dark:border-obsidian-750 z-10 select-none">
             <tr>
               <th className="py-2.5 px-3 w-10 text-center">
                 <input
@@ -132,45 +132,45 @@ export const ManifestTable: React.FC<ManifestTableProps> = ({
                     if (input) input.indeterminate = someSelected;
                   }}
                   onChange={handleSelectAll}
-                  className="rounded border-outline-variant bg-surface-lowest accent-emerald-500 text-primary focus:ring-primary w-3.5 h-3.5 cursor-pointer"
+                  className="rounded border-outline-variant bg-surface-lowest accent-emerald-600 focus:ring-emerald-500 w-3.5 h-3.5 cursor-pointer"
                 />
               </th>
               <th
-                className="py-2.5 px-3 font-semibold cursor-pointer hover:text-on-surface"
+                className="py-2.5 px-3 font-medium cursor-pointer hover:text-on-surface"
                 onClick={() => handleSort('orderReference')}
               >
                 <div className="flex items-center gap-1.5">
-                  <span>Order Ref</span>
-                  <ArrowUpDown className="w-3 h-3 text-slate-400" />
+                  <span>Order ref</span>
+                  <ArrowUpDown className="w-3 h-3 text-on-surface-variant/70" strokeWidth={1.5} />
                 </div>
               </th>
-              <th className="py-2.5 px-3 font-semibold">Consignee & Phone</th>
-              <th className="py-2.5 px-3 font-semibold">Destination Address & Zone</th>
+              <th className="py-2.5 px-3 font-medium">Consignee & phone</th>
+              <th className="py-2.5 px-3 font-medium">Destination address & zone</th>
               <th
-                className="py-2.5 px-3 font-semibold text-right cursor-pointer hover:text-on-surface"
+                className="py-2.5 px-3 font-medium text-right cursor-pointer hover:text-on-surface"
                 onClick={() => handleSort('weightKg')}
               >
                 <div className="flex items-center justify-end gap-1.5">
                   <span>Weight (kg)</span>
-                  <ArrowUpDown className="w-3 h-3 text-slate-400" />
+                  <ArrowUpDown className="w-3 h-3 text-on-surface-variant/70" strokeWidth={1.5} />
                 </div>
               </th>
-              <th className="py-2.5 px-3 font-semibold text-right">Vol (m³)</th>
-              <th className="py-2.5 px-3 font-semibold">Time Window</th>
-              <th className="py-2.5 px-3 font-semibold">Priority</th>
-              <th className="py-2.5 px-3 font-semibold">Status</th>
-              <th className="py-2.5 px-3 text-center font-semibold">Actions</th>
+              <th className="py-2.5 px-3 font-medium text-right">Vol (m³)</th>
+              <th className="py-2.5 px-3 font-medium">Time window</th>
+              <th className="py-2.5 px-3 font-medium">Priority</th>
+              <th className="py-2.5 px-3 font-medium">Status</th>
+              <th className="py-2.5 px-3 text-center font-medium">Actions</th>
             </tr>
           </thead>
 
           {/* Table Body */}
-          <tbody className="divide-y divide-outline-variant/60">
+          <tbody className="divide-y divide-outline-variant/40 dark:divide-obsidian-750">
             {sortedDeliveries.length === 0 ? (
               <tr>
                 <td colSpan={10} className="py-12 text-center text-on-surface-variant">
                   <div className="max-w-xs mx-auto space-y-2">
-                    <FileText className="w-8 h-8 text-slate-300 mx-auto" />
-                    <p className="text-sm font-semibold text-on-surface">No Consignments Found</p>
+                    <FileText className="w-7 h-7 text-on-surface-variant/40 mx-auto" strokeWidth={1.5} />
+                    <p className="text-sm font-semibold text-on-surface">No consignments found</p>
                     <p className="text-xs text-on-surface-variant">
                       Try adjusting your filters or import deliveries using the CSV tool above.
                     </p>
@@ -184,8 +184,8 @@ export const ManifestTable: React.FC<ManifestTableProps> = ({
                   <tr
                     key={delivery.id}
                     className={clsx(
-                      'hover:bg-surface-low transition-colors group cursor-pointer',
-                      isSelected && 'bg-emerald/10'
+                      'hover:bg-surface-low dark:hover:bg-obsidian-850/60 transition-colors group cursor-pointer',
+                      isSelected && 'bg-emerald-500/10'
                     )}
                     onClick={() => onToggleSelect(delivery.id)}
                   >
@@ -202,13 +202,13 @@ export const ManifestTable: React.FC<ManifestTableProps> = ({
                         checked={isSelected}
                         onClick={(e) => e.stopPropagation()}
                         onChange={() => onToggleSelect(delivery.id)}
-                        className="rounded border-outline-variant bg-surface-lowest accent-emerald-500 text-primary focus:ring-primary w-3.5 h-3.5 cursor-pointer"
+                        className="rounded border-outline-variant bg-surface-lowest accent-emerald-600 focus:ring-emerald-500 w-3.5 h-3.5 cursor-pointer"
                       />
                     </td>
 
                     {/* Order Reference & Assignment Chips */}
                     <td className="py-2.5 px-3 whitespace-nowrap">
-                      <div className="font-mono font-semibold text-primary">
+                      <div className="font-mono tabular-nums font-semibold text-on-surface">
                         {delivery.orderReference}
                       </div>
                       {((typeof delivery.batchId === 'object' && delivery.batchId?.code) ||
@@ -216,13 +216,13 @@ export const ManifestTable: React.FC<ManifestTableProps> = ({
                           delivery.assignedVehicleId?.vehicleId)) && (
                         <div className="mt-1 flex flex-wrap items-center gap-1">
                           {typeof delivery.batchId === 'object' && delivery.batchId?.code && (
-                            <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-surface-canvas border border-outline-variant text-[10px] font-mono text-on-surface-variant">
+                            <span className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-surface-low dark:bg-obsidian-850 border border-outline-variant/60 dark:border-obsidian-750 text-[10px] font-mono tabular-nums text-on-surface-variant">
                               BATCH: {delivery.batchId.code}
                             </span>
                           )}
                           {typeof delivery.assignedVehicleId === 'object' &&
                             delivery.assignedVehicleId?.vehicleId && (
-                              <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/25 text-[10px] font-mono text-emerald-700 dark:text-teal-300">
+                              <span className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-emerald-500/10 border border-emerald-500/20 text-[10px] font-mono tabular-nums text-emerald-700 dark:text-emerald-300">
                                 {delivery.assignedVehicleId.vehicleId}
                               </span>
                             )}
@@ -235,7 +235,7 @@ export const ManifestTable: React.FC<ManifestTableProps> = ({
                       <div className="font-medium text-on-surface truncate max-w-[150px]">
                         {delivery.customer?.name || 'Unknown'}
                       </div>
-                      <div className="text-[11px] text-on-surface-variant font-mono">
+                      <div className="text-[11px] text-on-surface-variant font-mono tabular-nums">
                         {delivery.customer?.phone || '-'}
                       </div>
                     </td>
@@ -246,8 +246,8 @@ export const ManifestTable: React.FC<ManifestTableProps> = ({
                         {delivery.address?.street || 'No address'}
                       </div>
                       <div className="flex items-center gap-1 text-[11px] text-on-surface-variant">
-                        <MapPin className="w-3 h-3 text-primary shrink-0" />
-                        <span className="truncate">{delivery.address?.zone || 'Unassigned Zone'}</span>
+                        <MapPin className="w-3 h-3 text-on-surface-variant shrink-0" strokeWidth={1.5} />
+                        <span className="truncate">{delivery.address?.zone || 'Unassigned zone'}</span>
                       </div>
                     </td>
 
@@ -262,9 +262,9 @@ export const ManifestTable: React.FC<ManifestTableProps> = ({
                     </td>
 
                     {/* Time Window */}
-                    <td className="py-2.5 px-3 whitespace-nowrap font-mono text-[11px] text-on-surface-variant">
+                    <td className="py-2.5 px-3 whitespace-nowrap font-mono tabular-nums text-[11px] text-on-surface-variant">
                       <div className="flex items-center gap-1">
-                        <Clock className="w-3 h-3 text-slate-400" />
+                        <Clock className="w-3 h-3 text-on-surface-variant/70" strokeWidth={1.5} />
                         <span>
                           {delivery.timeWindow?.start || '--:--'} - {delivery.timeWindow?.end || '--:--'}
                         </span>
@@ -304,9 +304,9 @@ export const ManifestTable: React.FC<ManifestTableProps> = ({
       </div>
 
       {/* Footer Counter */}
-      <div className="py-2.5 px-4 bg-surface-low border-t border-outline-variant flex items-center justify-between text-xs text-on-surface-variant">
+      <div className="py-2.5 px-4 bg-surface-low dark:bg-obsidian-850 border-t border-outline-variant/60 dark:border-obsidian-750 flex items-center justify-between text-xs text-on-surface-variant">
         <span>
-          Showing <strong>{sortedDeliveries.length}</strong> total consignments
+          Showing <strong className="font-mono tabular-nums text-on-surface">{sortedDeliveries.length}</strong> total consignments
         </span>
         <span className="font-mono">Rasulgarh Dispatch Matrix</span>
       </div>

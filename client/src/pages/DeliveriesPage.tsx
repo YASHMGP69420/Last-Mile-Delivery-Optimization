@@ -348,32 +348,32 @@ export const DeliveriesPage: React.FC = () => {
             <Button
               size="sm"
               variant="outline"
-              leftIcon={<UploadCloud className="w-4 h-4 text-primary" />}
+              leftIcon={<UploadCloud className="w-4 h-4 text-on-surface-variant" strokeWidth={1.5} />}
               onClick={() => setIsCsvModalOpen(true)}
             >
-              Import CSV Manifest
+              Import CSV manifest
             </Button>
             <Button
               size="sm"
               variant="primary"
-              leftIcon={<Plus className="w-4 h-4" />}
+              leftIcon={<Plus className="w-4 h-4" strokeWidth={1.5} />}
               onClick={handleOpenNewModal}
             >
-              New Consignment
+              New consignment
             </Button>
           </div>
         }
       />
 
       {/* Filter and Action Bar */}
-      <div className="p-4 bg-surface-lowest rounded-xl border border-outline-variant/60 shadow-soft flex flex-col gap-3 shrink-0">
-        {/* Top: Capsule Segmented Status Switcher (Pinterest inspired) */}
+      <div className="p-3.5 bg-surface-lowest dark:bg-obsidian-900 rounded-xl border border-outline-variant/60 dark:border-obsidian-750 flex flex-col gap-3 shrink-0">
+        {/* Top: Segmented Status Switcher */}
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
           {[
-            { id: 'ALL', label: 'All Consignments' },
+            { id: 'ALL', label: 'All consignments' },
             { id: 'READY', label: 'Ready' },
             { id: 'ASSIGNED', label: 'Assigned' },
-            { id: 'OUT_FOR_DELIVERY', label: 'In Transit' },
+            { id: 'OUT_FOR_DELIVERY', label: 'In transit' },
             { id: 'COMPLETED', label: 'Completed' },
             { id: 'FAILED', label: 'Exceptions' },
           ].map((tab) => {
@@ -384,8 +384,8 @@ export const DeliveriesPage: React.FC = () => {
                 onClick={() => setSelectedStatus(tab.id)}
                 className={`px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap transition-colors ${
                   isActive
-                    ? 'bg-primary text-white font-semibold'
-                    : 'bg-surface-low dark:bg-obsidian-950 text-on-surface-variant dark:text-slate-400 hover:text-on-surface dark:hover:text-white border border-outline-variant/40 dark:border-obsidian-750'
+                    ? 'bg-emerald-600 text-white'
+                    : 'bg-surface-low dark:bg-obsidian-850 text-on-surface-variant dark:text-zinc-400 hover:text-on-surface dark:hover:text-white border border-outline-variant/40 dark:border-obsidian-750'
                 }`}
               >
                 {tab.label}
@@ -395,15 +395,15 @@ export const DeliveriesPage: React.FC = () => {
         </div>
 
         {/* Bottom: Search and Auxiliary Filters */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-outline-variant/40 dark:border-obsidian-750">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-2.5 border-t border-outline-variant/40 dark:border-obsidian-750">
           {/* Search */}
           <form onSubmit={handleSearchSubmit} className="flex items-center gap-2 flex-1 min-w-[240px] max-w-sm">
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search order #, customer, address..."
-              leftIcon={<Search className="w-4 h-4 text-on-surface-variant" />}
-              className="w-full rounded-lg"
+              leftIcon={<Search className="w-4 h-4 text-on-surface-variant" strokeWidth={1.5} />}
+              className="w-full rounded-md"
             />
             <Button type="submit" size="sm" variant="outline">
               Search
@@ -415,9 +415,9 @@ export const DeliveriesPage: React.FC = () => {
             <select
               value={selectedZone}
               onChange={(e) => setSelectedZone(e.target.value)}
-              className="text-xs rounded-lg border border-outline-variant/40 dark:border-obsidian-700 bg-surface-low dark:bg-obsidian-950 px-3 py-1.5 text-on-surface dark:text-slate-200 font-medium focus:outline-none focus:ring-1 focus:ring-primary"
+              className="text-xs rounded-md border border-outline-variant/60 dark:border-obsidian-750 bg-surface-low dark:bg-obsidian-850 px-3 py-1.5 text-on-surface dark:text-zinc-200 font-medium focus:outline-none focus:ring-1 focus:ring-emerald-500"
             >
-              <option value="ALL">All Zones</option>
+              <option value="ALL">All zones</option>
               <option value="Patia (Z-1)">Patia (Z-1)</option>
               <option value="Jaydev Vihar (Z-2)">Jaydev Vihar (Z-2)</option>
               <option value="Saheed Nagar (Z-3)">Saheed Nagar (Z-3)</option>
@@ -428,9 +428,9 @@ export const DeliveriesPage: React.FC = () => {
             <select
               value={selectedPriority}
               onChange={(e) => setSelectedPriority(e.target.value)}
-              className="text-xs rounded-lg border border-outline-variant/40 dark:border-obsidian-700 bg-surface-low dark:bg-obsidian-950 px-3 py-1.5 text-on-surface dark:text-slate-200 font-medium focus:outline-none focus:ring-1 focus:ring-primary"
+              className="text-xs rounded-md border border-outline-variant/60 dark:border-obsidian-750 bg-surface-low dark:bg-obsidian-850 px-3 py-1.5 text-on-surface dark:text-zinc-200 font-medium focus:outline-none focus:ring-1 focus:ring-emerald-500"
             >
-              <option value="ALL">All Priorities</option>
+              <option value="ALL">All priorities</option>
               <option value="Standard">Standard</option>
               <option value="Urgent">Urgent</option>
               <option value="Cold Chain">Cold Chain</option>
@@ -441,7 +441,7 @@ export const DeliveriesPage: React.FC = () => {
               variant="ghost"
               onClick={fetchData}
               title="Reload manifest"
-              leftIcon={<RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />}
+              leftIcon={<RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} strokeWidth={1.5} />}
             >
               Reload
             </Button>
@@ -453,7 +453,7 @@ export const DeliveriesPage: React.FC = () => {
       <div className="flex-1 min-h-0">
         {isLoading && deliveries.length === 0 ? (
           <div className="h-64 flex items-center justify-center bg-surface-lowest dark:bg-obsidian-900 rounded-xl border border-outline-variant/60 dark:border-obsidian-750">
-            <Loader2 className="w-6 h-6 text-primary animate-spin" />
+            <Loader2 className="w-6 h-6 text-emerald-600 dark:text-emerald-400 animate-spin" strokeWidth={1.5} />
           </div>
         ) : (
           <ManifestTable
