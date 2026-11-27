@@ -137,26 +137,26 @@ export const SystemNotificationsPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setActiveTab('alerts')}
-            className={`spring-press px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+            className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
               activeTab === 'alerts'
-                ? 'bg-primary text-white shadow-xs'
+                ? 'bg-emerald-600 text-white'
                 : 'text-on-surface-variant hover:text-on-surface'
             }`}
           >
-            System Alerts ({notifications.length})
+            System alerts ({notifications.length})
           </button>
           <button
             type="button"
             onClick={() => setActiveTab('incidents')}
-            className={`spring-press px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5 ${
+            className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors flex items-center gap-1.5 ${
               activeTab === 'incidents'
-                ? 'bg-primary text-white shadow-xs'
+                ? 'bg-emerald-600 text-white'
                 : 'text-on-surface-variant hover:text-on-surface'
             }`}
           >
-            <span>Driver Incidents</span>
+            <span>Driver incidents</span>
             {openIncidentsCount > 0 && (
-              <span className="px-1.5 py-0.5 rounded-full bg-red-500 text-white text-[10px] font-bold">
+              <span className="px-1.5 py-0.5 rounded-md bg-red-500/15 text-red-600 dark:text-red-400 border border-red-500/20 text-[11px] font-mono tabular-nums font-medium">
                 {openIncidentsCount}
               </span>
             )}
@@ -168,9 +168,9 @@ export const SystemNotificationsPage: React.FC = () => {
             <select
               value={severityFilter}
               onChange={(e) => setSeverityFilter(e.target.value)}
-              className="px-2.5 py-1.5 rounded-lg text-xs bg-surface-lowest border border-outline-variant text-on-surface focus:outline-none"
+              className="px-2.5 py-1.5 rounded-md text-xs bg-surface-lowest dark:bg-obsidian-900 border border-outline-variant/60 dark:border-obsidian-750 text-on-surface focus:outline-none focus:ring-1 focus:ring-emerald-500"
             >
-              <option value="">All Severities</option>
+              <option value="">All severities</option>
               <option value="CRITICAL">CRITICAL</option>
               <option value="WARNING">WARNING</option>
               <option value="INFO">INFO</option>
@@ -179,9 +179,9 @@ export const SystemNotificationsPage: React.FC = () => {
             <select
               value={incidentFilter}
               onChange={(e) => setIncidentFilter(e.target.value)}
-              className="px-2.5 py-1.5 rounded-lg text-xs bg-surface-lowest border border-outline-variant text-on-surface focus:outline-none"
+              className="px-2.5 py-1.5 rounded-md text-xs bg-surface-lowest dark:bg-obsidian-900 border border-outline-variant/60 dark:border-obsidian-750 text-on-surface focus:outline-none focus:ring-1 focus:ring-emerald-500"
             >
-              <option value="">All Statuses</option>
+              <option value="">All statuses</option>
               <option value="OPEN">OPEN</option>
               <option value="UNDER_INVESTIGATION">UNDER INVESTIGATION</option>
               <option value="RESOLVED">RESOLVED</option>
@@ -190,7 +190,7 @@ export const SystemNotificationsPage: React.FC = () => {
           )}
 
           <Button variant="outline" size="sm" onClick={fetchAll}>
-            <RotateCw className={`w-3.5 h-3.5 mr-1 ${isLoading ? 'animate-spin' : ''}`} />
+            <RotateCw className={`w-3.5 h-3.5 mr-1 ${isLoading ? 'animate-spin' : ''}`} strokeWidth={1.5} />
             Refresh
           </Button>
         </div>
@@ -198,12 +198,12 @@ export const SystemNotificationsPage: React.FC = () => {
 
       {isLoading ? (
         <div className="flex items-center justify-center h-48">
-          <RotateCw className="w-7 h-7 text-primary animate-spin" />
+          <RotateCw className="w-6 h-6 text-emerald-600 dark:text-emerald-400 animate-spin" strokeWidth={1.5} />
         </div>
       ) : activeTab === 'alerts' ? (
         <div className="space-y-3">
           {notifications.length === 0 ? (
-            <div className="p-8 rounded-xl bg-surface-lowest border border-outline-variant text-center text-xs text-on-surface-variant">
+            <div className="p-8 rounded-xl bg-surface-lowest dark:bg-obsidian-900 border border-outline-variant/60 dark:border-obsidian-750 text-center text-xs text-on-surface-variant">
               No active system notifications or alerts found.
             </div>
           ) : (
@@ -214,44 +214,44 @@ export const SystemNotificationsPage: React.FC = () => {
               return (
                 <div
                   key={n._id || n.id}
-                  className={`p-5 rounded-xl bg-surface-lowest shadow-soft border transition-colors flex items-start justify-between gap-4 ${
+                  className={`p-4 rounded-xl bg-surface-lowest dark:bg-obsidian-900 border transition-colors flex items-start justify-between gap-4 ${
                     isCritical
-                      ? 'border-red-500/40 bg-red-500/5'
+                      ? 'border-red-500/30 bg-red-500/5'
                       : isWarning
-                      ? 'border-amber-500/40 bg-amber-500/5'
-                      : 'border-outline-variant'
+                      ? 'border-amber-500/30 bg-amber-500/5'
+                      : 'border-outline-variant/60 dark:border-obsidian-750'
                   }`}
                 >
                   <div className="flex items-start gap-3">
                     <div
-                      className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                      className={`w-8 h-8 rounded-md flex items-center justify-center shrink-0 border ${
                         isCritical
-                          ? 'bg-red-500/20 text-red-500'
+                          ? 'bg-red-500/10 border-red-500/20 text-red-600 dark:text-red-400'
                           : isWarning
-                          ? 'bg-amber-500/20 text-amber-500'
-                          : 'bg-blue-500/20 text-blue-500'
+                          ? 'bg-amber-500/10 border-amber-500/20 text-amber-600 dark:text-amber-400'
+                          : 'bg-surface-low dark:bg-obsidian-850 border-outline-variant/60 dark:border-obsidian-750 text-on-surface-variant'
                       }`}
                     >
-                      {isCritical ? <ShieldAlert className="w-4 h-4" /> : isWarning ? <AlertTriangle className="w-4 h-4" /> : <Info className="w-4 h-4" />}
+                      {isCritical ? <ShieldAlert className="w-4 h-4" strokeWidth={1.5} /> : isWarning ? <AlertTriangle className="w-4 h-4" strokeWidth={1.5} /> : <Info className="w-4 h-4" strokeWidth={1.5} />}
                     </div>
                     <div>
                       <div className="flex items-center gap-2 flex-wrap">
-                        <h3 className="text-xs font-bold text-on-surface">{n.title}</h3>
+                        <h3 className="text-xs font-semibold text-on-surface">{n.title}</h3>
                         <span
-                          className={`text-[9px] font-bold px-1.5 py-0.5 rounded font-mono ${
+                          className={`text-[10px] font-medium px-1.5 py-0.5 rounded-md font-mono border ${
                             isCritical
-                              ? 'bg-red-500 text-white'
+                              ? 'bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/20'
                               : isWarning
-                              ? 'bg-amber-500 text-slate-900'
-                              : 'bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-500/30'
+                              ? 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/20'
+                              : 'bg-surface-low dark:bg-obsidian-850 text-on-surface-variant border-outline-variant/60 dark:border-obsidian-750'
                           }`}
                         >
                           {n.severity}
                         </span>
-                        <span className="text-[10px] text-on-surface-variant font-mono">[{n.targetRole}]</span>
+                        <span className="text-[11px] text-on-surface-variant font-mono">[{n.targetRole}]</span>
                       </div>
                       <p className="text-xs text-on-surface-variant mt-1">{n.message}</p>
-                      <span className="text-[10px] text-slate-400 font-mono mt-2 block">
+                      <span className="text-[11px] text-on-surface-variant/70 font-mono tabular-nums mt-2 block">
                         {new Date(n.createdAt).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}
                       </span>
                     </div>
@@ -259,7 +259,7 @@ export const SystemNotificationsPage: React.FC = () => {
 
                   <button
                     onClick={() => handleMarkRead(n._id || n.id)}
-                    className="spring-press text-xs text-on-surface-variant hover:text-on-surface border border-outline-variant rounded px-2.5 py-1 bg-surface shrink-0"
+                    className="text-xs text-on-surface-variant hover:text-on-surface border border-outline-variant/60 dark:border-obsidian-750 rounded-md px-2.5 py-1 bg-surface-low dark:bg-obsidian-850 shrink-0 transition-colors"
                   >
                     Dismiss
                   </button>
@@ -271,7 +271,7 @@ export const SystemNotificationsPage: React.FC = () => {
       ) : (
         <div className="space-y-3">
           {incidents.length === 0 ? (
-            <div className="p-8 rounded-xl bg-surface-lowest border border-outline-variant text-center text-xs text-on-surface-variant">
+            <div className="p-8 rounded-xl bg-surface-lowest dark:bg-obsidian-900 border border-outline-variant/60 dark:border-obsidian-750 text-center text-xs text-on-surface-variant">
               No driver incidents matching this filter.
             </div>
           ) : (
@@ -282,28 +282,28 @@ export const SystemNotificationsPage: React.FC = () => {
               return (
                 <div
                   key={inc._id || inc.id}
-                  className="p-5 rounded-xl bg-surface-lowest border border-outline-variant shadow-soft flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                  className="p-4 rounded-xl bg-surface-lowest dark:bg-obsidian-900 border border-outline-variant/60 dark:border-obsidian-750 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                 >
                   <div className="space-y-1.5">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-xs font-bold text-on-surface">{driverName}</span>
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-surface-low border border-outline-variant font-semibold">
+                      <span className="text-xs font-semibold text-on-surface">{driverName}</span>
+                      <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-surface-low dark:bg-obsidian-850 border border-outline-variant/60 dark:border-obsidian-750 font-medium">
                         {inc.category}
                       </span>
                       <span
-                        className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded ${
+                        className={`text-[10px] font-mono font-medium px-2 py-0.5 rounded-md border ${
                           inc.severity === 'CRITICAL' || inc.severity === 'HIGH'
-                            ? 'bg-red-500/15 text-red-600'
-                            : 'bg-amber-500/15 text-amber-700'
+                            ? 'bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/20'
+                            : 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/20'
                         }`}
                       >
                         {inc.severity}
                       </span>
                       <span
-                        className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded ${
+                        className={`text-[10px] font-mono font-medium px-2 py-0.5 rounded-md border ${
                           isResolved
-                            ? 'bg-emerald-500/15 text-emerald-700'
-                            : 'bg-blue-500/15 text-blue-700'
+                            ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20'
+                            : 'bg-surface-low dark:bg-obsidian-850 text-on-surface-variant border-outline-variant/60 dark:border-obsidian-750'
                         }`}
                       >
                         {inc.status}
@@ -311,11 +311,11 @@ export const SystemNotificationsPage: React.FC = () => {
                     </div>
                     <p className="text-xs text-on-surface-variant">{inc.description}</p>
                     {inc.resolutionNotes && (
-                      <p className="text-[11px] text-emerald-700 dark:text-emerald-400 font-medium">
-                        Resolution Note: {inc.resolutionNotes}
+                      <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">
+                        Resolution note: {inc.resolutionNotes}
                       </p>
                     )}
-                    <span className="text-[10px] text-slate-400 font-mono block">
+                    <span className="text-[11px] text-on-surface-variant/70 font-mono tabular-nums block">
                       {inc.routeId?.routeCode ? `Route ${inc.routeId.routeCode} • ` : ''}
                       {new Date(inc.createdAt).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}
                     </span>

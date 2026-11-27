@@ -71,24 +71,24 @@ export const AuditLogsPage: React.FC = () => {
       />
 
       {/* Audit Log Table */}
-      <div className="rounded-xl bg-surface-lowest border border-outline-variant/60 shadow-soft overflow-hidden">
+      <div className="rounded-xl bg-surface-lowest dark:bg-obsidian-900 border border-outline-variant/60 dark:border-obsidian-750 shadow-xs overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
-            <thead className="bg-surface-low text-on-surface-variant font-semibold border-b border-outline-variant/60 uppercase text-[10px] tracking-wider">
+            <thead className="bg-surface-low dark:bg-obsidian-850 text-on-surface-variant font-medium border-b border-outline-variant/60 dark:border-obsidian-750 text-xs">
               <tr>
-                <th className="py-3 px-4">Timestamp</th>
-                <th className="py-3 px-4">Actor</th>
-                <th className="py-3 px-4">Event Classification</th>
-                <th className="py-3 px-4">Action Summary</th>
-                <th className="py-3 px-4">Target Entity</th>
-                <th className="py-3 px-4 text-right">Details</th>
+                <th className="py-2.5 px-4">Timestamp</th>
+                <th className="py-2.5 px-4">Actor</th>
+                <th className="py-2.5 px-4">Event classification</th>
+                <th className="py-2.5 px-4">Action summary</th>
+                <th className="py-2.5 px-4">Target entity</th>
+                <th className="py-2.5 px-4 text-right">Details</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-outline-variant/60">
+            <tbody className="divide-y divide-outline-variant/40 dark:divide-obsidian-750">
               {isLoading ? (
                 <tr>
                   <td colSpan={6} className="text-center py-12 text-on-surface-variant">
-                    <RotateCw className="w-6 h-6 animate-spin mx-auto text-primary mb-2" />
+                    <RotateCw className="w-6 h-6 animate-spin mx-auto text-emerald-600 dark:text-emerald-400 mb-2" strokeWidth={1.5} />
                     Querying immutable audit ledger...
                   </td>
                 </tr>
@@ -102,32 +102,32 @@ export const AuditLogsPage: React.FC = () => {
                 logs.map((log) => (
                   <tr
                     key={log._id || log.id}
-                    className="hover:bg-surface-low/50 transition-colors cursor-pointer"
+                    className="hover:bg-surface-low/50 dark:hover:bg-obsidian-850/60 transition-colors cursor-pointer"
                     onClick={() => setSelectedLog(log)}
                   >
-                    <td className="py-3 px-4 font-mono text-[11px] text-on-surface-variant whitespace-nowrap">
+                    <td className="py-2.5 px-4 font-mono tabular-nums text-[11px] text-on-surface-variant whitespace-nowrap">
                       {new Date(log.at).toLocaleString([], { dateStyle: 'short', timeStyle: 'medium' })}
                     </td>
-                    <td className="py-3 px-4">
-                      <div className="font-semibold text-on-surface">{log.actorId?.name || log.actorRole}</div>
-                      <div className="text-[10px] font-mono text-on-surface-variant">{log.actorRole}</div>
+                    <td className="py-2.5 px-4">
+                      <div className="font-medium text-on-surface">{log.actorId?.name || log.actorRole}</div>
+                      <div className="text-[11px] font-mono text-on-surface-variant">{log.actorRole}</div>
                     </td>
-                    <td className="py-3 px-4">
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded-[4px] bg-surface-low dark:bg-obsidian-850 border border-outline-variant/80 dark:border-obsidian-750 border-l-[3px] border-l-primary text-on-surface font-medium">
+                    <td className="py-2.5 px-4">
+                      <span className="text-[11px] font-mono px-2 py-0.5 rounded-md bg-surface-low dark:bg-obsidian-850 border border-outline-variant/60 dark:border-obsidian-750 text-on-surface font-medium">
                         {log.type}
                       </span>
                     </td>
-                    <td className="py-3 px-4 font-medium text-on-surface max-w-sm truncate">{log.action}</td>
-                    <td className="py-3 px-4 text-on-surface-variant font-mono text-[11px]">
+                    <td className="py-2.5 px-4 font-medium text-on-surface max-w-sm truncate">{log.action}</td>
+                    <td className="py-2.5 px-4 text-on-surface-variant font-mono text-[11px]">
                       {log.metadata?.entity || 'System'}
                     </td>
-                    <td className="py-3 px-4 text-right">
+                    <td className="py-2.5 px-4 text-right">
                       <button
                         type="button"
                         onClick={() => setSelectedLog(log)}
-                        className="text-primary hover:underline font-semibold flex items-center gap-1 ml-auto text-[11px] cursor-pointer"
+                        className="text-emerald-600 dark:text-emerald-400 hover:underline font-medium flex items-center gap-1 ml-auto text-xs cursor-pointer"
                       >
-                        Inspect <ChevronRight className="w-3.5 h-3.5" />
+                        Inspect <ChevronRight className="w-3.5 h-3.5" strokeWidth={1.5} />
                       </button>
                     </td>
                   </tr>
@@ -154,26 +154,26 @@ export const AuditLogsPage: React.FC = () => {
         {selectedLog && (
           <div className="space-y-3.5 text-xs">
             <div>
-              <span className="text-on-surface-variant block text-[10px] uppercase font-bold tracking-wider">Action</span>
+              <span className="text-on-surface-variant block text-[11px] font-medium">Action</span>
               <span className="font-semibold text-on-surface text-sm">{selectedLog.action}</span>
             </div>
 
             <div className="grid grid-cols-2 gap-3 pt-1">
-              <div className="p-3 rounded-xl bg-surface-low border border-outline-variant/40">
-                <span className="text-on-surface-variant block text-[10px] uppercase font-bold tracking-wider">Actor</span>
-                <span className="text-on-surface font-mono font-semibold">{selectedLog.actorId?.name || selectedLog.actorRole}</span>
+              <div className="p-3 rounded-lg bg-surface-low dark:bg-obsidian-850 border border-outline-variant/40 dark:border-obsidian-750">
+                <span className="text-on-surface-variant block text-[11px] font-medium">Actor</span>
+                <span className="text-on-surface font-mono font-medium">{selectedLog.actorId?.name || selectedLog.actorRole}</span>
               </div>
-              <div className="p-3 rounded-xl bg-surface-low border border-outline-variant/40">
-                <span className="text-on-surface-variant block text-[10px] uppercase font-bold tracking-wider">Timestamp</span>
-                <span className="text-on-surface font-mono text-[11px]">{new Date(selectedLog.at).toISOString()}</span>
+              <div className="p-3 rounded-lg bg-surface-low dark:bg-obsidian-850 border border-outline-variant/40 dark:border-obsidian-750">
+                <span className="text-on-surface-variant block text-[11px] font-medium">Timestamp</span>
+                <span className="text-on-surface font-mono tabular-nums text-[11px]">{new Date(selectedLog.at).toISOString()}</span>
               </div>
             </div>
 
             <div className="pt-2">
-              <span className="text-on-surface-variant block text-[10px] uppercase font-bold tracking-wider mb-1">
-                Raw Event Payload
+              <span className="text-on-surface-variant block text-[11px] font-medium mb-1">
+                Raw event payload
               </span>
-              <pre className="p-3.5 rounded-2xl bg-surface-low border border-outline-variant/60 text-[11px] font-mono text-on-surface overflow-x-auto max-h-48">
+              <pre className="p-3.5 rounded-lg bg-surface-low dark:bg-obsidian-850 border border-outline-variant/60 dark:border-obsidian-750 text-[11px] font-mono text-on-surface overflow-x-auto max-h-48">
                 {JSON.stringify(selectedLog.metadata || {}, null, 2)}
               </pre>
             </div>

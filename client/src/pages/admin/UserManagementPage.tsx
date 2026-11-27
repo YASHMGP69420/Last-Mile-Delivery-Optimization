@@ -497,22 +497,15 @@ interface StatCardProps {
   color: 'primary' | 'purple' | 'blue' | 'emerald';
 }
 
-const StatCard: React.FC<StatCardProps> = ({ title, value, icon, color }) => {
-  const colorClasses = {
-    primary: 'bg-primary/10 text-primary',
-    purple: 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300',
-    blue: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300',
-    emerald: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300',
-  };
-
+const StatCard: React.FC<StatCardProps> = ({ title, value, icon }) => {
   return (
-    <div className="glass-card p-4 rounded-2xl border border-outline-variant/60">
+    <div className="p-4 rounded-xl border border-outline-variant/60 dark:border-obsidian-750 bg-surface-lowest dark:bg-obsidian-900">
       <div className="flex items-center justify-between">
         <div>
-          <p className="text-xs font-medium text-on-surface-variant uppercase tracking-wider">{title}</p>
-          <p className="text-2xl font-bold text-on-surface mt-1">{value}</p>
+          <p className="text-xs font-medium text-on-surface-variant">{title}</p>
+          <p className="text-2xl font-semibold font-mono tabular-nums text-on-surface mt-1">{value}</p>
         </div>
-        <div className={clsx('p-3 rounded-xl', colorClasses[color])}>
+        <div className="p-2.5 rounded-md bg-surface-low dark:bg-obsidian-850 border border-outline-variant/60 dark:border-obsidian-750 text-on-surface-variant">
           {icon}
         </div>
       </div>
