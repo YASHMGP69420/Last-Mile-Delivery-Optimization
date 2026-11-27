@@ -69,19 +69,19 @@ export const AdminLayout: React.FC = () => {
             <Outlet />
           </PageTransition>
         </main>
-
-        {!isMapRoute && showScrollTop && (
-          <button
-            type="button"
-            aria-label="Scroll to top"
-            title="Scroll to top"
-            onClick={() => smoothScrollToTop(mainRef.current, 'smooth')}
-            className="glass-floating spring-press fixed bottom-6 right-6 z-30 h-10 w-10 rounded-full flex items-center justify-center text-on-surface hover:text-primary"
-          >
-            <ArrowUp className="w-4 h-4" />
-          </button>
-        )}
       </div>
+
+      {!isMapRoute && showScrollTop && (
+        <button
+          type="button"
+          aria-label="Scroll to top"
+          title="Scroll to top"
+          onClick={() => smoothScrollToTop(mainRef.current, 'smooth')}
+          className="fixed bottom-6 right-6 z-[45] h-10 w-10 rounded-full flex items-center justify-center bg-surface-lowest/95 dark:bg-obsidian-850/95 border border-outline-variant/80 dark:border-obsidian-700 shadow-lg backdrop-blur-sm text-on-surface hover:text-emerald-600 dark:hover:text-emerald-400 hover:border-emerald-500/40 transition-colors cursor-pointer"
+        >
+          <ArrowUp className="w-4 h-4" strokeWidth={1.5} />
+        </button>
+      )}
     </div>
   );
 };
