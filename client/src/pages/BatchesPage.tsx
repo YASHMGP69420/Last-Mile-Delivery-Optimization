@@ -318,7 +318,7 @@ export const BatchesPage: React.FC = () => {
               size="sm"
               variant="outline"
               onClick={fetchBatches}
-              leftIcon={<RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />}
+              leftIcon={<RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} strokeWidth={1.5} />}
             >
               Refresh
             </Button>
@@ -342,9 +342,9 @@ export const BatchesPage: React.FC = () => {
                 });
                 setCreateModalOpen(true);
               }}
-              leftIcon={<Plus className="w-3.5 h-3.5" />}
+              leftIcon={<Plus className="w-3.5 h-3.5" strokeWidth={1.5} />}
             >
-              New Batch
+              New batch
             </Button>
           </div>
         }
@@ -353,20 +353,20 @@ export const BatchesPage: React.FC = () => {
       {/* Filter and Search Bar */}
       <div className="flex flex-col sm:flex-row gap-3 items-center justify-between p-3.5 rounded-xl bg-surface-lowest dark:bg-obsidian-900 border border-outline-variant/60 dark:border-obsidian-750">
         <form onSubmit={handleSearchSubmit} className="relative w-full sm:w-80">
-          <Search className="w-4 h-4 absolute left-3 top-2.5 text-on-surface-variant" />
+          <Search className="w-4 h-4 absolute left-3 top-2.5 text-on-surface-variant" strokeWidth={1.5} />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search batch code, name, or shift..."
-            className="w-full h-9 pl-9 pr-3 rounded-lg border border-outline-variant/40 dark:border-obsidian-700 text-xs bg-surface-low dark:bg-obsidian-950 text-on-surface dark:text-white focus:outline-none focus:ring-1 focus:ring-primary"
+            className="w-full h-9 pl-9 pr-3 rounded-md border border-outline-variant/60 dark:border-obsidian-750 text-xs bg-surface-low dark:bg-obsidian-850 text-on-surface dark:text-white focus:outline-none focus:ring-1 focus:ring-emerald-500"
           />
         </form>
 
         {/* Hub Filter Dropdown (D-04) */}
         <div className="flex items-center gap-1.5 w-full sm:w-auto">
-          <label htmlFor="hub-filter-select" className="text-xs font-semibold text-on-surface-variant flex items-center gap-1 whitespace-nowrap">
-            <Warehouse className="w-3.5 h-3.5 text-primary" />
+          <label htmlFor="hub-filter-select" className="text-xs font-medium text-on-surface-variant flex items-center gap-1 whitespace-nowrap">
+            <Warehouse className="w-3.5 h-3.5 text-on-surface-variant" strokeWidth={1.5} />
             <span>Hub:</span>
           </label>
           <select
@@ -374,9 +374,9 @@ export const BatchesPage: React.FC = () => {
             aria-label="Filter by Hub"
             value={selectedHubFilter}
             onChange={(e) => setSelectedHubFilter(e.target.value)}
-            className="h-9 px-2.5 rounded-lg border border-outline-variant/60 dark:border-obsidian-700 text-xs bg-surface-low dark:bg-obsidian-950 text-on-surface dark:text-white focus:outline-none focus:ring-1 focus:ring-primary"
+            className="h-9 px-2.5 rounded-md border border-outline-variant/60 dark:border-obsidian-750 text-xs bg-surface-low dark:bg-obsidian-850 text-on-surface dark:text-white focus:outline-none focus:ring-1 focus:ring-emerald-500"
           >
-            <option value="ALL">All Hubs</option>
+            <option value="ALL">All hubs</option>
             {hubs.map((hub) => (
               <option key={hub.id} value={hub.id}>
                 {hub.name} ({hub.code}){hub.isCanonical ? ' — Primary' : ''}
@@ -392,8 +392,8 @@ export const BatchesPage: React.FC = () => {
               onClick={() => setStatusFilter(st)}
               className={`px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap transition-colors ${
                 statusFilter === st
-                  ? 'bg-primary text-white font-semibold'
-                  : 'bg-surface-low dark:bg-obsidian-950 text-on-surface-variant dark:text-slate-400 hover:text-on-surface dark:hover:text-white'
+                  ? 'bg-emerald-600 text-white'
+                  : 'bg-surface-low dark:bg-obsidian-850 text-on-surface-variant dark:text-zinc-400 hover:text-on-surface dark:hover:text-white border border-outline-variant/40 dark:border-obsidian-750'
               }`}
             >
               {st}
@@ -403,8 +403,8 @@ export const BatchesPage: React.FC = () => {
       </div>
 
       {actionError && (
-        <div className="p-3 bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400 text-xs rounded-lg flex items-center gap-2 px-4">
-          <AlertCircle className="w-4 h-4" />
+        <div className="p-3 bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 text-xs rounded-md flex items-center gap-2 px-4">
+          <AlertCircle className="w-4 h-4" strokeWidth={1.5} />
           <span>{actionError}</span>
         </div>
       )}
@@ -412,7 +412,7 @@ export const BatchesPage: React.FC = () => {
       {/* Batches Grid */}
       {isLoading ? (
         <div className="h-64 flex items-center justify-center bg-surface-lowest dark:bg-obsidian-900 rounded-xl border border-outline-variant/60 dark:border-obsidian-750">
-          <Loader2 className="w-6 h-6 text-primary animate-spin" />
+          <Loader2 className="w-6 h-6 text-emerald-600 dark:text-emerald-400 animate-spin" strokeWidth={1.5} />
         </div>
       ) : (() => {
         const filteredBatches = batches.filter((batch) => {
@@ -431,9 +431,9 @@ export const BatchesPage: React.FC = () => {
         if (filteredBatches.length === 0) {
           return (
             <div className="p-10 text-center bg-surface-lowest dark:bg-obsidian-900 rounded-xl border border-outline-variant/60 dark:border-obsidian-750 space-y-2">
-              <Layers className="w-10 h-10 text-on-surface-variant/40 mx-auto" />
-              <h3 className="text-sm font-semibold text-on-surface dark:text-white">No Dispatch Batches Found</h3>
-              <p className="text-xs text-on-surface-variant dark:text-slate-400 max-w-sm mx-auto">
+              <Layers className="w-9 h-9 text-on-surface-variant/40 mx-auto" strokeWidth={1.5} />
+              <h3 className="text-sm font-semibold text-on-surface dark:text-white">No dispatch batches found</h3>
+              <p className="text-xs text-on-surface-variant dark:text-zinc-400 max-w-sm mx-auto">
                 {selectedHubFilter !== 'ALL'
                   ? 'No batches found matching the selected logistics hub.'
                   : 'Create a new dispatch batch or compose one from the Deliveries Manifest.'}
@@ -451,18 +451,18 @@ export const BatchesPage: React.FC = () => {
               return (
                 <div
                   key={batch.id}
-                  className="p-5 rounded-xl bg-surface-lowest dark:bg-obsidian-900 border border-outline-variant/60 dark:border-obsidian-750 transition-colors flex flex-col justify-between space-y-4"
+                  className="p-4 rounded-xl bg-surface-lowest dark:bg-obsidian-900 border border-outline-variant/60 dark:border-obsidian-750 transition-colors flex flex-col justify-between space-y-3.5"
                 >
                   <div className="space-y-3">
                     {/* Header */}
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono font-semibold text-xs text-primary dark:text-emerald-400 bg-primary/10 px-2.5 py-0.5 rounded border border-primary/20">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="font-mono tabular-nums font-semibold text-xs text-on-surface bg-surface-low dark:bg-obsidian-850 px-2.5 py-0.5 rounded-md border border-outline-variant/60 dark:border-obsidian-750">
                           {batch.code}
                         </span>
                         {assignedHubName && (
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/30 flex items-center gap-1">
-                            <Warehouse className="w-3 h-3 shrink-0" />
+                          <span className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-surface-low dark:bg-obsidian-850 text-on-surface-variant border border-outline-variant/40 dark:border-obsidian-750 flex items-center gap-1 min-w-0">
+                            <Warehouse className="w-3 h-3 shrink-0" strokeWidth={1.5} />
                             <span className="truncate max-w-[120px]">{assignedHubName}</span>
                           </span>
                         )}
@@ -472,23 +472,23 @@ export const BatchesPage: React.FC = () => {
 
                 <div>
                   <h3 className="font-semibold text-on-surface dark:text-white text-sm">{batch.name}</h3>
-                  <div className="flex items-center gap-1.5 text-xs text-on-surface-variant dark:text-slate-400 mt-1">
-                    <Calendar className="w-3.5 h-3.5" />
+                  <div className="flex items-center gap-1.5 text-xs text-on-surface-variant dark:text-zinc-400 mt-1 font-mono tabular-nums">
+                    <Calendar className="w-3.5 h-3.5" strokeWidth={1.5} />
                     <span>{batch.date}</span>
                     <span>•</span>
-                    <Clock className="w-3.5 h-3.5" />
+                    <Clock className="w-3.5 h-3.5" strokeWidth={1.5} />
                     <span>{batch.shift}</span>
                   </div>
                 </div>
 
                 {/* Central Depot */}
-                <div className="p-2.5 rounded-lg bg-surface-low dark:bg-obsidian-950/60 border border-outline-variant/40 dark:border-obsidian-750 flex items-center gap-2 text-xs">
-                  <MapPin className="w-4 h-4 text-primary dark:text-emerald-400 shrink-0" />
+                <div className="p-2.5 rounded-md bg-surface-low dark:bg-obsidian-850 border border-outline-variant/40 dark:border-obsidian-750 flex items-center gap-2 text-xs">
+                  <MapPin className="w-4 h-4 text-on-surface-variant shrink-0" strokeWidth={1.5} />
                   <div className="truncate">
-                    <span className="font-medium text-on-surface dark:text-slate-200 block truncate">
+                    <span className="font-medium text-on-surface dark:text-zinc-200 block truncate">
                       {batch.depot?.name || 'Rasulgarh Logistics Hub'}
                     </span>
-                    <span className="text-[10px] text-on-surface-variant dark:text-slate-400 block truncate">
+                    <span className="text-[11px] text-on-surface-variant dark:text-zinc-400 block truncate">
                       {batch.depot?.address || 'Plot 104/A, Rasulgarh Industrial Estate'}
                     </span>
                   </div>
@@ -496,67 +496,67 @@ export const BatchesPage: React.FC = () => {
 
                 {/* Metrics */}
                 <div className="grid grid-cols-3 gap-2 text-center pt-2 border-t border-outline-variant/40 dark:border-obsidian-750">
-                  <div className="p-2 rounded-lg bg-surface-low dark:bg-obsidian-950/60">
-                    <span className="text-[10px] text-on-surface-variant dark:text-slate-400 font-medium block">Stops</span>
-                    <span className="font-mono font-bold text-sm text-on-surface dark:text-white">
+                  <div className="p-2 rounded-md bg-surface-low dark:bg-obsidian-850">
+                    <span className="text-[11px] text-on-surface-variant dark:text-zinc-400 font-medium block">Stops</span>
+                    <span className="font-mono tabular-nums font-semibold text-sm text-on-surface dark:text-white">
                       {batch.metrics?.totalDeliveries || batch.deliveryIds?.length || 0}
                     </span>
                   </div>
-                  <div className="p-2 rounded-lg bg-surface-low dark:bg-obsidian-950/60">
-                    <span className="text-[10px] text-on-surface-variant dark:text-slate-400 font-medium block">Payload</span>
-                    <span className="font-mono font-bold text-sm text-on-surface dark:text-white tabular-nums">
+                  <div className="p-2 rounded-md bg-surface-low dark:bg-obsidian-850">
+                    <span className="text-[11px] text-on-surface-variant dark:text-zinc-400 font-medium block">Payload</span>
+                    <span className="font-mono tabular-nums font-semibold text-sm text-on-surface dark:text-white">
                       {batch.metrics?.totalWeightKg ? batch.metrics.totalWeightKg.toFixed(1) : '0.0'} kg
                     </span>
                   </div>
-                  <div className="p-2 rounded-lg bg-surface-low dark:bg-obsidian-950/60">
-                    <span className="text-[10px] text-on-surface-variant dark:text-slate-400 font-medium block">Vehicles</span>
-                    <span className="font-mono font-bold text-sm text-on-surface dark:text-white">
+                  <div className="p-2 rounded-md bg-surface-low dark:bg-obsidian-850">
+                    <span className="text-[11px] text-on-surface-variant dark:text-zinc-400 font-medium block">Vehicles</span>
+                    <span className="font-mono tabular-nums font-semibold text-sm text-on-surface dark:text-white">
                       {batch.vehicleIds?.length || 0}
                     </span>
                   </div>
                 </div>
 
                 {/* Allocated Fleet & Driver Summary */}
-                <div className="p-2 rounded-lg bg-surface-low dark:bg-obsidian-950/60 border border-outline-variant/40 dark:border-obsidian-750 flex items-center justify-between text-xs">
+                <div className="p-2 rounded-md bg-surface-low dark:bg-obsidian-850 border border-outline-variant/40 dark:border-obsidian-750 flex items-center justify-between text-xs">
                   <div className="flex items-center gap-1.5 truncate max-w-[50%]">
-                    <Truck className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                    <span className="truncate font-medium text-[11px] text-on-surface dark:text-slate-200">
+                    <Truck className="w-3.5 h-3.5 text-on-surface-variant shrink-0" strokeWidth={1.5} />
+                    <span className="truncate font-medium text-[11px] text-on-surface dark:text-zinc-200 font-mono">
                       {batch.vehicleIds && batch.vehicleIds.length > 0
                         ? (typeof batch.vehicleIds[0] === 'object'
                             ? (batch.vehicleIds[0] as any)?.vehicleId || (batch.vehicleIds[0] as any)?.makeModel
-                            : 'Vehicle Allocated')
-                        : 'No Vehicle'}
+                            : 'Vehicle allocated')
+                        : 'No vehicle'}
                     </span>
                   </div>
                   <div className="flex items-center gap-1.5 truncate max-w-[50%]">
-                    <User className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                    <span className="truncate font-medium text-[11px] text-on-surface dark:text-slate-200">
+                    <User className="w-3.5 h-3.5 text-on-surface-variant shrink-0" strokeWidth={1.5} />
+                    <span className="truncate font-medium text-[11px] text-on-surface dark:text-zinc-200">
                       {batch.driverIds && batch.driverIds.length > 0
                         ? (typeof batch.driverIds[0] === 'object'
                             ? (batch.driverIds[0] as any)?.userId?.name || (batch.driverIds[0] as any)?.licenseNumber
-                            : 'Driver Allocated')
-                        : 'No Driver'}
+                            : 'Driver allocated')
+                        : 'No driver'}
                     </span>
                   </div>
                 </div>
 
                 {/* Batch Action Toolbar */}
-                <div className="flex items-center justify-between pt-2 border-t border-outline-variant/40 text-xs">
+                <div className="flex items-center justify-between pt-2 border-t border-outline-variant/40 dark:border-obsidian-750 text-xs">
                   <div className="flex items-center gap-1.5">
                     <button
                       onClick={() => openManageDeliveries(batch)}
-                      className="px-2.5 py-1.5 rounded-lg bg-surface-low hover:bg-surface-container text-on-surface flex items-center gap-1 text-[11px] font-semibold border border-outline-variant/40"
+                      className="px-2.5 py-1.5 rounded-md bg-surface-low dark:bg-obsidian-850 hover:bg-surface-container text-on-surface flex items-center gap-1 text-[11px] font-medium border border-outline-variant/40 dark:border-obsidian-750 transition-colors"
                       title="Manage Deliveries"
                     >
-                      <Package className="w-3.5 h-3.5 text-primary" />
+                      <Package className="w-3.5 h-3.5 text-on-surface-variant" strokeWidth={1.5} />
                       Deliveries
                     </button>
                     <button
                       onClick={() => handleDuplicate(batch.id)}
-                      className="p-1.5 rounded-lg hover:bg-surface-low text-on-surface-variant"
+                      className="p-1.5 rounded-md hover:bg-surface-low dark:hover:bg-obsidian-850 text-on-surface-variant transition-colors"
                       title="Duplicate Batch"
                     >
-                      <Copy className="w-3.5 h-3.5" />
+                      <Copy className="w-3.5 h-3.5" strokeWidth={1.5} />
                     </button>
                     <button
                       onClick={() => {
@@ -582,17 +582,17 @@ export const BatchesPage: React.FC = () => {
                           driverId: dId,
                         });
                       }}
-                      className="p-1.5 rounded-lg hover:bg-surface-low text-on-surface-variant"
+                      className="p-1.5 rounded-md hover:bg-surface-low dark:hover:bg-obsidian-850 text-on-surface-variant transition-colors"
                       title="Edit Batch"
                     >
-                      <Edit className="w-3.5 h-3.5" />
+                      <Edit className="w-3.5 h-3.5" strokeWidth={1.5} />
                     </button>
                     <button
                       onClick={() => handleExportCsv(batch.id)}
-                      className="p-1.5 rounded-lg hover:bg-surface-low text-on-surface-variant"
+                      className="p-1.5 rounded-md hover:bg-surface-low dark:hover:bg-obsidian-850 text-on-surface-variant transition-colors"
                       title="Export Manifest CSV"
                     >
-                      <Download className="w-3.5 h-3.5" />
+                      <Download className="w-3.5 h-3.5" strokeWidth={1.5} />
                     </button>
                   </div>
 
@@ -607,16 +607,16 @@ export const BatchesPage: React.FC = () => {
               </div>
 
               {/* Footer CTA */}
-              <div className="pt-3 border-t border-outline-variant/60 flex items-center justify-between text-xs text-on-surface-variant font-mono">
+              <div className="pt-3 border-t border-outline-variant/40 dark:border-obsidian-750 flex items-center justify-between text-xs text-on-surface-variant font-mono">
                 <span className="flex items-center gap-1">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-primary" />
-                  <span>Depot Geo Anchored</span>
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" strokeWidth={1.5} />
+                  <span>Depot geo anchored</span>
                 </span>
                 <Link
                   to={`/admin/optimizer?batchId=${batch.id}`}
-                  className="text-primary hover:text-primary-hover font-bold inline-flex items-center gap-1 transition-colors"
+                  className="text-emerald-600 dark:text-emerald-400 hover:underline font-medium inline-flex items-center gap-1 transition-colors"
                 >
-                  Plan Route &rarr;
+                  Plan route &rarr;
                 </Link>
               </div>
             </div>
