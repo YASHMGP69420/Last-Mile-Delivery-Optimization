@@ -401,7 +401,7 @@ export const DriversPage: React.FC = () => {
       },
     },
     {
-      header: 'Deliveries, Savings & Usage',
+      header: 'Deliveries, savings & usage',
       accessor: (d: Driver) => {
         const st = (d as any).stats || {};
         const delivDone = st.deliveriesCompleted ?? 0;
@@ -412,7 +412,7 @@ export const DriversPage: React.FC = () => {
         const actualL = st.actualFuelUsedLitres ?? 0;
         const actualPct = st.actualChargeUsedPct ?? 0;
         return (
-          <div className="flex flex-col text-xs font-mono space-y-0.5">
+          <div className="flex flex-col text-xs font-mono tabular-nums space-y-0.5">
             <span className="font-semibold text-on-surface">
               {delivDone} deliveries made
             </span>
@@ -420,7 +420,7 @@ export const DriversPage: React.FC = () => {
               Saved {kmSaved} km • {fuelSavedL} L{energySavedKwh > 0 ? ` + ${energySavedKwh} kWh` : ''}
             </span>
             {(actualKm > 0 || actualL > 0 || actualPct > 0) && (
-              <span className="text-[10px] text-on-surface-variant">
+              <span className="text-[11px] text-on-surface-variant">
                 Used {actualKm} km • {actualL > 0 ? `${actualL} L` : `${actualPct}% charge`}
               </span>
             )}
@@ -437,7 +437,7 @@ export const DriversPage: React.FC = () => {
               size="sm"
               variant="outline"
               onClick={() => handleOpenEdit(d)}
-              leftIcon={<Pencil className="w-3.5 h-3.5" />}
+              leftIcon={<Pencil className="w-3.5 h-3.5" strokeWidth={1.5} />}
               title="Edit driver"
             >
               Edit
@@ -446,8 +446,8 @@ export const DriversPage: React.FC = () => {
               size="sm"
               variant="ghost"
               onClick={() => setDeletingDriver(d)}
-              className="text-error hover:bg-error/10"
-              leftIcon={<Trash2 className="w-3.5 h-3.5 text-error" />}
+              className="text-red-600 dark:text-red-400 hover:bg-red-500/10"
+              leftIcon={<Trash2 className="w-3.5 h-3.5" strokeWidth={1.5} />}
               title="Delete driver"
             >
               Delete
@@ -469,7 +469,7 @@ export const DriversPage: React.FC = () => {
               size="sm"
               variant="outline"
               onClick={fetchData}
-              leftIcon={<RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />}
+              leftIcon={<RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} strokeWidth={1.5} />}
             >
               Refresh
             </Button>
@@ -480,7 +480,7 @@ export const DriversPage: React.FC = () => {
                 setImportResult(null);
                 setShowCsvModal(true);
               }}
-              leftIcon={<UploadCloud className="w-3.5 h-3.5" />}
+              leftIcon={<UploadCloud className="w-3.5 h-3.5" strokeWidth={1.5} />}
             >
               Import CSV
             </Button>
@@ -488,9 +488,9 @@ export const DriversPage: React.FC = () => {
               size="sm"
               variant="primary"
               onClick={() => setShowOnboardModal(true)}
-              leftIcon={<UserPlus className="w-3.5 h-3.5" />}
+              leftIcon={<UserPlus className="w-3.5 h-3.5" strokeWidth={1.5} />}
             >
-              Onboard Driver
+              Onboard driver
             </Button>
           </div>
         }
@@ -500,32 +500,32 @@ export const DriversPage: React.FC = () => {
         <div
           className={`p-3 rounded-lg text-xs font-medium flex items-center justify-between border ${
             actionMsg.type === 'success'
-              ? 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800/50'
-              : 'bg-red-50 text-red-800 border-red-200 dark:bg-red-950/40 dark:text-red-300 dark:border-red-800/50'
+              ? 'bg-emerald-500/10 text-emerald-700 border-emerald-500/20 dark:text-emerald-300'
+              : 'bg-red-500/10 text-red-700 border-red-500/20 dark:text-red-300'
           }`}
         >
           <div className="flex items-center gap-2">
             {actionMsg.type === 'success' ? (
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" strokeWidth={1.5} />
             ) : (
-              <AlertTriangle className="w-4 h-4 text-red-600 dark:text-red-400 shrink-0" />
+              <AlertTriangle className="w-4 h-4 text-red-600 dark:text-red-400 shrink-0" strokeWidth={1.5} />
             )}
             <span>{actionMsg.text}</span>
           </div>
           <button
             onClick={() => setActionMsg(null)}
-            className="ml-3 text-xs opacity-70 hover:opacity-100 transition-opacity p-0.5 rounded hover:bg-black/5 dark:hover:bg-white/5"
+            className="ml-3 text-xs opacity-70 hover:opacity-100 transition-opacity p-0.5 rounded-md hover:bg-black/5 dark:hover:bg-white/5"
           >
-            <X className="w-3.5 h-3.5" />
+            <X className="w-3.5 h-3.5" strokeWidth={1.5} />
           </button>
         </div>
       )}
 
       {/* Sticky Bulk Actions Bar */}
       {isAdmin && selectedDriverIds.length > 0 && (
-        <div className="bg-primary px-4 py-2.5 rounded-xl flex items-center justify-between text-white shadow-soft shrink-0">
+        <div className="bg-surface-low dark:bg-obsidian-850 border border-emerald-500/30 px-4 py-2.5 rounded-xl flex items-center justify-between text-on-surface shrink-0">
           <div className="flex items-center gap-3 text-xs">
-            <span className="font-semibold px-2.5 py-0.5 rounded-[4px] bg-white/15 text-white text-[11px] border border-white/20">
+            <span className="font-medium font-mono tabular-nums px-2.5 py-0.5 rounded-md bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-[11px] border border-emerald-500/20">
               {selectedDriverIds.length} Drivers Selected
             </span>
           </div>
@@ -533,8 +533,8 @@ export const DriversPage: React.FC = () => {
             <Button
               size="sm"
               variant="danger"
-              className="bg-red-600 hover:bg-red-700 text-white font-bold border-none shadow-sm"
-              leftIcon={<Trash2 className="w-3.5 h-3.5 text-white" />}
+              className="font-medium"
+              leftIcon={<Trash2 className="w-3.5 h-3.5" strokeWidth={1.5} />}
               onClick={() => setIsBulkDeleteModalOpen(true)}
             >
               Delete Selected ({selectedDriverIds.length})
@@ -542,7 +542,6 @@ export const DriversPage: React.FC = () => {
             <Button
               size="sm"
               variant="ghost"
-              className="text-white hover:bg-white/10"
               onClick={() => setSelectedDriverIds([])}
             >
               Clear
