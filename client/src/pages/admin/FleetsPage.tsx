@@ -1065,18 +1065,18 @@ export const FleetsPage: React.FC = () => {
                   setImportResult(null);
                   setIsDryRun(true);
                 }}
-                leftIcon={<UploadCloud className="w-3.5 h-3.5 text-primary" />}
+                leftIcon={<UploadCloud className="w-3.5 h-3.5 text-on-surface-variant" strokeWidth={1.5} />}
               >
-                Import Vehicles CSV
+                Import vehicles CSV
               </Button>
-              <Button size="sm" variant="primary" onClick={openCreateModal} leftIcon={<Plus className="w-3.5 h-3.5" />}>
-                Add Vehicle
+              <Button size="sm" variant="primary" onClick={openCreateModal} leftIcon={<Plus className="w-3.5 h-3.5" strokeWidth={1.5} />}>
+                Add vehicle
               </Button>
             </div>
           ) : (
             <div className="flex items-center gap-2">
-              <Button size="sm" variant="primary" onClick={openCreateHubModal} leftIcon={<Plus className="w-3.5 h-3.5" />}>
-                Register Hub
+              <Button size="sm" variant="primary" onClick={openCreateHubModal} leftIcon={<Plus className="w-3.5 h-3.5" strokeWidth={1.5} />}>
+                Register hub
               </Button>
             </div>
           )
@@ -1084,21 +1084,21 @@ export const FleetsPage: React.FC = () => {
       />
 
       {/* Tabs navigation: Vehicles vs Hubs & Depots (D-04) */}
-      <div className="flex items-center gap-2 border-b border-outline-variant/60 pb-2">
+      <div className="flex items-center gap-2 border-b border-outline-variant/60 dark:border-obsidian-750 pb-2">
         <button
           type="button"
           onClick={() => setActiveTab('vehicles')}
-          className={`flex items-center gap-2 px-3.5 py-1.5 font-medium text-xs rounded-lg transition-colors ${
+          className={`flex items-center gap-2 px-3 py-1.5 font-medium text-xs rounded-md transition-colors ${
             activeTab === 'vehicles'
-              ? 'bg-primary text-white shadow-soft font-semibold'
-              : 'text-on-surface-variant hover:bg-surface-low hover:text-on-surface'
+              ? 'bg-emerald-600 text-white'
+              : 'text-on-surface-variant hover:bg-surface-low dark:hover:bg-obsidian-850 hover:text-on-surface'
           }`}
           data-testid="tab-vehicles"
         >
           <span>Vehicles</span>
           <span
-            className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${
-              activeTab === 'vehicles' ? 'bg-white/20 text-white' : 'bg-surface-low border border-outline-variant text-on-surface'
+            className={`text-[11px] font-mono tabular-nums font-medium px-1.5 py-0.5 rounded-md ${
+              activeTab === 'vehicles' ? 'bg-white/20 text-white' : 'bg-surface-low dark:bg-obsidian-850 border border-outline-variant/60 dark:border-obsidian-750 text-on-surface'
             }`}
           >
             {vehicles.length}
@@ -1107,17 +1107,17 @@ export const FleetsPage: React.FC = () => {
         <button
           type="button"
           onClick={() => setActiveTab('hubs')}
-          className={`flex items-center gap-2 px-3.5 py-1.5 font-medium text-xs rounded-lg transition-colors ${
+          className={`flex items-center gap-2 px-3 py-1.5 font-medium text-xs rounded-md transition-colors ${
             activeTab === 'hubs'
-              ? 'bg-primary text-white shadow-soft font-semibold'
-              : 'text-on-surface-variant hover:bg-surface-low hover:text-on-surface'
+              ? 'bg-emerald-600 text-white'
+              : 'text-on-surface-variant hover:bg-surface-low dark:hover:bg-obsidian-850 hover:text-on-surface'
           }`}
           data-testid="tab-hubs"
         >
           <span>Hubs & Depots</span>
           <span
-            className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${
-              activeTab === 'hubs' ? 'bg-white/20 text-white' : 'bg-surface-low border border-outline-variant text-on-surface'
+            className={`text-[11px] font-mono tabular-nums font-medium px-1.5 py-0.5 rounded-md ${
+              activeTab === 'hubs' ? 'bg-white/20 text-white' : 'bg-surface-low dark:bg-obsidian-850 border border-outline-variant/60 dark:border-obsidian-750 text-on-surface'
             }`}
           >
             {hubs.length}
@@ -1129,8 +1129,8 @@ export const FleetsPage: React.FC = () => {
         <div
           className={`p-3 rounded-lg text-xs font-medium flex items-center justify-between ${
             actionMsg.type === 'success'
-              ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
-              : 'bg-red-500/10 text-red-700 dark:text-red-300 border border-red-500/30'
+              ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20'
+              : 'bg-red-500/10 text-red-700 dark:text-red-300 border border-red-500/20'
           }`}
         >
           <span>{actionMsg.text}</span>
@@ -1145,9 +1145,9 @@ export const FleetsPage: React.FC = () => {
         <>
           {/* Sticky Bulk Actions Bar */}
           {selectedVehicleIds.length > 0 && (
-            <div className="bg-primary px-4 py-2.5 rounded-xl flex items-center justify-between text-white shadow-soft shrink-0">
+            <div className="bg-surface-low dark:bg-obsidian-850 border border-emerald-500/30 px-4 py-2.5 rounded-xl flex items-center justify-between text-on-surface shrink-0">
               <div className="flex items-center gap-3 text-xs">
-                <span className="font-semibold px-2.5 py-0.5 rounded-[4px] bg-white/15 text-white text-[11px] border border-white/20">
+                <span className="font-medium font-mono tabular-nums px-2.5 py-0.5 rounded-md bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-[11px] border border-emerald-500/20">
                   {selectedVehicleIds.length} Vehicles Selected
                 </span>
               </div>
@@ -1155,8 +1155,8 @@ export const FleetsPage: React.FC = () => {
                 <Button
                   size="sm"
                   variant="danger"
-                  className="bg-red-600 hover:bg-red-700 text-white font-bold border-none shadow-sm"
-                  leftIcon={<Trash2 className="w-3.5 h-3.5 text-white" />}
+                  className="font-medium"
+                  leftIcon={<Trash2 className="w-3.5 h-3.5" strokeWidth={1.5} />}
                   onClick={() => {
                     setBulkPermanentDelete(false);
                     setBulkDeleteError(null);
@@ -1168,7 +1168,6 @@ export const FleetsPage: React.FC = () => {
                 <Button
                   size="sm"
                   variant="ghost"
-                  className="text-white hover:bg-white/10"
                   onClick={() => setSelectedVehicleIds([])}
                 >
                   Clear
@@ -1180,14 +1179,14 @@ export const FleetsPage: React.FC = () => {
           {/* Vehicles Table */}
           <div>
             {vehiclesLoading && (
-              <div className="flex flex-col items-center justify-center py-16 bg-surface-lowest rounded-xl border border-outline-variant/60 shadow-soft space-y-2">
-                <RotateCw className="w-7 h-7 text-primary animate-spin" />
-                <span className="text-xs font-semibold text-on-surface-variant">Loading registered vehicles...</span>
+              <div className="flex flex-col items-center justify-center py-16 bg-surface-lowest dark:bg-obsidian-900 rounded-xl border border-outline-variant/60 dark:border-obsidian-750 space-y-2">
+                <RotateCw className="w-6 h-6 text-emerald-600 dark:text-emerald-400 animate-spin" strokeWidth={1.5} />
+                <span className="text-xs font-medium text-on-surface-variant">Loading registered vehicles...</span>
               </div>
             )}
             {vehiclesError && (
-              <div className="text-red-700 dark:text-red-300 text-xs p-4 bg-red-500/10 border border-red-500/30 rounded-2xl flex items-center gap-2">
-                <AlertTriangle className="w-4 h-4 text-red-500 shrink-0" />
+              <div className="text-red-700 dark:text-red-300 text-xs p-3.5 bg-red-500/10 border border-red-500/20 rounded-lg flex items-center gap-2">
+                <AlertTriangle className="w-4 h-4 text-red-500 shrink-0" strokeWidth={1.5} />
                 <span>{vehiclesError}</span>
               </div>
             )}
@@ -1211,14 +1210,14 @@ export const FleetsPage: React.FC = () => {
       {activeTab === 'hubs' && (
         <div>
           {hubsLoading && (
-            <div className="flex flex-col items-center justify-center py-16 bg-surface-lowest rounded-xl border border-outline-variant/60 shadow-soft space-y-2">
-              <RotateCw className="w-7 h-7 text-primary animate-spin" />
-              <span className="text-xs font-semibold text-on-surface-variant">Loading logistics hubs...</span>
+            <div className="flex flex-col items-center justify-center py-16 bg-surface-lowest dark:bg-obsidian-900 rounded-xl border border-outline-variant/60 dark:border-obsidian-750 space-y-2">
+              <RotateCw className="w-6 h-6 text-emerald-600 dark:text-emerald-400 animate-spin" strokeWidth={1.5} />
+              <span className="text-xs font-medium text-on-surface-variant">Loading logistics hubs...</span>
             </div>
           )}
           {hubsError && (
-            <div className="text-red-700 dark:text-red-300 text-xs p-4 bg-red-500/10 border border-red-500/30 rounded-2xl flex items-center gap-2">
-              <AlertTriangle className="w-4 h-4 text-red-500 shrink-0" />
+            <div className="text-red-700 dark:text-red-300 text-xs p-3.5 bg-red-500/10 border border-red-500/20 rounded-lg flex items-center gap-2">
+              <AlertTriangle className="w-4 h-4 text-red-500 shrink-0" strokeWidth={1.5} />
               <span>{hubsError}</span>
             </div>
           )}
