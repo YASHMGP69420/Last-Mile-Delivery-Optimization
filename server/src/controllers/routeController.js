@@ -1022,11 +1022,21 @@ const optimizeRoutes = async (req, res, next) => {
     const firstRoute = plannedRoutes[0];
     const firstRouteId = firstRoute?.id || firstRoute?._id?.toString();
 
-    // Build vehicleAssignments array for frontend
+    // Build vehicleAssignments array for frontend (include batch/vehicle drivers not in availableDrivers)
+    const missingDriverIds = plannedRoutes
+      .map(r => r.driverId?.toString())
+      .filter(id => id && !availableDrivers.some(d => d._id.toString() === id));
+    const extraDrivers = missingDriverIds.length > 0
+      ? await Driver.find({ _id: { $in: missingDriverIds } })
+          .select('_id licenseNumber userId isDemoData availability')
+          .populate('userId', 'name')
+      : [];
+    const driverLookup = [...availableDrivers, ...extraDrivers];
+
     const vehicleAssignments = plannedRoutes.map((route, idx) => {
       const bin = vehicleBins[idx];
       const vehicle = bin?.vehicle;
-      const driver = availableDrivers.find(d => d._id.toString() === route.driverId?.toString());
+      const driver = driverLookup.find(d => d._id.toString() === route.driverId?.toString());
       const routePlain = route.toObject ? route.toObject() : route;
       return {
         binIndex: idx,

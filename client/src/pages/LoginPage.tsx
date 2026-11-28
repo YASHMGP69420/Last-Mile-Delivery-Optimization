@@ -80,6 +80,8 @@ export const LoginPage: React.FC = () => {
         setOtpProviders(status);
         if (!status.emailConfigured && status.smsConfigured) {
           setRegOtpChannel('PHONE');
+        } else if (!status.smsConfigured && status.emailConfigured) {
+          setRegOtpChannel('EMAIL');
         }
       })
       .catch(() => {
@@ -172,8 +174,10 @@ export const LoginPage: React.FC = () => {
       );
     } catch (err: any) {
       setError(
-        err.response?.data?.error?.message ||
+        err.friendlyMessage ||
+          err.response?.data?.error?.message ||
           err.response?.data?.message ||
+          err.message ||
           'Unable to send verification code.'
       );
     } finally {
@@ -199,8 +203,10 @@ export const LoginPage: React.FC = () => {
       redirectByRole(user);
     } catch (err: any) {
       setError(
-        err.response?.data?.error?.message ||
+        err.friendlyMessage ||
+          err.response?.data?.error?.message ||
           err.response?.data?.message ||
+          err.message ||
           'Invalid or expired verification code.'
       );
     }
@@ -230,6 +236,12 @@ export const LoginPage: React.FC = () => {
       return;
     }
 
+    if (regOtpChannel === 'PHONE' && (!otpProviders || !otpProviders.smsConfigured)) {
+      setError('SMS OTP delivery is not configured on the server. Please verify via Email OTP.');
+      setRegOtpChannel('EMAIL');
+      return;
+    }
+
     const targetContact =
       regOtpChannel === 'PHONE' ? regPhone.trim() : regEmail.trim().toLowerCase();
 
@@ -251,8 +263,10 @@ export const LoginPage: React.FC = () => {
       );
     } catch (err: any) {
       setError(
-        err.response?.data?.error?.message ||
+        err.friendlyMessage ||
+          err.response?.data?.error?.message ||
           err.response?.data?.message ||
+          err.message ||
           'Failed to dispatch verification OTP.'
       );
     } finally {
@@ -291,8 +305,10 @@ export const LoginPage: React.FC = () => {
       redirectByRole(user);
     } catch (err: any) {
       setError(
-        err.response?.data?.error?.message ||
+        err.friendlyMessage ||
+          err.response?.data?.error?.message ||
           err.response?.data?.message ||
+          err.message ||
           'OTP verification or driver registration failed.'
       );
     } finally {
@@ -604,7 +620,7 @@ export const LoginPage: React.FC = () => {
                       </button>
                       <button
                         type="button"
-                        disabled={otpProviders !== null && !otpProviders.smsConfigured}
+                        disabled={otpProviders === null || !otpProviders.smsConfigured}
                         onClick={() => setRegOtpChannel('PHONE')}
                         className={`py-2 px-3 rounded-md border text-xs font-medium flex items-center justify-center gap-1.5 transition-colors disabled:opacity-45 disabled:cursor-not-allowed ${
                           regOtpChannel === 'PHONE'

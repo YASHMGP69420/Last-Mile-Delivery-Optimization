@@ -552,7 +552,20 @@ exports.submitVehicleCheck = async (req, res, next) => {
       photoEvidenceUrl = '',
     } = req.body;
 
-    const targetVehicleId = vehicleId || (driver.assignedVehicleId?._id || driver.assignedVehicleId);
+    const assignedVehId = (driver.assignedVehicleId?._id || driver.assignedVehicleId)?.toString();
+    const routeVehId = (driver.currentRouteId?.vehicleId?._id || driver.currentRouteId?.vehicleId)?.toString();
+    const validVehicleIds = [assignedVehId, routeVehId].filter(Boolean);
+
+    if (req.user?.role === ROLES.DRIVER) {
+      if (validVehicleIds.length === 0) {
+        throw new AppError('No vehicle currently assigned to driver for inspection', 403, 'FORBIDDEN');
+      }
+      if (vehicleId && !validVehicleIds.includes(vehicleId.toString())) {
+        throw new AppError('Drivers may only submit vehicle checklists for their assigned vehicle', 403, 'FORBIDDEN');
+      }
+    }
+
+    const targetVehicleId = vehicleId || assignedVehId || routeVehId;
     if (!targetVehicleId) {
       throw new AppError('No vehicle assigned or specified for inspection', 400, 'NO_VEHICLE_ASSIGNED');
     }
@@ -1491,10 +1504,25 @@ exports.getNotifications = async (req, res, next) => {
  */
 exports.markNotificationRead = async (req, res, next) => {
   try {
+    const driver = await resolveDriver(req);
     const { id } = req.params;
-    await SystemNotification.findByIdAndUpdate(id, {
-      $addToSet: { readBy: req.user.id },
-    });
+    const notification = await SystemNotification.findOneAndUpdate(
+      {
+        _id: id,
+        $or: [
+          { targetRole: { $in: ['ALL', 'DRIVER'] } },
+          { targetUserId: driver.userId },
+        ],
+      },
+      {
+        $addToSet: { readBy: req.user.id },
+      },
+      { new: true }
+    );
+
+    if (!notification) {
+      throw new AppError('Notification not found or access denied', 404, 'NOTIFICATION_NOT_FOUND');
+    }
 
     res.status(200).json({
       success: true,
@@ -1552,6 +1580,14 @@ exports.claimRoute = async (req, res, next) => {
     let route = null;
     if (routeId) {
       route = await Route.findById(routeId);
+      if (route) {
+        if (route.driverId && route.driverId.toString() !== driver._id.toString()) {
+          throw new AppError('Route is already assigned to another driver', 409, 'ROUTE_ALREADY_ASSIGNED');
+        }
+        if (!['DISPATCHED', 'IN_PROGRESS', 'OPTIMIZED'].includes(route.status)) {
+          throw new AppError('Route is not in an eligible state to claim', 400, 'INVALID_ROUTE_STATUS');
+        }
+      }
     } else if (driver.assignedVehicleId) {
       const vId = driver.assignedVehicleId._id || driver.assignedVehicleId;
       route = await Route.findOne({

@@ -81,6 +81,42 @@ const ERROR_CODE_TRANSLATIONS: Record<string, string> = {
     'Service duration must be greater than 0 minutes.',
   INVALID_TIME_WINDOW:
     'Delivery time window start must be earlier than the end time (HH:MM).',
+
+  // Authentication & OTP Errors
+  SMS_OTP_UNCONFIGURED:
+    'SMS OTP delivery is not configured on the server. Please verify via Email OTP.',
+  EMAIL_OTP_UNCONFIGURED:
+    'Email OTP delivery is not configured on the dispatch server. Please contact an administrator or verify via Google Sign-In.',
+  OTP_DELIVERY_FAILED:
+    'Unable to deliver the verification code to this address. Please verify your contact details and try again.',
+  OTP_EXPIRED_OR_INVALID:
+    'Verification code is invalid or has expired. Please request a new code.',
+  INVALID_OTP_CODE:
+    'Incorrect verification code. Please check your message or request a new code.',
+  OTP_MAX_ATTEMPTS:
+    'Too many incorrect attempts. Please request a new verification code.',
+  OTP_RESEND_COOLDOWN:
+    'Please wait a moment before requesting another verification code.',
+  OTP_TARGET_MISMATCH:
+    'Verification target does not match the registration details provided.',
+  OTP_VERIFICATION_REQUIRED:
+    'Please verify your contact details with the 6-digit code before registering.',
+  EMAIL_EXISTS:
+    'An account with this email address already exists. Please sign in or use another email.',
+  PHONE_EXISTS:
+    'An account with this phone number already exists. Please sign in or use another phone number.',
+  ACCOUNT_NOT_FOUND:
+    'No account found for this email or phone. Please create a driver account first.',
+  USER_INACTIVE:
+    'This user account is currently deactivated. Please contact an administrator.',
+  INVALID_OTP_PURPOSE:
+    'Invalid verification request purpose.',
+  INVALID_OTP_FORMAT:
+    'Please enter the 6-digit verification code.',
+  MISSING_IDENTIFIER:
+    'Please enter your email address or phone number.',
+  INVALID_IDENTIFIER:
+    'Invalid email address or phone number format.',
 };
 
 const DETAIL_PRESERVING_CODES = new Set([

@@ -35,9 +35,15 @@ function parseAllowedOrigins(rawClientOrigin = '', nodeEnv = process.env.NODE_EN
  */
 function isSameRequestHost(origin, req) {
   try {
-    const originHost = new URL(origin).host;
+    const originUrl = new URL(origin);
+    const originHost = originUrl.host;
     const rawHost = req?.headers?.['x-forwarded-host'] || req?.headers?.host;
     const requestHost = rawHost ? String(rawHost).split(',')[0].trim() : '';
+
+    if (req?.protocol && originUrl.protocol.replace(':', '') !== req.protocol) {
+      return false;
+    }
+
     return Boolean(
       originHost && requestHost && originHost.toLowerCase() === requestHost.toLowerCase()
     );
@@ -61,7 +67,7 @@ function createCorsOptionsDelegate({
 
   return (req, callback) => {
     const rawOrigin = req?.headers?.origin;
-    if (!rawOrigin || nodeEnv !== 'production') {
+    if (!rawOrigin) {
       return callback(null, { origin: true, credentials: true, methods });
     }
 
@@ -71,6 +77,15 @@ function createCorsOptionsDelegate({
       (serveClient && isSameRequestHost(normalized, req))
     ) {
       return callback(null, { origin: true, credentials: true, methods });
+    }
+
+    if (nodeEnv !== 'production') {
+      try {
+        const u = new URL(normalized);
+        if (['localhost', '127.0.0.1', '::1'].includes(u.hostname)) {
+          return callback(null, { origin: true, credentials: true, methods });
+        }
+      } catch {}
     }
 
     const err = new Error('Blocked by CORS');

@@ -70,6 +70,9 @@ function getTransporter() {
             user: env.SMTP_USER,
             pass: env.SMTP_PASS,
           },
+          connectionTimeout: 15000,
+          greetingTimeout: 15000,
+          socketTimeout: 20000,
         }
       : {
           host: env.SMTP_HOST,
@@ -79,6 +82,9 @@ function getTransporter() {
             user: env.SMTP_USER,
             pass: env.SMTP_PASS,
           },
+          connectionTimeout: 15000,
+          greetingTimeout: 15000,
+          socketTimeout: 20000,
         };
     cachedTransporter = nodemailer.createTransport(transportConfig);
   }
@@ -121,6 +127,12 @@ async function sendEmailOtp(toEmail, code, purpose) {
     });
     return { delivered: true, channel: 'EMAIL', mode: 'SMTP' };
   } catch (err) {
+    if (env.NODE_ENV !== 'production' && env.NODE_ENV !== 'test') {
+      console.warn(
+        `[DEV OTP FALLBACK] Verification code for ${toEmail}: ${code} (SMTP failed: ${err.message || 'transport error'})`
+      );
+      return { delivered: true, channel: 'EMAIL', mode: 'DEV_FALLBACK' };
+    }
     throw new AppError(
       `Failed to send verification email via SMTP: ${err.message || 'transport error'}`,
       502,
@@ -136,6 +148,10 @@ async function sendEmailOtp(toEmail, code, purpose) {
 async function sendSmsOtp(toPhone, code, purpose) {
   const provider = getSmsProvider();
   if (!provider) {
+    if (env.NODE_ENV !== 'production' && env.NODE_ENV !== 'test') {
+      console.warn(`[DEV OTP FALLBACK] SMS unconfigured. Verification code for ${toPhone}: ${code}`);
+      return { delivered: true, channel: 'PHONE', mode: 'DEV_MOCK' };
+    }
     throw new AppError(
       'SMS OTP delivery is not configured on the server. Configure Twilio, Fast2SMS, or SMS_WEBHOOK_URL in server/.env, or verify via Email OTP.',
       503,

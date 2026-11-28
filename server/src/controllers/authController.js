@@ -14,6 +14,8 @@ const otpService = require('../services/otpService');
 const otpDeliveryService = require('../services/otpDeliveryService');
 const googleAuthService = require('../services/googleAuthService');
 const demoDataService = require('../services/demoDataService');
+const socketService = require('../services/socketService');
+const { escapeRegex } = require('../utils/regexHelper');
 
 function buildAuthUserPayload(user, driverProfile) {
   return {
@@ -70,10 +72,12 @@ const login = async (req, res, next) => {
     }
 
     if (!user) {
+      const escapedId = escapeRegex(loginIdentifier);
       const driverRecord = await Driver.findOne({
         $or: [
           { phone: loginIdentifier },
-          { licenseNumber: new RegExp(`^${loginIdentifier}$`, 'i') },
+          { licenseNumber: loginIdentifier.toUpperCase() },
+          { licenseNumber: new RegExp(`^${escapedId}$`, 'i') },
         ],
       });
       if (driverRecord && driverRecord.userId) {
@@ -191,6 +195,7 @@ const logout = async (req, res, next) => {
     }
     if (req.user && req.user.id) {
       await User.findByIdAndUpdate(req.user.id, { refreshToken: null });
+      socketService.disconnectUserSockets(req.user.id, req.token);
     }
 
     res.status(200).json({
@@ -468,14 +473,23 @@ const register = async (req, res, next) => {
     const cleanPhone = otpService.normalizePhone(phone) || String(phone).trim();
 
     // Enforce verified email or phone OTP BEFORE creating the account
-    const targetToVerify = otpTarget || (otpChannel === 'PHONE' ? cleanPhone : cleanEmail);
+    const expectedTarget = otpChannel === 'PHONE' ? cleanPhone : cleanEmail;
+    if (otpTarget && otpTarget.toLowerCase().trim() !== expectedTarget.toLowerCase().trim()) {
+      throw new AppError('Verification code target does not match registration email or phone', 401, 'OTP_TARGET_MISMATCH');
+    }
     const verifiedOtp = await otpService.consumeVerifiedOtp({
-      identifier: targetToVerify,
+      identifier: expectedTarget,
       channel: otpChannel,
       purpose: 'REGISTER',
       verificationToken,
       code: otp,
     });
+    if (verifiedOtp.channel === 'EMAIL' && verifiedOtp.target.toLowerCase() !== cleanEmail.toLowerCase()) {
+      throw new AppError('Verified email does not match registration email', 400, 'OTP_TARGET_MISMATCH');
+    }
+    if (verifiedOtp.channel === 'PHONE' && verifiedOtp.target !== cleanPhone) {
+      throw new AppError('Verified phone does not match registration phone', 400, 'OTP_TARGET_MISMATCH');
+    }
 
     const existingEmail = await User.findOne({ email: cleanEmail });
     if (existingEmail) {
@@ -656,6 +670,14 @@ const getOtpProviders = (req, res) => {
  */
 const demoLogin = async (req, res, next) => {
   try {
+    if (env.NODE_ENV === 'production' && process.env.ENABLE_DEMO_LOGIN !== 'true') {
+      throw new AppError(
+        'Demo showcase authentication is disabled in production. Set ENABLE_DEMO_LOGIN=true to enable.',
+        403,
+        'DEMO_LOGIN_DISABLED'
+      );
+    }
+
     const { role } = req.body || {};
     const { user, driverProfile } = await demoDataService.ensureDemoShowcaseUser(role);
 

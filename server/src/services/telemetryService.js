@@ -38,14 +38,19 @@ const recordTelemetry = async (payload, user = null) => {
     if (driverId && driverId.toString() !== driverDoc._id.toString()) {
       throw new AppError('Unauthorized telemetry source: driver identity mismatch', 403, 'UNAUTHORIZED_TELEMETRY_SOURCE');
     }
-    if (vehicleId && driverDoc.assignedVehicleId && vehicleId.toString() !== driverDoc.assignedVehicleId.toString()) {
+    if (!driverDoc.assignedVehicleId) {
+      if (vehicleId) {
+        throw new AppError('Unauthorized telemetry source: driver has no assigned vehicle', 403, 'UNAUTHORIZED_TELEMETRY_SOURCE');
+      }
+    } else if (vehicleId && vehicleId.toString() !== driverDoc.assignedVehicleId.toString()) {
       throw new AppError('Unauthorized telemetry source: vehicle identity mismatch', 403, 'UNAUTHORIZED_TELEMETRY_SOURCE');
     }
-    driverId = driverDoc._id;
-    vehicleId = driverDoc.assignedVehicleId || vehicleId;
-    if (!routeId && driverDoc.currentRouteId) {
-      routeId = driverDoc.currentRouteId;
+    if (routeId && driverDoc.currentRouteId && routeId.toString() !== driverDoc.currentRouteId.toString()) {
+      throw new AppError('Unauthorized telemetry source: route identity mismatch', 403, 'UNAUTHORIZED_TELEMETRY_SOURCE');
     }
+    driverId = driverDoc._id;
+    vehicleId = driverDoc.assignedVehicleId || null;
+    routeId = driverDoc.currentRouteId || null;
   }
 
   if (!driverId) {
@@ -206,7 +211,13 @@ const recordTelemetry = async (payload, user = null) => {
 /**
  * Retrieve current real-time fleet snapshot with staleness and hardware device detection
  */
-const getLiveFleetStatus = async () => {
+const getLiveFleetStatus = async (callingUser = null) => {
+  let callerDriverId = null;
+  if (callingUser && callingUser.role === 'DRIVER') {
+    const driverDoc = await Driver.findOne({ userId: callingUser.id || callingUser._id }).lean();
+    callerDriverId = driverDoc ? driverDoc._id.toString() : 'NONE';
+  }
+
   const [vehicles, drivers] = await Promise.all([
     Vehicle.find().populate({
       path: 'assignedDriverId',
@@ -279,6 +290,14 @@ const getLiveFleetStatus = async () => {
       };
     })
   );
+
+  if (callerDriverId) {
+    return fleetStatusList.filter((item) => {
+      const assigned = item.vehicle?.assignedDriver;
+      const dId = (assigned?._id || assigned?.id || assigned)?.toString();
+      return dId && dId === callerDriverId;
+    });
+  }
 
   return fleetStatusList;
 };

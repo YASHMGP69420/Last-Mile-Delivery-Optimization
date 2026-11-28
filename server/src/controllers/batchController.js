@@ -18,6 +18,7 @@ const { assertNoActiveDriverOrVehicleOperations } = require('../services/resourc
 const socketService = require('../services/socketService');
 const Papa = require('papaparse');
 const { sanitizeCsvRow } = require('../utils/csvSanitizer');
+const { escapeRegex } = require('../utils/regexHelper');
 
 const ALLOWED_BATCH_STATUSES = ['DRAFT', 'READY', 'PLANNED', 'IN_PROGRESS', 'CLOSED'];
 
@@ -57,8 +58,8 @@ const getBatches = async (req, res, next) => {
         filter.hubId = hubId;
       }
     }
-    if (search && search.trim()) {
-      const s = search.trim();
+    if (search && String(search).trim()) {
+      const s = escapeRegex(String(search).trim());
       filter.$or = [
         { code: { $regex: s, $options: 'i' } },
         { name: { $regex: s, $options: 'i' } },

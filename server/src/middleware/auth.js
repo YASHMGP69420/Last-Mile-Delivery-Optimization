@@ -108,9 +108,9 @@ const authenticate = (req, res, next) => {
  * Role-Based Access Control Middleware Factory
  */
 const authorize = (...allowedRoles) => {
-  const roles = allowedRoles.flat();
+  const roles = allowedRoles.flat().filter(r => typeof r === 'string' && r.length > 0);
   return (req, res, next) => {
-    if (!req.user) {
+    if (!req.user || !req.user.role || typeof req.user.role !== 'string') {
       return res.status(401).json({
         success: false,
         error: {

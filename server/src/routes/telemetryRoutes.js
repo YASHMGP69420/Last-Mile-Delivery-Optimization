@@ -16,24 +16,24 @@ router.post(
   telemetryController.ingestTelemetry
 );
 
-// Real-time fleet snapshot: All authenticated internal roles
+// Real-time fleet snapshot: Management roles
 router.get(
   '/live',
-  authorize(ROLES.ADMIN, ROLES.FLEET_MANAGER, ROLES.DISPATCHER, ROLES.DRIVER),
+  authorize(ROLES.ADMIN, ROLES.FLEET_MANAGER),
   telemetryController.getLiveFleet
 );
 
 // Breadcrumb history
 router.get(
   '/history/:vehicleId',
-  authorize(ROLES.ADMIN, ROLES.FLEET_MANAGER, ROLES.DISPATCHER),
+  authorize(ROLES.ADMIN, ROLES.FLEET_MANAGER),
   telemetryController.getVehicleHistory
 );
 
 // Telemetry Alerts
 router.get(
   '/alerts',
-  authorize(ROLES.ADMIN, ROLES.FLEET_MANAGER, ROLES.DISPATCHER),
+  authorize(ROLES.ADMIN, ROLES.FLEET_MANAGER),
   telemetryController.getAlerts
 );
 

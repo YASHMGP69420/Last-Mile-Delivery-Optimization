@@ -39,6 +39,7 @@ export interface DispatchConfirmationModalProps {
   vehicleAssignments?: VehicleAssignment[];
   vehicles?: Vehicle[];
   drivers?: Driver[];
+  onSelectDriver?: (driver: Driver | null) => void;
 }
 
 export const DispatchConfirmationModal: React.FC<DispatchConfirmationModalProps> = ({
@@ -61,10 +62,32 @@ export const DispatchConfirmationModal: React.FC<DispatchConfirmationModalProps>
   vehicleAssignments = [],
   vehicles = [],
   drivers = [],
+  onSelectDriver,
 }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [dispatchingRouteIndex, setDispatchingRouteIndex] = useState<number | null>(null);
   const [multiBinDispatchError, setMultiBinDispatchError] = useState<string | null>(null);
+  const [selectedDriverOverride, setSelectedDriverOverride] = useState<Driver | null>(null);
+
+  // Sync selected driver override when incoming driver prop updates
+  React.useEffect(() => {
+    if (driver) {
+      setSelectedDriverOverride(driver);
+    }
+  }, [driver]);
+
+  const activeDriver =
+    selectedDriverOverride ||
+    driver ||
+    (drivers.length > 0 ? drivers.find((d) => d.availability !== 'IN_TRANSIT') || drivers[0] : null);
+
+  const handleDriverChange = (driverId: string) => {
+    const found = drivers.find((d) => (d.id || (d as any)._id) === driverId) || null;
+    setSelectedDriverOverride(found);
+    if (onSelectDriver) {
+      onSelectDriver(found);
+    }
+  };
 
   // Determine if we're in multi-bin mode
   const isMultiBin = routes.length > 1 || vehicleAssignments.length > 1;
@@ -73,10 +96,10 @@ export const DispatchConfirmationModal: React.FC<DispatchConfirmationModalProps>
   const totalPayloadKg = stops.reduce((acc, s) => acc + (s.weightKg || 0), 0);
   const capacityKg = vehicle?.capacityKg || 1000;
   const isPayloadValid = totalPayloadKg <= capacityKg;
-  const isDriverAssigned = Boolean(driver);
+  const isDriverAssigned = Boolean(activeDriver);
   const isVehicleAssigned = Boolean(vehicle);
   const isVehicleAvailable = vehicle?.availability !== 'MAINTENANCE' && vehicle?.availability !== 'RETIRED';
-  const isDriverAvailable = driver?.availability !== 'IN_TRANSIT';
+  const isDriverAvailable = activeDriver?.availability !== 'IN_TRANSIT';
 
   const canDispatchSingle =
     isPayloadValid &&
@@ -90,15 +113,15 @@ export const DispatchConfirmationModal: React.FC<DispatchConfirmationModalProps>
     !isSubmitting;
 
   const driverName =
-    driver && typeof driver.userId === 'object' && driver.userId?.name
-      ? driver.userId.name
-      : driver?.licenseNumber
-      ? `Driver (${driver.licenseNumber})`
+    activeDriver && typeof activeDriver.userId === 'object' && activeDriver.userId?.name
+      ? activeDriver.userId.name
+      : activeDriver?.licenseNumber
+      ? `Driver (${activeDriver.licenseNumber})`
       : 'Assigned Courier';
 
   const driverPhone =
-    driver?.phone ||
-    (driver && typeof driver.userId === 'object' && driver.userId?.phone) ||
+    activeDriver?.phone ||
+    (activeDriver && typeof activeDriver.userId === 'object' && activeDriver.userId?.phone) ||
     'Not registered';
 
   // Multi-bin dispatch handler
@@ -435,9 +458,40 @@ export const DispatchConfirmationModal: React.FC<DispatchConfirmationModalProps>
                       : 'bg-red-500/15 text-red-700 dark:text-red-300'
                   }`}
                 >
-                  {driver?.availability || (isDriverAssigned ? 'READY' : 'UNASSIGNED')}
+                  {activeDriver?.availability || (isDriverAssigned ? 'READY' : 'UNASSIGNED')}
                 </span>
               </div>
+
+              {/* Courier Selection Dropdown */}
+              {drivers.length > 0 && (
+                <div className="pt-0.5">
+                  <label htmlFor="modal-courier-select" className="text-[10px] text-on-surface-variant font-medium block mb-1">
+                    Select / Reassign Courier
+                  </label>
+                  <select
+                    id="modal-courier-select"
+                    data-testid="modal-courier-select"
+                    value={activeDriver?.id || (activeDriver as any)?._id || ''}
+                    onChange={(e) => handleDriverChange(e.target.value)}
+                    className="w-full text-xs font-medium bg-surface-lowest text-on-surface border border-outline-variant/60 rounded-md py-1.5 px-2.5 focus:outline-none focus:ring-1 focus:ring-primary"
+                  >
+                    <option value="">— Select an available courier —</option>
+                    {drivers.map((d) => {
+                      const dId = d.id || (d as any)._id;
+                      const dName =
+                        typeof d.userId === 'object' && (d.userId as any)?.name
+                          ? (d.userId as any).name
+                          : d.licenseNumber;
+                      return (
+                        <option key={dId} value={dId}>
+                          {dName} ({d.licenseNumber}) {d.availability === 'IN_TRANSIT' ? '• In Transit' : '• Ready'}
+                        </option>
+                      );
+                    })}
+                  </select>
+                </div>
+              )}
+
               <div className="grid grid-cols-3 gap-2 text-xs font-mono pt-1">
                 <div>
                   <span className="text-[10px] text-on-surface-variant block uppercase font-sans">Name</span>
@@ -454,7 +508,7 @@ export const DispatchConfirmationModal: React.FC<DispatchConfirmationModalProps>
                 <div>
                   <span className="text-[10px] text-on-surface-variant block uppercase font-sans">Shift Status</span>
                   <span className={`font-semibold ${isDriverAvailable ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>
-                    {driver?.availability || 'ON_DUTY'}
+                    {activeDriver?.availability || (isDriverAssigned ? 'READY' : 'UNASSIGNED')}
                   </span>
                 </div>
               </div>

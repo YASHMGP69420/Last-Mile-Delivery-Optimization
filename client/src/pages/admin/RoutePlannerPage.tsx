@@ -13,6 +13,7 @@ import { useOptimization } from '../../hooks/useOptimization';
 import { RoutesApi } from '../../api/routeApi';
 import { OpenInGoogleMapsButton } from '../../components/maps/OpenInGoogleMapsButton';
 import { BaselineEvaluationResult } from '../../types/route';
+import { Driver } from '../../types';
 import { clearInFlightCache } from '../../api/client';
 import { mountRealtimeSocket } from '../../utils/socketClient';
 import { useRealtimeCatchup } from '../../hooks/useRealtimeCatchup';
@@ -34,7 +35,9 @@ export const RoutePlannerPage: React.FC = () => {
     setSelectedBatchId,
     selectedBatch,
     vehicles,
+    selectedVehicleId,
     drivers,
+    assignedDriver,
     currentStops,
     reorderStops,
     applyOptimizationResult,
@@ -250,6 +253,39 @@ export const RoutePlannerPage: React.FC = () => {
     clearResult: clearOptResult,
   } = useOptimization();
 
+  const [selectedDriverOverride, setSelectedDriverOverride] = useState<Driver | null>(null);
+
+  const optVehicleId = optResult?.vehicleAssignments?.[0]?.vehicleId;
+  const optDriverId = optResult?.vehicleAssignments?.[0]?.driverId;
+
+  const resolvedVehicle =
+    (optVehicleId
+      ? vehicles.find((v) => v.id === optVehicleId || v.vehicleId === optVehicleId || (v as any)._id === optVehicleId)
+      : null) ||
+    (selectedVehicleId
+      ? vehicles.find((v) => v.id === selectedVehicleId || v.vehicleId === selectedVehicleId || (v as any)._id === selectedVehicleId)
+      : null) ||
+    vehicles[0] ||
+    null;
+
+  const batchDriverRef = selectedBatch?.driverIds?.[0];
+  const batchDriverId =
+    typeof batchDriverRef === 'string'
+      ? batchDriverRef
+      : batchDriverRef?.id || (batchDriverRef as any)?._id;
+
+  const resolvedDriver =
+    selectedDriverOverride ||
+    (optDriverId
+      ? drivers.find((d) => d.id === optDriverId || (d as any)._id === optDriverId)
+      : null) ||
+    assignedDriver ||
+    (batchDriverId
+      ? drivers.find((d) => d.id === batchDriverId || (d as any)._id === batchDriverId) ||
+        (typeof batchDriverRef === 'object' ? (batchDriverRef as any) : null)
+      : null) ||
+    (drivers.length > 0 ? drivers.find((d) => d.availability !== 'IN_TRANSIT') || drivers[0] : null);
+
   // Pre-flight dispatch eligibility check whenever the Dispatch Confirmation Modal opens
   useEffect(() => {
     if (!isDispatchModalOpen) {
@@ -266,8 +302,8 @@ export const RoutePlannerPage: React.FC = () => {
       setDispatchError(null);
       try {
         const stopSequence = currentStops.map((s) => s.deliveryId || '').filter(Boolean);
-        const vehicleId = optResult?.vehicleAssignments?.[0]?.vehicleId || vehicles[0]?.id || '';
-        const driverId = optResult?.vehicleAssignments?.[0]?.driverId || '';
+        const vehicleId = resolvedVehicle?.id || (resolvedVehicle as any)?._id || '';
+        const driverId = resolvedDriver?.id || (resolvedDriver as any)?._id || '';
         const res = await RoutesApi.validateDispatch({
           routeId: optResult?.routeId,
           batchId: selectedBatchId,
@@ -946,12 +982,8 @@ export const RoutePlannerPage: React.FC = () => {
         isOpen={isDispatchModalOpen}
         onClose={() => setIsDispatchModalOpen(false)}
         batch={selectedBatch}
-        vehicle={optResult?.vehicleAssignments?.[0]?.vehicleId
-          ? vehicles.find((v) => v.id === optResult.vehicleAssignments[0].vehicleId || v.vehicleId === optResult.vehicleAssignments[0].vehicleId)
-          : vehicles[0] || null}
-        driver={optResult?.vehicleAssignments?.[0]?.driverId
-          ? drivers.find((d) => d.id === optResult.vehicleAssignments[0].driverId)
-          : null}
+        vehicle={resolvedVehicle}
+        driver={resolvedDriver}
         stops={currentStops}
         metrics={optResult?.optimized?.metrics || (baselineResult?.metrics as any)}
         isOptimized={Boolean(optResult)}
@@ -973,8 +1005,8 @@ export const RoutePlannerPage: React.FC = () => {
             await RoutesApi.dispatch(dispatchId, {
               routeId: optResult?.routeId,
               batchId: selectedBatchId,
-              vehicleId: optResult?.vehicleAssignments?.[0]?.vehicleId || '',
-              driverId: optResult?.vehicleAssignments?.[0]?.driverId || '',
+              vehicleId: resolvedVehicle?.id || (resolvedVehicle as any)?._id || '',
+              driverId: resolvedDriver?.id || (resolvedDriver as any)?._id || '',
               confirmedStopSequence: currentStops.map((s) => s.deliveryId || '').filter(Boolean),
             });
             setIsDispatched(true);
@@ -1003,6 +1035,7 @@ export const RoutePlannerPage: React.FC = () => {
         vehicleAssignments={optVehicleAssignments}
         vehicles={vehicles}
         drivers={drivers}
+        onSelectDriver={setSelectedDriverOverride}
       />
 
       {/* Toast Notification */}

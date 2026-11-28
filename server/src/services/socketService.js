@@ -13,6 +13,29 @@ const getIo = () => {
 };
 
 /**
+ * Disconnects active Socket.IO connections for a given user or token upon logout/revocation.
+ */
+const disconnectUserSockets = (userId, token) => {
+  if (!ioInstance) return;
+  try {
+    const sockets = ioInstance.sockets?.sockets || ioInstance.of('/').sockets;
+    if (sockets) {
+      for (const [id, socket] of sockets) {
+        if (
+          (userId && (socket.user?.id?.toString() === userId.toString() || socket.user?.sub?.toString() === userId.toString())) ||
+          (token && socket.token === token)
+        ) {
+          socket.emit('auth:revoked', { message: 'Session terminated' });
+          socket.disconnect(true);
+        }
+      }
+    }
+  } catch (err) {
+    console.warn(`[SocketRevocation] Failed to disconnect sockets: ${err.message}`);
+  }
+};
+
+/**
  * Emit route dispatch event to target driver, route, and management rooms
  */
 const emitRouteDispatched = (payload) => {
@@ -103,17 +126,19 @@ const emitPriorityEscalated = (payload) => {
 };
 
 /**
- * Emit direct operational message to driver (or global driver broadcast when target driverId is omitted)
+ * Emit direct operational message to driver or management room (scoped to avoid leaking to all drivers)
  */
-const emitDispatchMessage = (payload) => {
+const emitDispatchMessage = (payload = {}) => {
   if (!ioInstance) return;
   try {
+    ioInstance.to('management').emit('dispatch:message', payload);
     if (payload.driverId) {
       ioInstance.to(`driver:${payload.driverId}`).emit('dispatch:message', payload);
-    } else {
+    } else if (payload.routeId) {
+      ioInstance.to(`route:${payload.routeId}`).emit('dispatch:message', payload);
+    } else if (payload.targetRole === 'ALL' || payload.broadcast === true) {
       ioInstance.emit('dispatch:message', payload);
     }
-    ioInstance.to('management').emit('dispatch:message', payload);
   } catch (err) {
     console.warn(`[SocketBroadcast] Failed to emit dispatch:message: ${err.message}`);
   }
@@ -213,7 +238,7 @@ const emitDriverIncident = (payload) => {
 const emitBatchCreated = (payload) => {
   if (!ioInstance) return;
   try {
-    ioInstance.emit('batch:created', payload);
+    ioInstance.to('management').emit('batch:created', payload);
   } catch (err) {
     console.warn(`[SocketBroadcast] Failed to emit batch:created: ${err.message}`);
   }
@@ -225,7 +250,7 @@ const emitBatchCreated = (payload) => {
 const emitBatchUpdated = (payload) => {
   if (!ioInstance) return;
   try {
-    ioInstance.emit('batch:updated', payload);
+    ioInstance.to('management').emit('batch:updated', payload);
   } catch (err) {
     console.warn(`[SocketBroadcast] Failed to emit batch:updated: ${err.message}`);
   }
@@ -237,7 +262,7 @@ const emitBatchUpdated = (payload) => {
 const emitBatchDeleted = (payload) => {
   if (!ioInstance) return;
   try {
-    ioInstance.emit('batch:deleted', payload);
+    ioInstance.to('management').emit('batch:deleted', payload);
   } catch (err) {
     console.warn(`[SocketBroadcast] Failed to emit batch:deleted: ${err.message}`);
   }
@@ -249,7 +274,7 @@ const emitBatchDeleted = (payload) => {
 const emitDeliveryCreated = (payload) => {
   if (!ioInstance) return;
   try {
-    ioInstance.emit('delivery:created', payload);
+    ioInstance.to('management').emit('delivery:created', payload);
   } catch (err) {
     console.warn(`[SocketBroadcast] Failed to emit delivery:created: ${err.message}`);
   }
@@ -261,7 +286,7 @@ const emitDeliveryCreated = (payload) => {
 const emitDeliveryDeleted = (payload) => {
   if (!ioInstance) return;
   try {
-    ioInstance.emit('delivery:deleted', payload);
+    ioInstance.to('management').emit('delivery:deleted', payload);
   } catch (err) {
     console.warn(`[SocketBroadcast] Failed to emit delivery:deleted: ${err.message}`);
   }
@@ -273,7 +298,7 @@ const emitDeliveryDeleted = (payload) => {
 const emitDeliveriesUpdated = (payload) => {
   if (!ioInstance) return;
   try {
-    ioInstance.emit('deliveries:updated', payload);
+    ioInstance.to('management').emit('deliveries:updated', payload);
   } catch (err) {
     console.warn(`[SocketBroadcast] Failed to emit deliveries:updated: ${err.message}`);
   }
@@ -285,7 +310,7 @@ const emitDeliveriesUpdated = (payload) => {
 const emitRouteUpdated = (payload) => {
   if (!ioInstance) return;
   try {
-    ioInstance.emit('route:updated', payload);
+    ioInstance.to('management').emit('route:updated', payload);
     if (payload?.driverId) {
       ioInstance.to(`driver:${payload.driverId}`).emit('route:updated', payload);
     }
@@ -303,7 +328,7 @@ const emitRouteUpdated = (payload) => {
 const emitDemoDataEvent = (eventName, payload) => {
   if (!ioInstance) return;
   try {
-    ioInstance.emit(eventName, payload);
+    ioInstance.to('management').emit(eventName, payload);
   } catch (err) {
     console.warn(`[SocketBroadcast] Failed to emit ${eventName}: ${err.message}`);
   }
@@ -316,7 +341,7 @@ const emitVehicleUpdated = (payload) => {
   if (!ioInstance) return;
   try {
     ioInstance.to('management').emit('fleet:vehicle_updated', payload);
-    ioInstance.emit('vehicle:updated', payload);
+    ioInstance.to('management').emit('vehicle:updated', payload);
   } catch (err) {
     console.warn(`[SocketBroadcast] Failed to emit fleet:vehicle_updated: ${err.message}`);
   }
@@ -329,7 +354,9 @@ const emitDriverUpdated = (payload) => {
   if (!ioInstance) return;
   try {
     ioInstance.to('management').emit('driver:updated', payload);
-    ioInstance.emit('driver:updated', payload);
+    if (payload?.driver?._id) {
+      ioInstance.to(`driver:${payload.driver._id}`).emit('driver:updated', payload);
+    }
   } catch (err) {
     console.warn(`[SocketBroadcast] Failed to emit driver:updated: ${err.message}`);
   }
@@ -342,7 +369,6 @@ const emitDriverDeleted = (payload) => {
   if (!ioInstance) return;
   try {
     ioInstance.to('management').emit('driver:deleted', payload);
-    ioInstance.emit('driver:deleted', payload);
   } catch (err) {
     console.warn(`[SocketBroadcast] Failed to emit driver:deleted: ${err.message}`);
   }
@@ -355,7 +381,6 @@ const emitVehicleDeleted = (payload) => {
   if (!ioInstance) return;
   try {
     ioInstance.to('management').emit('vehicle:deleted', payload);
-    ioInstance.emit('vehicle:deleted', payload);
   } catch (err) {
     console.warn(`[SocketBroadcast] Failed to emit vehicle:deleted: ${err.message}`);
   }
@@ -367,8 +392,8 @@ const emitVehicleDeleted = (payload) => {
 const emitSystemPurged = (payload) => {
   if (!ioInstance) return;
   try {
-    ioInstance.emit('system:purged', payload);
-    ioInstance.emit('demo:deleted', payload);
+    ioInstance.to('management').emit('system:purged', payload);
+    ioInstance.to('management').emit('demo:deleted', payload);
     emitBatchDeleted(payload);
     emitDeliveriesUpdated(payload);
     emitRouteUpdated(payload);
@@ -380,6 +405,7 @@ const emitSystemPurged = (payload) => {
 module.exports = {
   setIo,
   getIo,
+  disconnectUserSockets,
   emitRouteDispatched,
   emitRouteReordered,
   emitRouteCancelled,

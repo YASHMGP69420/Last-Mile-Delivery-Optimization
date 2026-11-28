@@ -14,6 +14,7 @@ const socketService = require('../services/socketService');
 const { ROLES, DELIVERY_STATUS, VEHICLE_STATUS, DRIVER_AVAILABILITY, AUDIT_EVENT_TYPES, CANONICAL_DEPOT, SHIFT_STATUS } = require('../config/constants');
 const env = require('../config/env');
 const { AppError } = require('../middleware/errorHandler');
+const { escapeRegex } = require('../utils/regexHelper');
 const geoapifyService = require('../services/mapping/geoapify.service');
 const savingsAnalyticsService = require('../services/savingsAnalyticsService');
 const { assertNoActiveDriverOrVehicleOperations } = require('../services/resourceGuardService');
@@ -167,13 +168,17 @@ exports.getUsers = async (req, res, next) => {
     const { role, status, search, page = 1, limit = 50 } = req.query;
     const query = {};
 
+    if (req.user?.isDemoData) {
+      query.isDemoData = true;
+    }
     if (role) query.role = role;
     if (status) query.accountStatus = status;
-    if (search) {
+    if (search && String(search).trim()) {
+      const escaped = escapeRegex(String(search).trim());
       query.$or = [
-        { name: { $regex: search, $options: 'i' } },
-        { email: { $regex: search, $options: 'i' } },
-        { department: { $regex: search, $options: 'i' } },
+        { name: { $regex: escaped, $options: 'i' } },
+        { email: { $regex: escaped, $options: 'i' } },
+        { department: { $regex: escaped, $options: 'i' } },
       ];
     }
 

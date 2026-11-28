@@ -3,6 +3,7 @@ const mongoose = require('mongoose');
 const env = require('../config/env');
 const { ROLES } = require('../config/constants');
 const { isTokenBlacklisted } = require('./auth');
+const { sanitizeObject } = require('./sanitize');
 const Driver = require('../models/Driver');
 const Route = require('../models/Route');
 const Vehicle = require('../models/Vehicle');
@@ -95,6 +96,18 @@ const socketAuthMiddleware = (socket, next) => {
  */
 const registerAuthorizedSocketHandlers = (socket, io) => {
   const user = socket.user;
+
+  // Sanitize incoming socket payloads and enforce token validity per event
+  socket.use(([event, data], next) => {
+    if (socket.token && isTokenBlacklisted(socket.token)) {
+      socket.disconnect(true);
+      return next(new Error('SESSION_REVOKED'));
+    }
+    if (data && typeof data === 'object') {
+      sanitizeObject(data);
+    }
+    next();
+  });
 
   if (process.env.NODE_ENV !== 'test') {
     console.log(`[Socket.IO] Authenticated client connected: ${socket.id} (user: ${user?.email}, role: ${user?.role})`);
@@ -297,12 +310,32 @@ const registerAuthorizedSocketHandlers = (socket, io) => {
         return;
       }
 
+      if (data?.vehicleId && driverDoc.assignedVehicleId && data.vehicleId.toString() !== driverDoc.assignedVehicleId.toString()) {
+        const error = {
+          code: 'FORBIDDEN',
+          message: 'Unauthorized vehicle telemetry transmission.',
+        };
+        socket.emit('error', error);
+        if (typeof ack === 'function') ack({ success: false, ...error });
+        return;
+      }
+
+      if (data?.routeId && driverDoc.currentRouteId && data.routeId.toString() !== driverDoc.currentRouteId.toString()) {
+        const error = {
+          code: 'FORBIDDEN',
+          message: 'Unauthorized route telemetry transmission.',
+        };
+        socket.emit('error', error);
+        if (typeof ack === 'function') ack({ success: false, ...error });
+        return;
+      }
+
       // Authoritatively bind IDs to resolved driver credentials
       const telemetryPayload = {
         ...data,
         driverId: driverDoc._id,
-        vehicleId: driverDoc.assignedVehicleId || data?.vehicleId,
-        routeId: driverDoc.currentRouteId || data?.routeId,
+        vehicleId: driverDoc.assignedVehicleId || null,
+        routeId: driverDoc.currentRouteId || null,
         source: data?.source || 'MOBILE_APP_GPS',
       };
 
@@ -339,14 +372,14 @@ const registerAuthorizedSocketHandlers = (socket, io) => {
         return;
       }
 
-      let targetDriverId = data?.driverId;
-      if (!targetDriverId && data?.vehicleId) {
+      let targetDriverId = typeof data?.driverId === 'string' ? data.driverId : null;
+      if (!targetDriverId && typeof data?.vehicleId === 'string' && data.vehicleId.trim()) {
         let v = null;
         if (mongoose.Types.ObjectId.isValid(data.vehicleId)) {
           v = await Vehicle.findById(data.vehicleId).lean();
         }
         if (!v) {
-          v = await Vehicle.findOne({ vehicleId: data.vehicleId }).lean();
+          v = await Vehicle.findOne({ vehicleId: String(data.vehicleId).trim() }).lean();
         }
         targetDriverId = v?.assignedDriverId;
       }

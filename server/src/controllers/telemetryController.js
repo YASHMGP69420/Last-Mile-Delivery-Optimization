@@ -24,7 +24,7 @@ const ingestTelemetry = async (req, res, next) => {
  */
 const getLiveFleet = async (req, res, next) => {
   try {
-    const fleet = await telemetryService.getLiveFleetStatus();
+    const fleet = await telemetryService.getLiveFleetStatus(req.user);
     res.status(200).json({
       success: true,
       data: {
