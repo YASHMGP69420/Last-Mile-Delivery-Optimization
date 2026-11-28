@@ -80,6 +80,29 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+function isJwtExpired(token: string | null): boolean {
+  if (!token) return true;
+  try {
+    const parts = token.split('.');
+    if (parts.length !== 3) return false;
+    const base64Url = parts[1];
+    const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+    const jsonPayload = decodeURIComponent(
+      atob(base64)
+        .split('')
+        .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+        .join('')
+    );
+    const parsed = JSON.parse(jsonPayload);
+    if (typeof parsed.exp === 'number') {
+      return Date.now() >= (parsed.exp - 5) * 1000;
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}
+
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(() => {
     try {
@@ -124,9 +147,50 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     window.addEventListener('smartroute:session-expired', handleSessionExpired);
 
     const verifySession = async () => {
-      const storedToken = localStorage.getItem('token');
+      let storedToken = localStorage.getItem('token');
       const storedRefreshToken = localStorage.getItem('refreshToken');
-      if (storedToken || storedRefreshToken) {
+
+      // If stored token is expired, attempt refresh silently or clear stale session before sending doomed /auth/me request
+      if (isJwtExpired(storedToken)) {
+        if (storedRefreshToken && !isJwtExpired(storedRefreshToken)) {
+          try {
+            const res = await apiClient.post('/auth/refresh', { refreshToken: storedRefreshToken });
+            const newToken = res.data?.data?.token;
+            if (newToken) {
+              localStorage.setItem('token', newToken);
+              setToken(newToken);
+              storedToken = newToken;
+            } else {
+              localStorage.removeItem('token');
+              localStorage.removeItem('refreshToken');
+              localStorage.removeItem('user');
+              setUser(null);
+              setToken(null);
+              setIsLoading(false);
+              return;
+            }
+          } catch {
+            localStorage.removeItem('token');
+            localStorage.removeItem('refreshToken');
+            localStorage.removeItem('user');
+            setUser(null);
+            setToken(null);
+            setIsLoading(false);
+            return;
+          }
+        } else if (storedToken || storedRefreshToken) {
+          // Both access & refresh tokens missing or expired — clean up storage silently
+          localStorage.removeItem('token');
+          localStorage.removeItem('refreshToken');
+          localStorage.removeItem('user');
+          setUser(null);
+          setToken(null);
+          setIsLoading(false);
+          return;
+        }
+      }
+
+      if (storedToken) {
         try {
           const res = await apiClient.get('/auth/me');
           if (res.data && res.data.data?.user) {
@@ -138,7 +202,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         } catch (err: any) {
           // Only clear credentials if backend explicitly rejects with 401 Unauthorized
           if (err?.response?.status === 401) {
-            console.warn('Session verification failed with 401 Unauthorized:', err);
             localStorage.removeItem('token');
             localStorage.removeItem('refreshToken');
             localStorage.removeItem('user');
