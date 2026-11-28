@@ -18,6 +18,7 @@ export interface SendOtpResult {
   purpose: OtpPurpose;
   expiresInSeconds: number;
   deliveryMode: string;
+  devPreviewCode?: string;
 }
 
 export interface OtpProvidersStatus {

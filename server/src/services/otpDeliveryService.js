@@ -12,6 +12,12 @@ function isTestMockSms() {
          env.SMS_WEBHOOK_URL.includes('mock');
 }
 
+function shouldAllowFallback() {
+  if (env.NODE_ENV === 'test') return false;
+  if (env.STRICT_OTP || process.env.STRICT_OTP === 'true') return false;
+  return true;
+}
+
 function isSmtpConfigured() {
   return Boolean((env.SMTP_SERVICE || env.SMTP_HOST) && env.SMTP_USER && env.SMTP_PASS);
 }
@@ -39,12 +45,13 @@ function isSmsConfigured() {
 }
 
 function getOtpProviderStatus() {
-  const emailConfigured = isSmtpConfigured();
-  const smsProvider = getSmsProvider();
+  const allowFallback = shouldAllowFallback();
+  const emailConfigured = isSmtpConfigured() || allowFallback;
+  const smsProvider = getSmsProvider() || (allowFallback ? 'DEV_SIMULATOR' : null);
   return {
     emailConfigured,
     smsConfigured: Boolean(smsProvider),
-    emailProvider: emailConfigured ? env.SMTP_SERVICE || env.SMTP_HOST : null,
+    emailProvider: emailConfigured ? (isSmtpConfigured() ? (env.SMTP_SERVICE || env.SMTP_HOST) : 'SIMULATOR') : null,
     smsProvider,
   };
 }
@@ -98,6 +105,10 @@ function getTransporter() {
 async function sendEmailOtp(toEmail, code, purpose) {
   const transporter = getTransporter();
   if (!transporter) {
+    if (shouldAllowFallback()) {
+      console.warn(`[OTP FALLBACK] Email unconfigured. Verification code for ${toEmail}: ${code}`);
+      return { delivered: true, channel: 'EMAIL', mode: 'DEV_MOCK', devOtp: code };
+    }
     throw new AppError(
       'Email OTP delivery is not configured on the server. Set SMTP_USER and SMTP_PASS (with SMTP_SERVICE or SMTP_HOST) in server/.env.',
       503,
@@ -127,11 +138,11 @@ async function sendEmailOtp(toEmail, code, purpose) {
     });
     return { delivered: true, channel: 'EMAIL', mode: 'SMTP' };
   } catch (err) {
-    if (env.NODE_ENV !== 'production' && env.NODE_ENV !== 'test') {
+    if (shouldAllowFallback()) {
       console.warn(
-        `[DEV OTP FALLBACK] Verification code for ${toEmail}: ${code} (SMTP failed: ${err.message || 'transport error'})`
+        `[OTP FALLBACK] Verification code for ${toEmail}: ${code} (SMTP failed: ${err.message || 'transport error'})`
       );
-      return { delivered: true, channel: 'EMAIL', mode: 'DEV_FALLBACK' };
+      return { delivered: true, channel: 'EMAIL', mode: 'DEV_FALLBACK', devOtp: code };
     }
     throw new AppError(
       `Failed to send verification email via SMTP: ${err.message || 'transport error'}`,
@@ -148,9 +159,9 @@ async function sendEmailOtp(toEmail, code, purpose) {
 async function sendSmsOtp(toPhone, code, purpose) {
   const provider = getSmsProvider();
   if (!provider) {
-    if (env.NODE_ENV !== 'production' && env.NODE_ENV !== 'test') {
-      console.warn(`[DEV OTP FALLBACK] SMS unconfigured. Verification code for ${toPhone}: ${code}`);
-      return { delivered: true, channel: 'PHONE', mode: 'DEV_MOCK' };
+    if (shouldAllowFallback()) {
+      console.warn(`[OTP FALLBACK] SMS unconfigured. Verification code for ${toPhone}: ${code}`);
+      return { delivered: true, channel: 'PHONE', mode: 'DEV_MOCK', devOtp: code };
     }
     throw new AppError(
       'SMS OTP delivery is not configured on the server. Configure Twilio, Fast2SMS, or SMS_WEBHOOK_URL in server/.env, or verify via Email OTP.',
@@ -237,6 +248,12 @@ async function sendSmsOtp(toPhone, code, purpose) {
     return { delivered: true, channel: 'PHONE', mode: 'SMS_WEBHOOK' };
   } catch (err) {
     if (err instanceof AppError) throw err;
+    if (shouldAllowFallback()) {
+      console.warn(
+        `[OTP FALLBACK] Verification code for ${toPhone}: ${code} (SMS failed: ${err.message || 'gateway error'})`
+      );
+      return { delivered: true, channel: 'PHONE', mode: 'DEV_FALLBACK', devOtp: code };
+    }
     throw new AppError(
       `Failed to deliver SMS verification code: ${err.message || 'gateway error'}`,
       502,

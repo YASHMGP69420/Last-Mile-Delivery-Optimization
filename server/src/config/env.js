@@ -140,6 +140,11 @@ const env = {
     process.env.OTP_RESEND_COOLDOWN_SECONDS !== undefined
       ? parseInt(process.env.OTP_RESEND_COOLDOWN_SECONDS, 10)
       : 30,
+  ALLOW_DEV_OTP_FALLBACK:
+    process.env.ALLOW_DEV_OTP_FALLBACK === 'true' ||
+    process.env.DEMO_MODE === 'true' ||
+    process.env.ALLOW_DEV_FALLBACK === 'true',
+  STRICT_OTP: process.env.STRICT_OTP === 'true',
 };
 
 function validateProductionEnv(targetEnv = env, rawEnv = process.env) {

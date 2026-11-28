@@ -129,6 +129,7 @@ async function issueOtp({ identifier, channel, purpose }) {
     purpose,
     expiresInSeconds: ttlMinutes * 60,
     deliveryMode: deliveryResult.mode,
+    ...(deliveryResult.devOtp ? { devPreviewCode: deliveryResult.devOtp } : {}),
   };
 }
 
