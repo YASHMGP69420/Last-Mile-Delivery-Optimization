@@ -7,8 +7,10 @@ const AUTH_LIMIT_MESSAGE =
  * Helper to determine if we should bypass rate limiting during tests.
  * Rate limiting is skipped in 'test' environment unless explicitly enabled via ENABLE_TEST_RATE_LIMIT='true'.
  */
-const isTestEnv = () =>
-  process.env.NODE_ENV === 'test' && process.env.ENABLE_TEST_RATE_LIMIT !== 'true';
+const isTestEnv = (req) =>
+  req?.app?.get('env') !== 'production' &&
+  process.env.NODE_ENV === 'test' &&
+  process.env.ENABLE_TEST_RATE_LIMIT !== 'true';
 
 /**
  * Factory for tiered rate limiters using express-rate-limit v7 standards.

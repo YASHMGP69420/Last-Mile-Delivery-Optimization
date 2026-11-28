@@ -67,6 +67,8 @@ Last activity: 2026-11-26 — Phase 31 complete
 | 2026-11-25 | 261125-r6a | Configure standalone native PWA display, hide browser URL bar, and enable edge-to-edge full-screen | Complete |
 | 2026-11-25 | 261125-rdw | Fix PWA install prompt card going out of screen on PC/desktop displays | Complete |
 | 2026-11-25 | 261125-rqb | Real-time automatic updates for analytics & KPI metrics across field operations | Complete (Verified) |
+| 2026-11-28 | 261128-dl-in-driver-profile | Move commercial license number from registration to driver handheld profile | Complete |
+| 2026-11-28 | 261128-csp-vercel-and-render-coldstart-fix | Fix Vercel Live CSP violation, CORS allowlist & cloud cold start connection timeouts | Complete |
 **Per-Plan Metrics:**
 
 | Plan | Duration | Tasks | Files |

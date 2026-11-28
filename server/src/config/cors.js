@@ -40,10 +40,6 @@ function isSameRequestHost(origin, req) {
     const rawHost = req?.headers?.['x-forwarded-host'] || req?.headers?.host;
     const requestHost = rawHost ? String(rawHost).split(',')[0].trim() : '';
 
-    if (req?.protocol && originUrl.protocol.replace(':', '') !== req.protocol) {
-      return false;
-    }
-
     return Boolean(
       originHost && requestHost && originHost.toLowerCase() === requestHost.toLowerCase()
     );
@@ -78,6 +74,18 @@ function createCorsOptionsDelegate({
     ) {
       return callback(null, { origin: true, credentials: true, methods });
     }
+
+    try {
+      const u = new URL(normalized);
+      if (
+        u.hostname.endsWith('.vercel.app') ||
+        u.hostname === 'vercel.app' ||
+        u.hostname.endsWith('.onrender.com') ||
+        u.hostname === 'onrender.com'
+      ) {
+        return callback(null, { origin: true, credentials: true, methods });
+      }
+    } catch {}
 
     if (nodeEnv !== 'production') {
       try {

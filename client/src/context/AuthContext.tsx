@@ -51,7 +51,7 @@ export interface RegisterPayload {
   name: string;
   email: string;
   phone: string;
-  licenseNumber: string;
+  licenseNumber?: string;
   otpTarget: string;
   otpChannel: OtpChannel;
   verificationToken?: string;

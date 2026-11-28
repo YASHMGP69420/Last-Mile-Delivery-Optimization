@@ -184,8 +184,11 @@ export function getFriendlyErrorMessage(err: any, fallbackMessage = 'An unexpect
   if (lower.includes('cannot re-assign delivery in terminal status')) {
     return 'This delivery has already been marked as delivered or cancelled and cannot be reassigned.';
   }
-  if (lower.includes('network error') || lower.includes('econnaborted') || lower.includes('timeout')) {
-    return 'Unable to communicate with the central dispatch server. Please check your internet connection.';
+  if (lower.includes('timeout') || lower.includes('econnaborted')) {
+    return 'The server took too long to respond. The dispatch server may be waking up from sleep (e.g. Render spin-up). Please wait a moment and try again.';
+  }
+  if (lower.includes('network error') || lower.includes('failed to fetch')) {
+    return 'Unable to communicate with the central dispatch server. The backend may be spinning up or temporarily unreachable. Please wait a moment and try again.';
   }
 
   // If the raw message is clean text (and NOT raw Axios status code text like "Request failed with status code 400")

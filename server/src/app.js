@@ -31,6 +31,7 @@ function createApp(overrides = {}) {
 
   const app = express();
 
+  app.set('env', nodeEnv);
   app.set('isDraining', false);
   app.set('trust proxy', trustProxy);
 
@@ -46,15 +47,16 @@ function createApp(overrides = {}) {
           objectSrc: ["'none'"],
           frameAncestors: ["'self'"],
           formAction: ["'self'"],
-          scriptSrc: ["'self'", 'https://accounts.google.com'],
+          scriptSrc: ["'self'", 'https://accounts.google.com', 'https://vercel.live'],
           scriptSrcAttr: ["'none'"],
           styleSrc: [
             "'self'",
             "'unsafe-inline'",
             'https://fonts.googleapis.com',
             'https://accounts.google.com',
+            'https://vercel.live',
           ],
-          fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
+          fontSrc: ["'self'", 'https://fonts.gstatic.com', 'https://assets.vercel.com', 'data:'],
           imgSrc: [
             "'self'",
             'data:',
@@ -64,19 +66,25 @@ function createApp(overrides = {}) {
             'https://*.tile.openstreetmap.org',
             'https://*.basemaps.cartocdn.com',
             'https://lh3.googleusercontent.com',
+            'https://vercel.live',
+            'https://vercel.com',
           ],
           connectSrc: [
             "'self'",
             'ws:',
             'wss:',
+            'https:',
             'https://accounts.google.com',
             'https://maps.geoapify.com',
             'https://api.geoapify.com',
             'https://tile.openstreetmap.org',
             'https://*.tile.openstreetmap.org',
             'https://*.basemaps.cartocdn.com',
+            'https://vercel.live',
+            'https://*.pusher.com',
+            'wss://*.pusher.com',
           ],
-          frameSrc: ["'self'", 'https://accounts.google.com'],
+          frameSrc: ["'self'", 'https://accounts.google.com', 'https://vercel.live'],
           upgradeInsecureRequests: forceHttpsCsp ? [] : null,
         },
       },

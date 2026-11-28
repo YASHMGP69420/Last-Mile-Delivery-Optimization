@@ -11,8 +11,8 @@ const driverSchema = new mongoose.Schema(
     },
     licenseNumber: {
       type: String,
-      required: [true, 'Commercial driving license number is required'],
-      unique: true,
+      required: false,
+      default: null,
       uppercase: true,
       trim: true,
     },
@@ -72,6 +72,10 @@ const driverSchema = new mongoose.Schema(
 driverSchema.index(
   { assignedVehicleId: 1 },
   { unique: true, partialFilterExpression: { assignedVehicleId: { $type: 'objectId' } } }
+);
+driverSchema.index(
+  { licenseNumber: 1 },
+  { unique: true, partialFilterExpression: { licenseNumber: { $type: 'string' } } }
 );
 driverSchema.index({ availability: 1 });
 

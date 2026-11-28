@@ -466,5 +466,41 @@ describe('Driver HUD & Driver Cockpit Test Suite (server/tests/driver_hud.test.j
       expect(res.body.data.driver.licenseNumber).toBe(driverDoc.licenseNumber);
       expect(res.body.data.performance.onTimeDeliveryPercentage).toBeDefined();
     });
+
+    test('TC-HUD-PROF-2: Driver updates commercial license and profile credentials', async () => {
+      const res = await request(app)
+        .patch('/api/v1/driver-hud/profile')
+        .set('Authorization', `Bearer ${driverToken}`)
+        .send({
+          licenseNumber: 'OD-02-UPDATED-999',
+          phone: '+919876599999',
+          name: 'Updated Driver Name',
+        });
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(res.body.data.driver.licenseNumber).toBe('OD-02-UPDATED-999');
+      expect(res.body.data.driver.phone).toBe('+919876599999');
+      expect(res.body.data.driver.name).toBe('Updated Driver Name');
+
+      const updated = await Driver.findById(driverDoc._id);
+      expect(updated.licenseNumber).toBe('OD-02-UPDATED-999');
+    });
+
+    test('TC-HUD-PROF-3: Driver updating to duplicate commercial license returns 409', async () => {
+      // Create another driver with a distinct license
+      const otherUser = await createTestUser('DRIVER', 'other.driver@smartroute.io');
+      await createTestDriver(otherUser.user, { licenseNumber: 'OD-02-OTHER-888' });
+
+      const res = await request(app)
+        .patch('/api/v1/driver-hud/profile')
+        .set('Authorization', `Bearer ${driverToken}`)
+        .send({
+          licenseNumber: 'OD-02-OTHER-888',
+        });
+
+      expect(res.status).toBe(409);
+      expect(res.body.error.code).toBe('LICENSE_EXISTS');
+    });
   });
 });

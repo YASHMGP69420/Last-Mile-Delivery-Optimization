@@ -37,6 +37,7 @@ router.post('/incidents', driverHudController.reportIncident);
 
 // Profile & Notifications
 router.get('/profile', driverHudController.getProfile);
+router.patch('/profile', driverHudController.updateProfile);
 router.get('/notifications', driverHudController.getNotifications);
 router.patch('/notifications/:id/read', driverHudController.markNotificationRead);
 

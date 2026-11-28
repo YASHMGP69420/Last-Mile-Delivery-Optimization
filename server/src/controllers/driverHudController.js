@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const User = require('../models/User');
 const Driver = require('../models/Driver');
 const Vehicle = require('../models/Vehicle');
 const Route = require('../models/Route');
@@ -1467,6 +1468,69 @@ exports.getProfile = async (req, res, next) => {
           actualChargeUsedPct: driverStats.actualChargeUsedPct ?? 0,
           shiftsCompleted: driverStats.shiftsCompleted ?? 0,
           recentShifts: driverStats.recentShifts || [],
+        },
+      },
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+/**
+ * PATCH /api/v1/driver-hud/profile
+ * Update authenticated driver profile (license number, phone, name)
+ */
+exports.updateProfile = async (req, res, next) => {
+  try {
+    const driver = await resolveDriver(req);
+    const { licenseNumber, phone, name } = req.body;
+
+    if (licenseNumber !== undefined) {
+      const cleanLicense = licenseNumber ? String(licenseNumber).toUpperCase().trim() : null;
+      if (cleanLicense) {
+        // Enforce uniqueness across drivers (excluding this driver)
+        const existing = await Driver.findOne({
+          _id: { $ne: driver._id },
+          licenseNumber: cleanLicense,
+        });
+        if (existing) {
+          throw new AppError('A driver with this commercial license number is already registered', 409, 'LICENSE_EXISTS');
+        }
+        driver.licenseNumber = cleanLicense;
+      } else {
+        driver.licenseNumber = null;
+      }
+    }
+
+    if (phone !== undefined) {
+      const cleanPhone = String(phone).trim();
+      if (cleanPhone) {
+        driver.phone = cleanPhone;
+      }
+    }
+
+    await driver.save();
+
+    if (name !== undefined && String(name).trim()) {
+      await User.findByIdAndUpdate(driver.userId, { name: String(name).trim() });
+    }
+
+    const updatedDriver = await Driver.findById(driver._id).populate('userId', 'name email phone');
+
+    res.status(200).json({
+      success: true,
+      message: 'Driver profile updated successfully',
+      data: {
+        driver: {
+          id: updatedDriver._id.toString(),
+          name: updatedDriver.userId?.name || req.user.name,
+          email: updatedDriver.userId?.email || req.user.email,
+          phone: updatedDriver.phone,
+          licenseNumber: updatedDriver.licenseNumber,
+          availability: updatedDriver.availability,
+          rating: updatedDriver.rating,
+          assignedVehicle: updatedDriver.assignedVehicleId,
+          createdAt: updatedDriver.createdAt,
         },
       },
     });

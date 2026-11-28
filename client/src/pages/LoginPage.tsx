@@ -59,7 +59,6 @@ export const LoginPage: React.FC = () => {
   const [regName, setRegName] = useState('');
   const [regEmail, setRegEmail] = useState('');
   const [regPhone, setRegPhone] = useState('');
-  const [regLicense, setRegLicense] = useState('');
   const [regOtpChannel, setRegOtpChannel] = useState<OtpChannel>('EMAIL');
   const [regOtpTarget, setRegOtpTarget] = useState('');
   const [regOtpCode, setRegOtpCode] = useState('');
@@ -231,8 +230,8 @@ export const LoginPage: React.FC = () => {
     if (e) e.preventDefault();
     resetFeedback();
 
-    if (!regName.trim() || !regEmail.trim() || !regPhone.trim() || !regLicense.trim()) {
-      setError('Full name, email, phone number, and license number are required.');
+    if (!regName.trim() || !regEmail.trim() || !regPhone.trim()) {
+      setError('Full name, email, and phone number are required.');
       return;
     }
 
@@ -296,7 +295,6 @@ export const LoginPage: React.FC = () => {
         name: regName.trim(),
         email: regEmail.trim().toLowerCase(),
         phone: regPhone.trim(),
-        licenseNumber: regLicense.trim(),
         otpTarget: verified.target,
         otpChannel: verified.channel,
         verificationToken: verified.verificationToken,
@@ -573,28 +571,16 @@ export const LoginPage: React.FC = () => {
                     leftIcon={<Mail className="w-4 h-4" strokeWidth={1.5} />}
                   />
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <Input
-                      id="reg-phone"
-                      label="Phone number"
-                      type="tel"
-                      required
-                      value={regPhone}
-                      onChange={(e) => setRegPhone(e.target.value)}
-                      placeholder="+919876543210"
-                      leftIcon={<Phone className="w-4 h-4" strokeWidth={1.5} />}
-                    />
-                    <Input
-                      id="reg-license"
-                      label="License number"
-                      type="text"
-                      required
-                      value={regLicense}
-                      onChange={(e) => setRegLicense(e.target.value)}
-                      placeholder="OD02-2026-991"
-                      leftIcon={<CreditCard className="w-4 h-4" strokeWidth={1.5} />}
-                    />
-                  </div>
+                  <Input
+                    id="reg-phone"
+                    label="Phone number"
+                    type="tel"
+                    required
+                    value={regPhone}
+                    onChange={(e) => setRegPhone(e.target.value)}
+                    placeholder="+919876543210"
+                    leftIcon={<Phone className="w-4 h-4" strokeWidth={1.5} />}
+                  />
 
                   {/* Verification Channel Toggle */}
                   <div className="space-y-1.5">

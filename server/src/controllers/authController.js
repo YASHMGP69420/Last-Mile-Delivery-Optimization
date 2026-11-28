@@ -465,8 +465,11 @@ const register = async (req, res, next) => {
     }
 
     const license = licenseNumber ? String(licenseNumber).toUpperCase().trim() : null;
-    if (!license) {
-      throw new AppError('Driver registration requires a license number', 400, 'MISSING_LICENSE');
+    if (license) {
+      const existingLicense = await Driver.findOne({ licenseNumber: license });
+      if (existingLicense) {
+        throw new AppError('A driver with this license number is already registered', 409, 'LICENSE_EXISTS');
+      }
     }
 
     const cleanEmail = String(email).toLowerCase().trim();
@@ -501,9 +504,11 @@ const register = async (req, res, next) => {
       throw new AppError('An account with this phone number already exists', 409, 'PHONE_EXISTS');
     }
 
-    const existingLicense = await Driver.findOne({ licenseNumber: license });
-    if (existingLicense) {
-      throw new AppError('A driver with this license number is already registered', 409, 'LICENSE_EXISTS');
+    if (license) {
+      const existingLicense = await Driver.findOne({ licenseNumber: license });
+      if (existingLicense) {
+        throw new AppError('A driver with this license number is already registered', 409, 'LICENSE_EXISTS');
+      }
     }
 
     // Public self-registration is strictly for Drivers

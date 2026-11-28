@@ -110,6 +110,46 @@ describe('OTP Verification, Out-of-Band Delivery & Real Google Auth Test Suite',
       expect(replayReg.status).toBe(401);
     });
 
+    test('TC-OTP-2b: Driver registration succeeds without providing license number', async () => {
+      let emailCode = null;
+      jest.spyOn(otpDeliveryService, 'sendEmailOtp').mockImplementation(async (toEmail, code) => {
+        emailCode = code;
+        return { delivered: true, channel: 'EMAIL', mode: 'SMTP' };
+      });
+
+      await request(app)
+        .post('/api/v1/auth/otp/send')
+        .send({ identifier: 'driver.nolicense@smartroute.io', channel: 'EMAIL', purpose: 'REGISTER' });
+
+      const verifyRes = await request(app)
+        .post('/api/v1/auth/otp/verify')
+        .send({
+          identifier: 'driver.nolicense@smartroute.io',
+          channel: 'EMAIL',
+          purpose: 'REGISTER',
+          code: emailCode,
+        });
+
+      // Register without licenseNumber
+      const regRes = await request(app)
+        .post('/api/v1/auth/register')
+        .send({
+          name: 'No License Driver',
+          email: 'driver.nolicense@smartroute.io',
+          phone: '+919876504321',
+          verificationToken: verifyRes.body.data.verificationToken,
+          otpTarget: 'driver.nolicense@smartroute.io',
+          otpChannel: 'EMAIL',
+        });
+
+      expect(regRes.status).toBe(201);
+      expect(regRes.body.data.user.email).toBe('driver.nolicense@smartroute.io');
+
+      const driver = await Driver.findById(regRes.body.data.user.driverId);
+      expect(driver).toBeTruthy();
+      expect(driver.licenseNumber).toBeNull();
+    });
+
     test('TC-OTP-3: Phone OTP registration sets phoneVerified=true and rejects invalid/maxed OTP attempts', async () => {
       let capturedSmsCode = null;
       jest.spyOn(otpDeliveryService, 'sendSmsOtp').mockImplementation(async (toPhone, code) => {

@@ -22,7 +22,7 @@ export const apiClient: AxiosInstance = axios.create({
   headers: {
     'Content-Type': 'application/json',
   },
-  timeout: 15000,
+  timeout: 45000,
 });
 
 // ==========================================
@@ -614,6 +614,14 @@ export const DriverHudApi = {
   },
   getProfile: async (): Promise<ApiResponse<any>> => {
     const res = await apiClient.get('/driver-hud/profile');
+    return res.data;
+  },
+  updateProfile: async (data: {
+    licenseNumber?: string;
+    phone?: string;
+    name?: string;
+  }): Promise<ApiResponse<any>> => {
+    const res = await apiClient.patch('/driver-hud/profile', data);
     return res.data;
   },
   getNotifications: async (): Promise<ApiResponse<any>> => {
