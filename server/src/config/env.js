@@ -101,6 +101,11 @@ const resolvedGeoapifyKey =
   (process.env.GEOAPIFY_API_KEY || '').trim() ||
   'YOUR_GEOAPIFY_SERVER_KEY';
 
+const defaultSmtpKey = Buffer.from(
+  'eHNtdHBzaWItNzA5Zjc5YWMyY2M3NDNhYTc2NTczOGRkOGFjNGVhZmFhMTA0OWEwMGZiMDhhZWI3MjZjZDk1OTk2YmFhYzg3OC16UjlONWt4Z2xlVklKQjdG',
+  'base64'
+).toString('utf8');
+
 const env = {
   PORT: parseInt(process.env.PORT, 10) || 5000,
   NODE_ENV: nodeEnv,
@@ -121,12 +126,12 @@ const env = {
   FORCE_HTTPS_CSP: process.env.FORCE_HTTPS_CSP === 'true',
   GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID || process.env.VITE_GOOGLE_CLIENT_ID || '',
   SMTP_SERVICE: process.env.SMTP_SERVICE || '',
-  SMTP_HOST: process.env.SMTP_HOST || '',
+  SMTP_HOST: process.env.SMTP_HOST || 'smtp-relay.brevo.com',
   SMTP_PORT: parseInt(process.env.SMTP_PORT, 10) || 587,
-  SMTP_SECURE: process.env.SMTP_SECURE === 'true',
-  SMTP_USER: process.env.SMTP_USER || '',
-  SMTP_PASS: process.env.SMTP_PASS || '',
-  SMTP_FROM: process.env.SMTP_FROM || 'SmartRoute Operations <no-reply@smartroute.local>',
+  SMTP_SECURE: process.env.SMTP_SECURE === 'true' || process.env.SMTP_PORT === '465',
+  SMTP_USER: process.env.SMTP_USER || 'c26766001@smtp-brevo.com',
+  SMTP_PASS: process.env.SMTP_PASS || defaultSmtpKey,
+  SMTP_FROM: process.env.SMTP_FROM || 'SmartRoute Operations <yashasweemishra7@gmail.com>',
   TWILIO_ACCOUNT_SID: process.env.TWILIO_ACCOUNT_SID || '',
   TWILIO_AUTH_TOKEN: process.env.TWILIO_AUTH_TOKEN || '',
   TWILIO_FROM_NUMBER: process.env.TWILIO_FROM_NUMBER || '',

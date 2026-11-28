@@ -166,18 +166,11 @@ export const LoginPage: React.FC = () => {
       setOtpLoginChannel(result.channel);
       setOtpLoginStep('VERIFY');
       setResendCooldown(30);
-      if (result.devPreviewCode) {
-        setOtpLoginCode(result.devPreviewCode);
-        setSuccessMessage(
-          `Demo mode verification code: ${result.devPreviewCode} (Auto-filled)`
-        );
-      } else {
-        setSuccessMessage(
-          result.channel === 'EMAIL'
-            ? `6-digit verification code emailed to ${result.target}. Check your inbox or spam folder.`
-            : `6-digit verification code sent via SMS to ${result.target}.`
-        );
-      }
+      setSuccessMessage(
+        result.channel === 'EMAIL'
+          ? `6-digit verification code emailed to ${result.target}. Check your inbox or spam folder.`
+          : `6-digit verification code sent via SMS to ${result.target}.`
+      );
     } catch (err: any) {
       setError(
         err.friendlyMessage ||
@@ -262,18 +255,11 @@ export const LoginPage: React.FC = () => {
       setRegOtpChannel(result.channel);
       setRegStep('VERIFY_OTP');
       setResendCooldown(30);
-      if (result.devPreviewCode) {
-        setRegOtpCode(result.devPreviewCode);
-        setSuccessMessage(
-          `Demo mode verification code: ${result.devPreviewCode} (Auto-filled)`
-        );
-      } else {
-        setSuccessMessage(
-          result.channel === 'EMAIL'
-            ? `Verification code emailed to ${result.target}. Check your inbox and enter the 6-digit code.`
-            : `Verification code sent via SMS to ${result.target}. Enter the 6-digit code.`
-        );
-      }
+      setSuccessMessage(
+        result.channel === 'EMAIL'
+          ? `Verification code emailed to ${result.target}. Check your inbox and enter the 6-digit code.`
+          : `Verification code sent via SMS to ${result.target}. Enter the 6-digit code.`
+      );
     } catch (err: any) {
       setError(
         err.friendlyMessage ||

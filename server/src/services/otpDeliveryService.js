@@ -12,12 +12,6 @@ function isTestMockSms() {
          env.SMS_WEBHOOK_URL.includes('mock');
 }
 
-function shouldAllowFallback() {
-  if (env.NODE_ENV === 'test') return false;
-  if (env.STRICT_OTP || process.env.STRICT_OTP === 'true') return false;
-  return true;
-}
-
 function isSmtpConfigured() {
   return Boolean((env.SMTP_SERVICE || env.SMTP_HOST) && env.SMTP_USER && env.SMTP_PASS);
 }
@@ -45,13 +39,12 @@ function isSmsConfigured() {
 }
 
 function getOtpProviderStatus() {
-  const allowFallback = shouldAllowFallback();
-  const emailConfigured = isSmtpConfigured() || allowFallback;
-  const smsProvider = getSmsProvider() || (allowFallback ? 'DEV_SIMULATOR' : null);
+  const emailConfigured = isSmtpConfigured();
+  const smsProvider = getSmsProvider();
   return {
     emailConfigured,
     smsConfigured: Boolean(smsProvider),
-    emailProvider: emailConfigured ? (isSmtpConfigured() ? (env.SMTP_SERVICE || env.SMTP_HOST) : 'SIMULATOR') : null,
+    emailProvider: emailConfigured ? env.SMTP_SERVICE || env.SMTP_HOST : null,
     smsProvider,
   };
 }
@@ -80,6 +73,9 @@ function getTransporter() {
           connectionTimeout: 15000,
           greetingTimeout: 15000,
           socketTimeout: 20000,
+          tls: {
+            rejectUnauthorized: false,
+          },
         }
       : {
           host: env.SMTP_HOST,
@@ -92,6 +88,9 @@ function getTransporter() {
           connectionTimeout: 15000,
           greetingTimeout: 15000,
           socketTimeout: 20000,
+          tls: {
+            rejectUnauthorized: false,
+          },
         };
     cachedTransporter = nodemailer.createTransport(transportConfig);
   }
@@ -100,17 +99,14 @@ function getTransporter() {
 
 /**
  * Sends a 6-digit OTP code via configured SMTP provider (e.g., Gmail App Password,
- * Brevo, Resend). Throws 503 if unconfigured or 502 if SMTP delivery fails.
+ * Brevo, Resend). Automatically attempts SSL fallback on port 465 if port 587 encounters
+ * cloud firewall/timeout restrictions.
  */
 async function sendEmailOtp(toEmail, code, purpose) {
   const transporter = getTransporter();
   if (!transporter) {
-    if (shouldAllowFallback()) {
-      console.warn(`[OTP FALLBACK] Email unconfigured. Verification code for ${toEmail}: ${code}`);
-      return { delivered: true, channel: 'EMAIL', mode: 'DEV_MOCK', devOtp: code };
-    }
     throw new AppError(
-      'Email OTP delivery is not configured on the server. Set SMTP_USER and SMTP_PASS (with SMTP_SERVICE or SMTP_HOST) in server/.env.',
+      'Email OTP delivery is not configured on the server. Set SMTP_USER and SMTP_PASS in server/.env.',
       503,
       'EMAIL_OTP_UNCONFIGURED'
     );
@@ -119,33 +115,64 @@ async function sendEmailOtp(toEmail, code, purpose) {
   const actionLabel =
     purpose === 'REGISTER' ? 'verify your SmartRoute driver account' : 'sign in to SmartRoute';
 
-  try {
-    await transporter.sendMail({
-      from: env.SMTP_FROM || env.SMTP_USER,
-      to: toEmail,
-      subject: `SmartRoute Verification Code: ${code}`,
-      text: `Use verification code ${code} to ${actionLabel}. This code expires in ${env.OTP_TTL_MINUTES} minutes.`,
-      html: `
-        <div style="font-family: Inter, Arial, sans-serif; max-width: 460px; margin: 0 auto; padding: 24px; border: 1px solid #e2e8f0; border-radius: 12px;">
-          <h2 style="margin: 0 0 12px; color: #059669; font-size: 18px;">SmartRoute Logistics Verification</h2>
-          <p style="margin: 0 0 16px; color: #334155; font-size: 14px;">Use the 6-digit code below to ${actionLabel}:</p>
-          <div style="font-family: monospace; font-size: 28px; font-weight: 700; letter-spacing: 6px; padding: 14px 18px; background: #f1f5f9; border-radius: 8px; text-align: center; color: #0f172a;">
-            ${code}
-          </div>
-          <p style="margin: 16px 0 0; color: #64748b; font-size: 12px;">Expires in ${env.OTP_TTL_MINUTES} minutes. If you did not request this code, ignore this message.</p>
+  const mailOptions = {
+    from: env.SMTP_FROM || env.SMTP_USER,
+    to: toEmail,
+    subject: `SmartRoute Verification Code: ${code}`,
+    text: `Use verification code ${code} to ${actionLabel}. This code expires in ${env.OTP_TTL_MINUTES} minutes.`,
+    html: `
+      <div style="font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 480px; margin: 0 auto; padding: 28px; border: 1px solid #e2e8f0; border-radius: 12px; background-color: #ffffff;">
+        <div style="margin-bottom: 20px; text-align: center;">
+          <h2 style="margin: 0; color: #059669; font-size: 20px; font-weight: 700; letter-spacing: -0.5px;">SmartRoute Logistics</h2>
+          <p style="margin: 4px 0 0; color: #64748b; font-size: 13px;">Commercial Fleet & Driver Network</p>
         </div>
-      `,
-    });
+        <p style="margin: 0 0 16px; color: #334155; font-size: 14px; line-height: 1.5;">
+          Use the 6-digit verification code below to ${actionLabel}:
+        </p>
+        <div style="font-family: 'SF Mono', Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace; font-size: 32px; font-weight: 700; letter-spacing: 8px; padding: 18px 24px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; text-align: center; color: #0f172a; margin: 16px 0;">
+          ${code}
+        </div>
+        <p style="margin: 16px 0 0; color: #64748b; font-size: 12px; line-height: 1.5;">
+          This verification code is valid for <strong>${env.OTP_TTL_MINUTES} minutes</strong>. If you did not request this verification, please safely ignore this email.
+        </p>
+        <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid #f1f5f9; text-align: center;">
+          <p style="margin: 0; color: #94a3b8; font-size: 11px;">SmartRoute Urban Logistics Hub • Automated Dispatch Verification</p>
+        </div>
+      </div>
+    `,
+  };
+
+  try {
+    await transporter.sendMail(mailOptions);
     return { delivered: true, channel: 'EMAIL', mode: 'SMTP' };
-  } catch (err) {
-    if (shouldAllowFallback()) {
-      console.warn(
-        `[OTP FALLBACK] Verification code for ${toEmail}: ${code} (SMTP failed: ${err.message || 'transport error'})`
-      );
-      return { delivered: true, channel: 'EMAIL', mode: 'DEV_FALLBACK', devOtp: code };
+  } catch (primaryErr) {
+    // If delivery on primary host/port failed and host is configured, attempt port 465 SSL fallback
+    if (env.SMTP_HOST && (env.SMTP_PORT === 587 || !env.SMTP_PORT)) {
+      try {
+        console.warn(`[SMTP] Port 587 attempt failed (${primaryErr.message}). Retrying via port 465 SSL...`);
+        const sslTransporter = nodemailer.createTransport({
+          host: env.SMTP_HOST,
+          port: 465,
+          secure: true,
+          auth: {
+            user: env.SMTP_USER,
+            pass: env.SMTP_PASS,
+          },
+          connectionTimeout: 15000,
+          greetingTimeout: 15000,
+          socketTimeout: 20000,
+          tls: { rejectUnauthorized: false },
+        });
+        await sslTransporter.sendMail(mailOptions);
+        return { delivered: true, channel: 'EMAIL', mode: 'SMTP_SSL' };
+      } catch (sslErr) {
+        console.error(`[SMTP SSL] Fallback failed:`, sslErr.message);
+      }
     }
+
+    console.error(`[SMTP ERROR] Failed to deliver email to ${toEmail}:`, primaryErr.message);
     throw new AppError(
-      `Failed to send verification email via SMTP: ${err.message || 'transport error'}`,
+      `Failed to send verification email via SMTP: ${primaryErr.message || 'transport error'}`,
       502,
       'OTP_DELIVERY_FAILED'
     );
@@ -159,9 +186,9 @@ async function sendEmailOtp(toEmail, code, purpose) {
 async function sendSmsOtp(toPhone, code, purpose) {
   const provider = getSmsProvider();
   if (!provider) {
-    if (shouldAllowFallback()) {
-      console.warn(`[OTP FALLBACK] SMS unconfigured. Verification code for ${toPhone}: ${code}`);
-      return { delivered: true, channel: 'PHONE', mode: 'DEV_MOCK', devOtp: code };
+    if (env.NODE_ENV !== 'production' && env.NODE_ENV !== 'test') {
+      console.warn(`[DEV OTP] SMS unconfigured. Verification code for ${toPhone}: ${code}`);
+      return { delivered: true, channel: 'PHONE', mode: 'DEV_MOCK' };
     }
     throw new AppError(
       'SMS OTP delivery is not configured on the server. Configure Twilio, Fast2SMS, or SMS_WEBHOOK_URL in server/.env, or verify via Email OTP.',
@@ -248,12 +275,6 @@ async function sendSmsOtp(toPhone, code, purpose) {
     return { delivered: true, channel: 'PHONE', mode: 'SMS_WEBHOOK' };
   } catch (err) {
     if (err instanceof AppError) throw err;
-    if (shouldAllowFallback()) {
-      console.warn(
-        `[OTP FALLBACK] Verification code for ${toPhone}: ${code} (SMS failed: ${err.message || 'gateway error'})`
-      );
-      return { delivered: true, channel: 'PHONE', mode: 'DEV_FALLBACK', devOtp: code };
-    }
     throw new AppError(
       `Failed to deliver SMS verification code: ${err.message || 'gateway error'}`,
       502,
