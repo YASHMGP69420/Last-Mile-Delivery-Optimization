@@ -288,7 +288,7 @@ export const AnalyticsPage: React.FC = () => {
       {/* Header */}
       <AdminHeader
         title="Operations Analytics & KPI Reporting"
-        subtitle="Rasulgarh Logistics Center • Bhubaneswar Last-Mile Fleet Performance"
+        subtitle="Last-Mile Fleet Performance & Delivery Analytics"
         actions={
           <div className="flex items-center gap-2">
             <div

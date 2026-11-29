@@ -860,7 +860,7 @@ export const TrackingPage: React.FC = () => {
     <div className="flex flex-col h-full space-y-4">
       <AdminHeader
         title="Fleet Tracking"
-        subtitle="Rasulgarh Urban Logistics Hub • Real-time GPS & Route Progression"
+        subtitle="Real-Time Fleet GPS & Route Progression Tracking"
         actions={
           <div className="flex items-center gap-2">
             {/* Hub Filter dropdown (D-04) */}
@@ -1372,7 +1372,7 @@ export const TrackingPage: React.FC = () => {
               onChange={(e) => setDriverMsgText(e.target.value)}
               rows={4}
               required
-              placeholder="e.g. Heavy traffic near Rasulgarh square. Divert via Saheed Nagar flyover."
+              placeholder="e.g. Heavy traffic near central junction. Divert via bypass flyover."
               className="w-full text-xs rounded-md border border-outline-variant/60 dark:border-obsidian-750 bg-surface-lowest dark:bg-obsidian-900 p-2.5 text-on-surface resize-none focus:outline-none focus:ring-1 focus:ring-emerald-500"
             />
           </div>
@@ -1441,7 +1441,7 @@ export const TrackingPage: React.FC = () => {
               value={maintenanceCustomNotes}
               onChange={(e) => setMaintenanceCustomNotes(e.target.value)}
               rows={3}
-              placeholder="e.g. Front-left tire pressure low. Workshop ticket #402 at Rasulgarh Depot."
+              placeholder="e.g. Front-left tire pressure low. Workshop ticket #402 at central depot."
               className="w-full text-xs rounded-md border border-outline-variant/60 dark:border-obsidian-750 bg-surface-lowest dark:bg-obsidian-900 p-2.5 text-on-surface resize-none focus:outline-none focus:ring-1 focus:ring-emerald-500"
             />
           </div>

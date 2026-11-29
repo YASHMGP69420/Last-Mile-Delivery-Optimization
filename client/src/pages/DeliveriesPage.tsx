@@ -342,7 +342,7 @@ export const DeliveriesPage: React.FC = () => {
       {/* Header */}
       <AdminHeader
         title="Delivery Manifest Management"
-        subtitle="Rasulgarh Hub Master Waybill & High-Density Parcel Inventory"
+        subtitle="Master Waybill & Consignment Inventory"
         actions={
           <div className="flex items-center gap-2">
             <Button

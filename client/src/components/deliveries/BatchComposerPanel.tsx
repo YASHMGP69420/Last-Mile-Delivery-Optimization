@@ -432,7 +432,7 @@ export const BatchComposerPanel: React.FC<BatchComposerPanelProps> = ({
             <span className="font-semibold text-on-surface">
               Included Consignments ({selectedDeliveries.length})
             </span>
-            <span className="font-mono">Central Hub: Rasulgarh</span>
+            <span className="font-mono">Staging Dispatch</span>
           </div>
 
           <div className="max-h-48 overflow-y-auto space-y-1.5 border border-outline-variant rounded-md p-2 bg-surface-low/50">

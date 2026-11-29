@@ -127,7 +127,7 @@ export const OptimizationControlPanel: React.FC<OptimizationControlPanelProps> =
               </div>
               <div className="min-w-0">
                 <span className="text-xs font-semibold text-slate-900 dark:text-slate-100 truncate block">
-                  {batch.depot?.name || 'Rasulgarh Logistics Hub'}
+                  {batch.depot?.name || 'Central Logistics Hub'}
                 </span>
                 <span className="text-xs text-slate-500 font-mono truncate block">
                   Closed-loop TSP • Origin & return

@@ -20,8 +20,8 @@ export const HubTerminalCard: React.FC = () => {
             <MapPin className="w-4 h-4" strokeWidth={1.5} />
           </div>
           <div>
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100 tracking-tight">Rasulgarh Central Hub</h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 font-mono">Bhubaneswar urban terminal</p>
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100 tracking-tight">Central Dispatch Terminal</h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400 font-mono">Urban logistics operations</p>
           </div>
         </div>
       </div>

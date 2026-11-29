@@ -299,7 +299,7 @@ export const DriverCockpitPage: React.FC = () => {
       <div className="flex-1 min-h-0 flex flex-col items-center justify-center p-6 space-y-3 bg-surface">
         <RotateCw className="w-8 h-8 text-primary animate-spin" />
         <span className="text-xs font-bold text-on-surface-variant font-mono">
-          Connecting to Rasulgarh Logistics Hub...
+          Connecting to dispatch hub...
         </span>
       </div>
     );
@@ -524,7 +524,7 @@ export const DriverCockpitPage: React.FC = () => {
                     All assigned deliveries completed
                   </h2>
                   <p className="text-xs text-on-surface-variant dark:text-zinc-400 mt-1 max-w-xs mx-auto">
-                    Please return the vehicle to Rasulgarh Logistics Hub depot bay.
+                    Please return the vehicle to the depot bay.
                   </p>
                 </div>
                 <a

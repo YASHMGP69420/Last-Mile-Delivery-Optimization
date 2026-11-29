@@ -340,11 +340,6 @@ export const LoginPage: React.FC = () => {
 
       {/* Brand Header */}
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center space-y-2.5">
-        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-outline-variant/60 dark:border-obsidian-750 bg-surface-lowest dark:bg-obsidian-900 text-[11px] font-mono text-on-surface-variant tracking-wider uppercase">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-          <span>Hub: BBI-Rasulgarh</span>
-        </div>
-
         <div className="space-y-1">
           <div className="w-10 h-10 rounded-lg bg-emerald-600 mx-auto flex items-center justify-center text-white shadow-xs">
             <Route className="w-5 h-5" strokeWidth={1.5} />
@@ -353,7 +348,7 @@ export const LoginPage: React.FC = () => {
             SmartRoute <span className="text-emerald-600 dark:text-emerald-400 font-semibold">Operations</span>
           </h1>
           <p className="text-xs text-on-surface-variant font-normal">
-            Rasulgarh Urban Logistics Hub • Dispatch, fleet & driver terminal
+            Urban Logistics Terminal • Dispatch, fleet & driver operations
           </p>
         </div>
       </div>
@@ -786,7 +781,7 @@ export const LoginPage: React.FC = () => {
         </div>
 
         <div className="text-center text-xs text-on-surface-variant/70 font-mono">
-          SmartRoute Logistics Platform • Rasulgarh Hub, Bhubaneswar (OD)
+          SmartRoute Logistics Platform • Dispatch & Fleet Operations
         </div>
       </div>
     </div>

@@ -477,7 +477,7 @@ export const RoutePlannerPage: React.FC = () => {
       {/* 1. Command Header & Action Bar */}
       <AdminHeader
         title="Route Planner & Optimization"
-        subtitle="Rasulgarh Central Hub • Multi-stop delivery sequencing & dispatch engine"
+        subtitle="Multi-Stop Delivery Sequencing & Route Dispatch Engine"
         actions={
           <div className="flex items-center gap-2 flex-wrap">
             {/* Batch Selector */}

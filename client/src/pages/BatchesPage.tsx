@@ -58,8 +58,8 @@ export const BatchesPage: React.FC = () => {
     name: '',
     date: new Date().toISOString().split('T')[0],
     shift: 'Shift A (08:00 - 17:00)',
-    depotName: 'Rasulgarh Central Hub',
-    depotAddress: 'Plot 104/A, Rasulgarh Industrial Estate, Bhubaneswar',
+    depotName: 'Central Dispatch Hub',
+    depotAddress: 'Central Logistics Hub Bay',
     hubId: '',
     vehicleId: '',
     driverId: '',
@@ -311,7 +311,7 @@ export const BatchesPage: React.FC = () => {
     <div className="flex flex-col h-full space-y-4">
       <AdminHeader
         title="Operational Dispatch Batches"
-        subtitle="Rasulgarh Hub Multi-Stop Route Clusters & Dispatch Ensembles"
+        subtitle="Multi-Stop Route Clusters & Dispatch Ensembles"
         actions={
           <div className="flex items-center gap-2">
             <Button
@@ -334,8 +334,8 @@ export const BatchesPage: React.FC = () => {
                   name: `Dispatch Run ${new Date().toLocaleDateString()}`,
                   date: new Date().toISOString().split('T')[0],
                   shift: 'Shift A (08:00 - 17:00)',
-                  depotName: canonicalHub ? canonicalHub.name : 'Rasulgarh Central Hub',
-                  depotAddress: canonicalHub ? canonicalHub.address : 'Plot 104/A, Rasulgarh Industrial Estate, Bhubaneswar',
+                  depotName: canonicalHub ? canonicalHub.name : 'Central Dispatch Hub',
+                  depotAddress: canonicalHub ? canonicalHub.address : 'Central Logistics Hub Bay',
                   hubId: canonicalHub ? canonicalHub.id : '',
                   vehicleId: firstVeh,
                   driverId: firstDrv,
@@ -486,10 +486,10 @@ export const BatchesPage: React.FC = () => {
                   <MapPin className="w-4 h-4 text-on-surface-variant shrink-0" strokeWidth={1.5} />
                   <div className="truncate">
                     <span className="font-medium text-on-surface dark:text-zinc-200 block truncate">
-                      {batch.depot?.name || 'Rasulgarh Logistics Hub'}
+                      {batch.depot?.name || 'Central Logistics Hub'}
                     </span>
                     <span className="text-[11px] text-on-surface-variant dark:text-zinc-400 block truncate">
-                      {batch.depot?.address || 'Plot 104/A, Rasulgarh Industrial Estate'}
+                      {batch.depot?.address || 'Central Logistics Depot'}
                     </span>
                   </div>
                 </div>
@@ -657,7 +657,7 @@ export const BatchesPage: React.FC = () => {
             label="Batch Name"
             value={formData.name}
             onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-            placeholder="e.g. Morning Rasulgarh Cluster"
+            placeholder="e.g. Morning Dispatch Cluster"
             required
           />
           <div className="grid grid-cols-2 gap-3">

@@ -308,7 +308,7 @@ export const ManifestTable: React.FC<ManifestTableProps> = ({
         <span>
           Showing <strong className="font-mono tabular-nums text-on-surface">{sortedDeliveries.length}</strong> total consignments
         </span>
-        <span className="font-mono">Rasulgarh Dispatch Matrix</span>
+        <span className="font-mono">Live Dispatch Matrix</span>
       </div>
     </div>
   );

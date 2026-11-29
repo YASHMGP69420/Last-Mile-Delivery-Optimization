@@ -333,7 +333,7 @@ export const ShiftTelemetryModal: React.FC<ShiftTelemetryModalProps> = ({
                 required
                 value={handoverNotes}
                 onChange={(e) => setHandoverNotes(e.target.value)}
-                placeholder="e.g. Staged remaining packages at Rasulgarh Hub Bay 2."
+                placeholder="e.g. Staged remaining packages at Central Depot Bay 2."
                 className="w-full p-2.5 rounded-md bg-surface-low dark:bg-obsidian-950 border border-outline-variant/60 dark:border-obsidian-700 text-xs text-on-surface focus:outline-none focus:ring-1 focus:ring-emerald-500"
               />
             </div>

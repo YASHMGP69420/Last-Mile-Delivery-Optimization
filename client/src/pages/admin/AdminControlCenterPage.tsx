@@ -153,7 +153,7 @@ export const AdminControlCenterPage: React.FC = () => {
             id: d.id || String(idx),
             orderReference: d.orderReference || `DEL-${idx}`,
             recipientOrAction: d.customer?.name || 'Consignment Dispatch',
-            zone: d.address?.zone || 'Rasulgarh Hub',
+            zone: d.address?.zone || 'Central Zone',
             timestamp: 'Today',
             status: d.status === 'FAILED' ? 'Failed' : d.status === 'COMPLETED' ? 'Completed' : 'In Transit',
             weightKg: d.weightKg,
@@ -305,7 +305,7 @@ export const AdminControlCenterPage: React.FC = () => {
         id: log.id || String(idx),
         orderReference: log.orderReference || `DEL-${idx + 1}`,
         recipientOrAction: log.recipientOrAction,
-        zone: log.zone || 'Rasulgarh Hub',
+        zone: log.zone || 'Central Zone',
         timestamp: log.timestamp || 'Today',
         status: log.status || 'In Transit',
         weightKg: log.weightKg,
@@ -315,7 +315,7 @@ export const AdminControlCenterPage: React.FC = () => {
       id: log._id || log.id || String(idx),
       orderReference: log.metadata?.orderReference || log.metadata?.batchCode || log.type || 'EVENT',
       recipientOrAction: log.action || 'Operational Event',
-      zone: log.metadata?.zone || 'Rasulgarh Hub',
+      zone: log.metadata?.zone || 'Central Zone',
       timestamp: log.at ? new Date(log.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Recent',
       status: log.type === 'ERROR' || log.type === 'EXCEPTION_REPORTED' ? 'Failed' : log.type === 'ROUTE_DISPATCHED' ? 'In Transit' : 'Completed',
       weightKg: log.metadata?.weightKg,
@@ -327,7 +327,7 @@ export const AdminControlCenterPage: React.FC = () => {
       {/* Operations Header */}
       <AdminHeader
         title="Operations Control Center"
-        subtitle="Rasulgarh Urban Logistics Hub • Fleet Operations & Dispatch Telemetry"
+        subtitle="Fleet Operations & Dispatch Telemetry"
         actions={
           <div className="flex items-center gap-2">
             <button

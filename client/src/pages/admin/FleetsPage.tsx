@@ -1564,7 +1564,7 @@ export const FleetsPage: React.FC = () => {
               label="Hub Name"
               value={newHub.name}
               onChange={(e) => setNewHub({ ...newHub, name: e.target.value })}
-              placeholder="e.g., Rasulgarh Logistics Hub"
+              placeholder="e.g., Central Logistics Hub"
               required
             />
             <Input
@@ -1578,7 +1578,7 @@ export const FleetsPage: React.FC = () => {
               label="Address"
               value={newHub.address}
               onChange={(e) => setNewHub({ ...newHub, address: e.target.value })}
-              placeholder="e.g., NH-16, Rasulgarh Industrial Estate, Bhubaneswar"
+              placeholder="e.g., Sector 5, Industrial Area, Bhubaneswar"
               required
             />
             <div className="grid grid-cols-2 gap-3">

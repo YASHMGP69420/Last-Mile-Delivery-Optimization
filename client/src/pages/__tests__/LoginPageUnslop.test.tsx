@@ -41,7 +41,7 @@ describe('LoginPageUnslop Verification', () => {
     expect(screen.getByText('SmartRoute')).toBeInTheDocument();
     expect(screen.getByText('Operations')).toBeInTheDocument();
     expect(
-      screen.getByText('Rasulgarh Urban Logistics Hub • Dispatch, fleet & driver terminal')
+      screen.getByText('Urban Logistics Terminal • Dispatch, fleet & driver operations')
     ).toBeInTheDocument();
 
     // Mode switchers in sentence case
