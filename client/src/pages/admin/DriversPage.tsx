@@ -7,13 +7,15 @@ import { Button } from '../../components/common/Button';
 import { Modal } from '../../components/common/Modal';
 import { useRealtimeCatchup } from '../../hooks/useRealtimeCatchup';
 import { Input } from '../../components/common/Input';
+import { StatusBadge } from '../../components/common/StatusBadge';
+import { clsx } from 'clsx';
 import {
   ActiveOperationConflictModal,
   ActiveOperationConflictDetails,
 } from '../../components/admin/ActiveOperationConflictModal';
 import { toast } from 'sonner';
 import { useAuth } from '../../context/AuthContext';
-import { RefreshCw, UserPlus, UploadCloud, CheckCircle2, AlertTriangle, AlertCircle, FileText, Star, X, Pencil, Trash2, Download } from 'lucide-react';
+import { RefreshCw, UserPlus, UploadCloud, CheckCircle2, AlertTriangle, AlertCircle, FileText, Star, X, Pencil, Trash2, Download, Phone, Truck, User } from 'lucide-react';
 
 export const DriversPage: React.FC = () => {
   const { isAdmin } = useAuth();
@@ -553,16 +555,122 @@ export const DriversPage: React.FC = () => {
       {loading && <div className="text-center py-8 text-sm text-gray-500">Loading drivers...</div>}
       {error && <div className="text-red-700 dark:text-red-300 text-sm p-3 bg-red-500/10 border border-red-500/30 rounded-lg">{error}</div>}
       {!loading && !error && (
-        <Table
-          data={drivers}
-          columns={columns}
-          emptyMessage="No drivers registered yet"
-          selectable={isAdmin}
-          selectedIds={selectedDriverIds}
-          onToggleSelect={handleToggleSelectDriver}
-          onSelectAll={handleSelectAllDrivers}
-          getRowId={(d) => getDriverId(d)}
-        />
+        <>
+          {/* Mobile Driver Cards */}
+          <div className="md:hidden flex flex-col gap-3 pb-16">
+            {drivers.length === 0 ? (
+              <div className="p-8 text-center text-xs text-on-surface-variant bg-surface-lowest dark:bg-obsidian-900 rounded-xl border border-outline-variant/60">
+                No drivers registered yet
+              </div>
+            ) : (
+              drivers.map((d) => {
+                const dId = getDriverId(d);
+                const isSelected = selectedDriverIds.includes(dId);
+                const phone = getDriverPhone(d);
+                const vehicle = getAssignedVehicle(d);
+
+                return (
+                  <div
+                    key={dId}
+                    className={clsx(
+                      'p-3.5 rounded-xl border bg-surface-lowest dark:bg-obsidian-900 space-y-2.5 shadow-xs transition-colors',
+                      isSelected
+                        ? 'border-emerald-500/50 bg-emerald-500/5 dark:bg-emerald-500/10'
+                        : 'border-outline-variant/60 dark:border-obsidian-750'
+                    )}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        {isAdmin && (
+                          <input
+                            type="checkbox"
+                            checked={isSelected}
+                            onChange={() => handleToggleSelectDriver(dId)}
+                            className="w-4 h-4 rounded border-outline-variant bg-surface-lowest accent-emerald-600 focus:ring-emerald-500 cursor-pointer"
+                          />
+                        )}
+                        <div>
+                          <span className="font-semibold text-xs text-on-surface block">
+                            {getDriverName(d)}
+                          </span>
+                          <span className="font-mono text-[11px] text-on-surface-variant">
+                            {d.licenseNumber}
+                          </span>
+                        </div>
+                      </div>
+                      <StatusBadge status={d.availability} size="sm" />
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2 text-xs p-2 rounded-lg bg-surface-low dark:bg-obsidian-850 border border-outline-variant/30 font-mono">
+                      <div>
+                        <span className="text-[10px] text-on-surface-variant block font-sans">Contact</span>
+                        {phone ? (
+                          <a
+                            href={`tel:${phone}`}
+                            className="text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-1 text-[11px]"
+                          >
+                            <Phone className="w-3 h-3" />
+                            {phone}
+                          </a>
+                        ) : (
+                          <span className="text-on-surface-variant text-[11px]">—</span>
+                        )}
+                      </div>
+                      <div>
+                        <span className="text-[10px] text-on-surface-variant block font-sans">Vehicle</span>
+                        <span className="text-on-surface font-medium text-[11px] flex items-center gap-1">
+                          <Truck className="w-3 h-3 text-on-surface-variant" />
+                          <span className="truncate">{vehicle}</span>
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between pt-2 border-t border-outline-variant/40 dark:border-obsidian-750 text-xs">
+                      <span className="flex items-center gap-1 text-[11px] text-amber-500 font-mono font-medium">
+                        <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                        {d.rating != null ? Number(d.rating).toFixed(1) : '5.0'}
+                      </span>
+                      <div className="flex items-center gap-1.5">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => handleOpenEdit(d)}
+                          className="text-xs py-1"
+                        >
+                          Edit
+                        </Button>
+                        {isAdmin && (
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => setDeletingDriver(d)}
+                            className="text-error hover:bg-error/10 text-xs py-1"
+                          >
+                            Delete
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+
+          {/* Desktop Table View */}
+          <div className="hidden md:block">
+            <Table
+              data={drivers}
+              columns={columns}
+              emptyMessage="No drivers registered yet"
+              selectable={isAdmin}
+              selectedIds={selectedDriverIds}
+              onToggleSelect={handleToggleSelectDriver}
+              onSelectAll={handleSelectAllDrivers}
+              getRowId={(d) => getDriverId(d)}
+            />
+          </div>
+        </>
       )}
 
       {/* Onboard Driver Modal */}

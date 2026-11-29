@@ -271,8 +271,91 @@ export const UserTable: React.FC<UserTableProps> = ({
         </div>
       </div>
 
-      {/* Table */}
-      <div className="rounded-xl border border-outline-variant/60 bg-surface-lowest overflow-hidden">
+      {/* Mobile User Cards */}
+      <div className="md:hidden flex flex-col gap-3">
+        {users.length === 0 ? (
+          <div className="p-8 text-center text-xs text-on-surface-variant bg-surface-lowest dark:bg-obsidian-900 rounded-xl border border-outline-variant/60">
+            No users found
+          </div>
+        ) : (
+          users.map((u) => {
+            const uId = u.id || (u as any)._id;
+            const isSelected = selectedUserIds.includes(uId);
+
+            return (
+              <div
+                key={uId}
+                className={clsx(
+                  'p-3.5 rounded-xl border bg-surface-lowest dark:bg-obsidian-900 space-y-2.5 shadow-xs transition-colors',
+                  isSelected
+                    ? 'border-emerald-500/50 bg-emerald-500/5 dark:bg-emerald-500/10'
+                    : 'border-outline-variant/60 dark:border-obsidian-750'
+                )}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    {onToggleSelect && (
+                      <input
+                        type="checkbox"
+                        checked={isSelected}
+                        onChange={() => onToggleSelect(uId)}
+                        className="w-4 h-4 rounded border-outline-variant bg-surface-lowest accent-emerald-600 focus:ring-emerald-500 cursor-pointer"
+                      />
+                    )}
+                    <div>
+                      <span className="font-semibold text-xs text-on-surface block">{u.name}</span>
+                      <span className="text-[11px] text-on-surface-variant font-mono">{u.email}</span>
+                    </div>
+                  </div>
+                  <span
+                    className={clsx(
+                      'px-2 py-0.5 rounded text-[10px] font-mono font-semibold uppercase',
+                      u.role === 'ADMIN'
+                        ? 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20'
+                        : u.role === 'FLEET_MANAGER'
+                        ? 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20'
+                        : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'
+                    )}
+                  >
+                    {u.role}
+                  </span>
+                </div>
+
+                <div className="flex items-center justify-between text-xs text-on-surface-variant pt-2 border-t border-outline-variant/30">
+                  <span className="text-[11px] truncate max-w-[160px]">
+                    {u.department || 'Operations'}
+                  </span>
+                  <StatusBadge status={u.accountStatus || (u.active ? 'ACTIVE' : 'INACTIVE')} size="sm" />
+                </div>
+
+                <div className="flex items-center justify-end gap-2 pt-2 border-t border-outline-variant/40 dark:border-obsidian-750">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => onEdit(u)}
+                    className="text-xs py-1"
+                    leftIcon={<Edit2 className="w-3 h-3" />}
+                  >
+                    Edit
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => onDelete(u)}
+                    className="text-error hover:bg-error/10 text-xs py-1"
+                    leftIcon={<Trash2 className="w-3 h-3 text-error" />}
+                  >
+                    Delete
+                  </Button>
+                </div>
+              </div>
+            );
+          })
+        )}
+      </div>
+
+      {/* Desktop Table */}
+      <div className="hidden md:block rounded-xl border border-outline-variant/60 bg-surface-lowest overflow-hidden">
         <table className="min-w-full text-sm">
           <thead className="bg-surface-low border-b border-outline-variant/60">
             {table.getHeaderGroups().map((headerGroup) => (

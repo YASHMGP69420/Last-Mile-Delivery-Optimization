@@ -214,7 +214,7 @@ export const SystemNotificationsPage: React.FC = () => {
               return (
                 <div
                   key={n._id || n.id}
-                  className={`p-4 rounded-xl bg-surface-lowest dark:bg-obsidian-900 border transition-colors flex items-start justify-between gap-4 ${
+                  className={`p-4 rounded-xl bg-surface-lowest dark:bg-obsidian-900 border transition-colors flex flex-col sm:flex-row sm:items-start justify-between gap-3 sm:gap-4 ${
                     isCritical
                       ? 'border-red-500/30 bg-red-500/5'
                       : isWarning

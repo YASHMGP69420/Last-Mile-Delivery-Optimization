@@ -25,7 +25,10 @@ import {
   Building2,
   Warehouse,
   Check,
+  BatteryCharging,
+  Fuel,
 } from 'lucide-react';
+import { clsx } from 'clsx';
 
 interface CreateVehicleForm {
   vehicleId: string;
@@ -1191,16 +1194,120 @@ export const FleetsPage: React.FC = () => {
               </div>
             )}
             {!vehiclesLoading && !vehiclesError && (
-              <Table
-                data={vehicles}
-                columns={vehicleColumns}
-                emptyMessage="No vehicles registered yet"
-                selectable
-                selectedIds={selectedVehicleIds}
-                onToggleSelect={handleToggleSelectVehicle}
-                onSelectAll={handleSelectAllVehicles}
-                getRowId={(v) => v.id || (v as any)._id}
-              />
+              <>
+                {/* Mobile Vehicle Cards */}
+                <div className="md:hidden flex flex-col gap-3 pb-16">
+                  {vehicles.length === 0 ? (
+                    <div className="p-8 text-center text-xs text-on-surface-variant bg-surface-lowest dark:bg-obsidian-900 rounded-xl border border-outline-variant/60">
+                      No vehicles registered yet
+                    </div>
+                  ) : (
+                    vehicles.map((v) => {
+                      const vId = v.id || (v as any)._id;
+                      const isSelected = selectedVehicleIds.includes(vId);
+                      const isElectric = v.fuelType === 'Electric';
+                      return (
+                        <div
+                          key={vId}
+                          className={clsx(
+                            'p-3.5 rounded-xl border bg-surface-lowest dark:bg-obsidian-900 space-y-2.5 shadow-xs transition-colors',
+                            isSelected
+                              ? 'border-emerald-500/50 bg-emerald-500/5 dark:bg-emerald-500/10'
+                              : 'border-outline-variant/60 dark:border-obsidian-750'
+                          )}
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="flex items-center gap-2">
+                              <input
+                                type="checkbox"
+                                checked={isSelected}
+                                onChange={() => handleToggleSelectVehicle(vId)}
+                                className="w-4 h-4 rounded border-outline-variant bg-surface-lowest accent-emerald-600 focus:ring-emerald-500 cursor-pointer"
+                              />
+                              <div>
+                                <span className="font-mono text-xs font-semibold text-on-surface block">
+                                  {v.vehicleId}
+                                </span>
+                                <span className="text-[11px] text-on-surface-variant">
+                                  {v.makeModel} ({v.type})
+                                </span>
+                              </div>
+                            </div>
+                            <StatusBadge status={v.availability} size="sm" />
+                          </div>
+
+                          <div className="grid grid-cols-2 gap-2 text-xs font-mono tabular-nums p-2 rounded-lg bg-surface-low dark:bg-obsidian-850 border border-outline-variant/30">
+                            <div>
+                              <span className="text-[10px] text-on-surface-variant block font-sans">Propulsion</span>
+                              <span className="text-on-surface font-medium flex items-center gap-1">
+                                {isElectric ? (
+                                  <>
+                                    <BatteryCharging className="w-3.5 h-3.5 text-emerald-600" />
+                                    {v.batterySoC ?? 85}% SoC
+                                  </>
+                                ) : (
+                                  <>
+                                    <Fuel className="w-3.5 h-3.5 text-amber-600" />
+                                    {v.kmPerLitre ?? 12} km/L
+                                  </>
+                                )}
+                              </span>
+                            </div>
+                            <div>
+                              <span className="text-[10px] text-on-surface-variant block font-sans">Capacity</span>
+                              <span className="text-on-surface font-medium">
+                                {v.capacityKg} kg {v.capacityM3 ? `• ${v.capacityM3} m³` : ''}
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center justify-between pt-2 border-t border-outline-variant/40 dark:border-obsidian-750 text-xs">
+                            <span className="text-[11px] text-on-surface-variant font-mono">
+                              Odo: {v.lastOdometerKm ? `${v.lastOdometerKm.toLocaleString()} km` : '0 km'}
+                            </span>
+                            <div className="flex items-center gap-1.5">
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => openEditModal(v)}
+                                className="text-xs py-1"
+                              >
+                                Edit
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                onClick={() => {
+                                  setDeletingVehicle(v);
+                                  setDeleteError(null);
+                                  setIsPermanentDelete(true);
+                                }}
+                                className="text-error hover:bg-error/10 text-xs py-1"
+                              >
+                                Delete
+                              </Button>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+
+                {/* Desktop Table View */}
+                <div className="hidden md:block">
+                  <Table
+                    data={vehicles}
+                    columns={vehicleColumns}
+                    emptyMessage="No vehicles registered yet"
+                    selectable
+                    selectedIds={selectedVehicleIds}
+                    onToggleSelect={handleToggleSelectVehicle}
+                    onSelectAll={handleSelectAllVehicles}
+                    getRowId={(v) => v.id || (v as any)._id}
+                  />
+                </div>
+              </>
             )}
           </div>
         </>
@@ -1222,12 +1329,67 @@ export const FleetsPage: React.FC = () => {
             </div>
           )}
           {!hubsLoading && !hubsError && (
-            <Table
-              data={hubs}
-              columns={hubColumns}
-              emptyMessage="No logistics hubs registered yet"
-              getRowId={(h) => h.id}
-            />
+            <>
+              {/* Mobile Hub Cards */}
+              <div className="md:hidden flex flex-col gap-3 pb-16">
+                {hubs.length === 0 ? (
+                  <div className="p-8 text-center text-xs text-on-surface-variant bg-surface-lowest dark:bg-obsidian-900 rounded-xl border border-outline-variant/60">
+                    No logistics hubs registered yet
+                  </div>
+                ) : (
+                  hubs.map((h) => (
+                    <div
+                      key={h.id}
+                      className="p-3.5 rounded-xl border border-outline-variant/60 dark:border-obsidian-750 bg-surface-lowest dark:bg-obsidian-900 space-y-2 shadow-xs"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <div className="flex items-center gap-1.5">
+                            <span className="font-semibold text-xs text-on-surface">{h.name}</span>
+                            <span className="font-mono font-semibold text-[10px] px-1.5 py-0.5 rounded bg-surface-low border border-outline-variant text-on-surface">
+                              {h.code}
+                            </span>
+                          </div>
+                          <span className="text-[11px] text-on-surface-variant block mt-0.5">{h.address}</span>
+                        </div>
+                        <StatusBadge status={h.isActive ? 'ACTIVE' : 'INACTIVE'} size="sm" />
+                      </div>
+
+                      <div className="flex items-center justify-between pt-2 border-t border-outline-variant/40 text-xs text-on-surface-variant font-mono">
+                        <span>{h.operatingHours?.open || '08:00'} - {h.operatingHours?.close || '20:00'}</span>
+                        <div className="flex items-center gap-1.5">
+                          <Button size="sm" variant="outline" onClick={() => openEditHubModal(h)} className="text-xs py-1">
+                            Edit
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            disabled={h.isCanonical}
+                            onClick={() => {
+                              setDeletingHub(h);
+                              setDeleteHubError(null);
+                            }}
+                            className="text-error hover:bg-error/10 text-xs py-1 disabled:opacity-40"
+                          >
+                            Delete
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+
+              {/* Desktop Table View */}
+              <div className="hidden md:block">
+                <Table
+                  data={hubs}
+                  columns={hubColumns}
+                  emptyMessage="No logistics hubs registered yet"
+                  getRowId={(h) => h.id}
+                />
+              </div>
+            </>
           )}
         </div>
       )}
