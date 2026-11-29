@@ -90,7 +90,7 @@ export const AdminSidebar: React.FC = () => {
   };
 
   return (
-    <div className="relative w-[60px] h-full shrink-0 z-40">
+    <div className="hidden md:block relative w-[60px] h-full shrink-0 z-40">
       <aside
         data-testid="admin-sidebar"
         aria-label="Operations Navigation"

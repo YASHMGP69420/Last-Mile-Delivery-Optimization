@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { AdminSidebar } from './AdminSidebar';
+import { AdminMobileBottomBar } from './AdminMobileBottomBar';
+import { AdminMobileDrawer } from './AdminMobileDrawer';
 import { useAuth } from '../../context/AuthContext';
 import { ArrowUp, Loader2 } from 'lucide-react';
 import { PageTransition } from '../common/MotionPrimitives';
@@ -11,6 +13,7 @@ export const AdminLayout: React.FC = () => {
   const location = useLocation();
   const mainRef = useRef<HTMLElement>(null);
   const [showScrollTop, setShowScrollTop] = useState(false);
+  const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
 
   const isMapRoute =
     location.pathname.startsWith('/admin/optimizer') ||
@@ -47,12 +50,12 @@ export const AdminLayout: React.FC = () => {
   }
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-surface-canvas p-3 lg:p-4 gap-3 lg:gap-4 select-none">
-      {/* Sleek Continuous Left Dock */}
+    <div className="flex h-screen w-screen overflow-hidden bg-surface-canvas p-0 pb-16 md:p-3 md:pb-3 lg:p-4 gap-0 md:gap-3 lg:gap-4 select-none">
+      {/* Sleek Continuous Left Dock (Desktop only) */}
       <AdminSidebar />
 
       {/* Main Content Viewport */}
-      <div className="flex flex-col flex-1 min-w-0 overflow-hidden relative">
+      <div className="flex flex-col flex-1 min-w-0 overflow-hidden relative px-3 pt-2 md:px-0 md:pt-0">
         <main
           ref={mainRef}
           data-scroll-container="primary"
@@ -71,13 +74,25 @@ export const AdminLayout: React.FC = () => {
         </main>
       </div>
 
+      {/* Mobile Bottom Navigation Dock */}
+      <AdminMobileBottomBar
+        onOpenDrawer={() => setIsMobileDrawerOpen(true)}
+        isDrawerOpen={isMobileDrawerOpen}
+      />
+
+      {/* Mobile Slide-Up Operations Sheet */}
+      <AdminMobileDrawer
+        isOpen={isMobileDrawerOpen}
+        onClose={() => setIsMobileDrawerOpen(false)}
+      />
+
       {!isMapRoute && showScrollTop && (
         <button
           type="button"
           aria-label="Scroll to top"
           title="Scroll to top"
           onClick={() => smoothScrollToTop(mainRef.current, 'smooth')}
-          className="fixed bottom-6 right-6 z-[45] h-10 w-10 rounded-full flex items-center justify-center bg-surface-lowest/95 dark:bg-obsidian-850/95 border border-outline-variant/80 dark:border-obsidian-700 shadow-lg backdrop-blur-sm text-on-surface hover:text-emerald-600 dark:hover:text-emerald-400 hover:border-emerald-500/40 transition-colors cursor-pointer"
+          className="fixed bottom-20 md:bottom-6 right-4 md:right-6 z-[45] h-10 w-10 rounded-full flex items-center justify-center bg-surface-lowest/95 dark:bg-obsidian-850/95 border border-outline-variant/80 dark:border-obsidian-700 shadow-lg backdrop-blur-sm text-on-surface hover:text-emerald-600 dark:hover:text-emerald-400 hover:border-emerald-500/40 transition-colors cursor-pointer"
         >
           <ArrowUp className="w-4 h-4" strokeWidth={1.5} />
         </button>

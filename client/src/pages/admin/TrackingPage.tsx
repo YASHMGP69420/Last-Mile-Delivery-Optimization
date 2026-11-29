@@ -10,6 +10,7 @@ import { Toast } from '../../components/common/Toast';
 import { Socket } from 'socket.io-client';
 import { mountRealtimeSocket } from '../../utils/socketClient';
 import { useRealtimeCatchup } from '../../hooks/useRealtimeCatchup';
+import { clsx } from 'clsx';
 import {
   Navigation,
   BatteryCharging,
@@ -118,6 +119,7 @@ export const TrackingPage: React.FC = () => {
   const [driverMsgSeverity, setDriverMsgSeverity] = useState<'INFO' | 'WARNING' | 'CRITICAL'>('INFO');
   const [isSendingDriverMsg, setIsSendingDriverMsg] = useState(false);
   const [msgNotice, setMsgNotice] = useState<string | null>(null);
+  const [mobileTrackingView, setMobileTrackingView] = useState<'MAP' | 'FLEET'>('MAP');
 
   const handleSendDriverMessage = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -954,10 +956,43 @@ export const TrackingPage: React.FC = () => {
         </div>
       )}
 
+      {/* Mobile View Toggle: Live Map vs Fleet List */}
+      <div className="lg:hidden flex items-center p-1 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200/80 dark:border-obsidian-750">
+        <button
+          type="button"
+          onClick={() => setMobileTrackingView('MAP')}
+          className={clsx(
+            'flex-1 py-1.5 text-xs font-medium rounded-lg transition-all',
+            mobileTrackingView === 'MAP'
+              ? 'bg-white dark:bg-obsidian-750 text-primary shadow-xs font-semibold'
+              : 'text-on-surface-variant hover:text-on-surface'
+          )}
+        >
+          Live Map & HUD
+        </button>
+        <button
+          type="button"
+          onClick={() => setMobileTrackingView('FLEET')}
+          className={clsx(
+            'flex-1 py-1.5 text-xs font-medium rounded-lg transition-all',
+            mobileTrackingView === 'FLEET'
+              ? 'bg-white dark:bg-obsidian-750 text-primary shadow-xs font-semibold'
+              : 'text-on-surface-variant hover:text-on-surface'
+          )}
+        >
+          Fleet Directory ({filteredVehicles.length})
+        </button>
+      </div>
+
       {/* Main Cockpit Split Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1 min-h-[600px]">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 flex-1 min-h-[500px]">
         {/* Left Side: Fleet Vehicle Directory (4 cols) */}
-        <div className="lg:col-span-4 flex flex-col rounded-xl border border-outline-variant/60 dark:border-obsidian-750 bg-surface-lowest dark:bg-obsidian-900 overflow-hidden shadow-xs">
+        <div
+          className={clsx(
+            'lg:col-span-4 flex flex-col rounded-xl border border-outline-variant/60 dark:border-obsidian-750 bg-surface-lowest dark:bg-obsidian-900 overflow-hidden shadow-xs',
+            mobileTrackingView === 'FLEET' ? 'flex' : 'hidden lg:flex'
+          )}
+        >
           {/* Search & Filter Header */}
           <div className="p-3.5 border-b border-outline-variant/40 dark:border-obsidian-750 space-y-2.5 bg-surface-low/50 dark:bg-obsidian-850/50">
             <div className="relative">
@@ -1007,7 +1042,10 @@ export const TrackingPage: React.FC = () => {
                 return (
                   <div
                     key={vId}
-                    onClick={() => setSelectedVehicleId(vId)}
+                    onClick={() => {
+                      setSelectedVehicleId(vId);
+                      setMobileTrackingView('MAP');
+                    }}
                     className={`p-3 rounded-lg cursor-pointer transition-colors ${
                       isSelected
                         ? 'bg-emerald-500/10 dark:bg-emerald-500/15 border border-emerald-500/30'
@@ -1036,6 +1074,7 @@ export const TrackingPage: React.FC = () => {
                               e.stopPropagation();
                               setSelectedVehicleId(vId);
                               handleLocateVehicle(v);
+                              setMobileTrackingView('MAP');
                             }}
                             className="p-1 rounded-md text-on-surface-variant hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-surface-container transition-colors"
                             title={`Find & Center ${v.vehicleId} on Map`}
@@ -1105,9 +1144,14 @@ export const TrackingPage: React.FC = () => {
         </div>
 
         {/* Right Side: Map Canvas & Telemetry HUD (8 cols) */}
-        <div className="lg:col-span-8 flex flex-col gap-5">
+        <div
+          className={clsx(
+            'lg:col-span-8 flex flex-col gap-4 sm:gap-5',
+            mobileTrackingView === 'MAP' ? 'flex' : 'hidden lg:flex'
+          )}
+        >
           {/* Map Display */}
-          <div className="relative z-0 w-full h-[450px] rounded-xl border border-outline-variant/60 overflow-hidden bg-surface-lowest shadow-soft">
+          <div className="relative z-0 w-full h-[340px] sm:h-[450px] rounded-xl border border-outline-variant/60 overflow-hidden bg-surface-lowest shadow-soft">
             <InteractiveMap
               stops={mapStops}
               hubs={hubs}

@@ -18,15 +18,15 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({ title, subtitle, actio
   const navigate = useNavigate();
 
   return (
-    <div className="space-y-4 mb-6">
-      {/* 1. Compact Top Workspace Bar (Navigation handled solely by AdminSidebar dock) */}
-      <header className="glass-surface rounded-xl px-4 py-2.5 flex items-center justify-between gap-4 transition-colors sticky top-0 z-30 border border-slate-200/80 dark:border-slate-800/80">
+    <div className="space-y-3 mb-4 md:space-y-4 md:mb-6">
+      {/* 1. Compact Top Workspace Bar */}
+      <header className="glass-surface rounded-xl px-3 py-2 md:px-4 md:py-2.5 flex items-center justify-between gap-2 md:gap-4 transition-colors sticky top-0 z-30 border border-slate-200/80 dark:border-slate-800/80">
         {/* Brand Logo & Role Indicator */}
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
           <div className="w-7 h-7 rounded-md bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700/80 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
             <Route className="w-3.5 h-3.5" strokeWidth={1.5} />
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             <h1 className="font-semibold text-sm tracking-tight text-slate-900 dark:text-slate-100">
               SmartRoute
             </h1>
@@ -34,15 +34,15 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({ title, subtitle, actio
               {user?.role === 'ADMIN' ? 'Admin' : 'Fleet Operations'}
             </span>
             {user?.isDemoData && (
-              <span className="text-xs px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200 dark:border-amber-800 font-normal">
+              <span className="text-[11px] px-1.5 py-0.5 rounded-md bg-amber-50 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200 dark:border-amber-800 font-normal">
                 Demo
               </span>
             )}
           </div>
         </div>
 
-        {/* Right Utility Cluster: Notifications & Incidents, Theme & Operator */}
-        <div className="flex items-center gap-2.5 shrink-0">
+        {/* Right Utility Cluster: Notifications, Theme Switch & Operator */}
+        <div className="flex items-center gap-2 shrink-0">
           <button
             onClick={() => navigate('/admin/notifications')}
             title="Alerts & Driver Incidents"
@@ -53,8 +53,9 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({ title, subtitle, actio
             <span className="hidden sm:inline">Alerts</span>
           </button>
 
-          <div className="hidden sm:block">
-            <ThemeToggle />
+          <div className="flex items-center">
+            <ThemeToggle showLabel={false} className="sm:hidden" />
+            <ThemeToggle showLabel={true} className="hidden sm:inline-flex" />
           </div>
 
           {user?.name && (

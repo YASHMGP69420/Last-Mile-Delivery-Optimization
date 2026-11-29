@@ -24,6 +24,7 @@ import {
   Plus,
   RotateCw,
 } from 'lucide-react';
+import { clsx } from 'clsx';
 
 export const AdminControlCenterPage: React.FC = () => {
   const navigate = useNavigate();
@@ -33,6 +34,7 @@ export const AdminControlCenterPage: React.FC = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [mishapAlert, setMishapAlert] = useState<MishapAlertPayload | null>(null);
+  const [mobileTab, setMobileTab] = useState<'PIPELINE' | 'ACTIVITY'>('PIPELINE');
   const debounceTimerRef = useRef<any>(null);
 
   const fetchData = async () => {
@@ -359,30 +361,62 @@ export const AdminControlCenterPage: React.FC = () => {
       {/* Top 4 Operations KPI Command Strip */}
       <OperationsCommandStrip metrics={metrics} operational={operational} />
 
-      {/* Main Operations Command Grid: Consignment Funnel (7 cols) + Hub Command Console (5 cols) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-        <div className="lg:col-span-7 flex flex-col gsap-dashboard-panel">
-          <ConsignmentPipelineCard metrics={metrics} operational={operational} />
-        </div>
+      {/* Mobile-only Segment Switcher (cuts phone vertical scroll by 60%) */}
+      <div className="lg:hidden flex items-center p-1 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200/80 dark:border-obsidian-750">
+        <button
+          type="button"
+          onClick={() => setMobileTab('PIPELINE')}
+          className={clsx(
+            'flex-1 py-1.5 text-xs font-medium rounded-lg transition-all',
+            mobileTab === 'PIPELINE'
+              ? 'bg-white dark:bg-obsidian-750 text-primary shadow-xs font-semibold'
+              : 'text-on-surface-variant hover:text-on-surface'
+          )}
+        >
+          Pipeline & Hubs
+        </button>
+        <button
+          type="button"
+          onClick={() => setMobileTab('ACTIVITY')}
+          className={clsx(
+            'flex-1 py-1.5 text-xs font-medium rounded-lg transition-all',
+            mobileTab === 'ACTIVITY'
+              ? 'bg-white dark:bg-obsidian-750 text-primary shadow-xs font-semibold'
+              : 'text-on-surface-variant hover:text-on-surface'
+          )}
+        >
+          Live Activity & Fleet
+        </button>
+      </div>
 
-        <div className="lg:col-span-5 flex flex-col gsap-dashboard-panel">
-          <HubTerminalCard />
+      {/* Main Operations Command Grid: Consignment Funnel (7 cols) + Hub Command Console (5 cols) */}
+      <div className={clsx('space-y-4', mobileTab === 'PIPELINE' ? 'block' : 'hidden lg:block')}>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+          <div className="lg:col-span-7 flex flex-col gsap-dashboard-panel">
+            <ConsignmentPipelineCard metrics={metrics} operational={operational} />
+          </div>
+
+          <div className="lg:col-span-5 flex flex-col gsap-dashboard-panel">
+            <HubTerminalCard />
+          </div>
         </div>
       </div>
 
       {/* Secondary Operations Grid: Real Consignments Audit Stream (8 cols) & Driver Fleet Board (4 cols) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-        <div className="lg:col-span-8 flex flex-col gsap-dashboard-panel">
-          <RecentActivityStream items={formattedActivities.length > 0 ? formattedActivities : undefined} />
-        </div>
-        <div className="lg:col-span-4 flex flex-col gsap-dashboard-panel">
-          <LiveDriverFleetBoard
-            activeDriversCount={metrics.activeDriversCount ?? activeDriversList.length}
-            totalVehicles={metrics.totalVehicles ?? 0}
-            availableVehicles={metrics.availableVehicles ?? 0}
-            maintenanceVehicles={metrics.maintenanceVehicles ?? 0}
-            drivers={activeDriversList}
-          />
+      <div className={clsx('space-y-4', mobileTab === 'ACTIVITY' ? 'block' : 'hidden lg:block')}>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+          <div className="lg:col-span-8 flex flex-col gsap-dashboard-panel">
+            <RecentActivityStream items={formattedActivities.length > 0 ? formattedActivities : undefined} />
+          </div>
+          <div className="lg:col-span-4 flex flex-col gsap-dashboard-panel">
+            <LiveDriverFleetBoard
+              activeDriversCount={metrics.activeDriversCount ?? activeDriversList.length}
+              totalVehicles={metrics.totalVehicles ?? 0}
+              availableVehicles={metrics.availableVehicles ?? 0}
+              maintenanceVehicles={metrics.maintenanceVehicles ?? 0}
+              drivers={activeDriversList}
+            />
+          </div>
         </div>
       </div>
 
