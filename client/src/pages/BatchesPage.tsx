@@ -326,8 +326,6 @@ export const BatchesPage: React.FC = () => {
               size="sm"
               variant="primary"
               onClick={() => {
-                const firstVeh = vehicles[0]?.id || (vehicles[0] as any)?._id || '';
-                const firstDrv = drivers[0]?.id || (drivers[0] as any)?._id || '';
                 const canonicalHub = hubs.find((h) => h.isCanonical) || hubs[0];
                 setFormData({
                   code: `BATCH-${Date.now().toString().slice(-4)}`,
@@ -337,8 +335,8 @@ export const BatchesPage: React.FC = () => {
                   depotName: canonicalHub ? canonicalHub.name : 'Central Dispatch Hub',
                   depotAddress: canonicalHub ? canonicalHub.address : 'Central Logistics Hub Bay',
                   hubId: canonicalHub ? canonicalHub.id : '',
-                  vehicleId: firstVeh,
-                  driverId: firstDrv,
+                  vehicleId: '',
+                  driverId: '',
                 });
                 setCreateModalOpen(true);
               }}
@@ -683,7 +681,7 @@ export const BatchesPage: React.FC = () => {
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-xs font-semibold text-on-surface-variant block mb-1">Preassigned Vehicle</label>
+              <label className="text-xs font-semibold text-on-surface-variant block mb-1">Assigned Vehicle</label>
               <select
                 value={formData.vehicleId}
                 onChange={(e) => {
@@ -702,7 +700,7 @@ export const BatchesPage: React.FC = () => {
                 }}
                 className="w-full h-10 px-3 rounded-xl border border-outline-variant/60 text-xs bg-surface-lowest text-on-surface font-medium focus:ring-2 focus:ring-primary/20 focus:border-primary"
               >
-                <option value="">— No Vehicle Allocated —</option>
+                <option value="">— Auto-Assign Available Vehicle —</option>
                 {vehicles.map((v) => (
                   <option key={v.id || (v as any)._id} value={v.id || (v as any)._id}>
                     {v.vehicleId} • {v.makeModel} ({v.capacityKg} kg)
@@ -711,7 +709,7 @@ export const BatchesPage: React.FC = () => {
               </select>
             </div>
             <div>
-              <label className="text-xs font-semibold text-on-surface-variant block mb-1">Preassigned Driver</label>
+              <label className="text-xs font-semibold text-on-surface-variant block mb-1">Assigned Driver</label>
               <select
                 value={formData.driverId}
                 onChange={(e) => {
@@ -730,7 +728,7 @@ export const BatchesPage: React.FC = () => {
                 }}
                 className="w-full h-10 px-3 rounded-xl border border-outline-variant/60 text-xs bg-surface-lowest text-on-surface font-medium focus:ring-2 focus:ring-primary/20 focus:border-primary"
               >
-                <option value="">— No Driver Allocated —</option>
+                <option value="">— Auto-Assign Available Driver —</option>
                 {drivers.map((d) => {
                   const dId = d.id || (d as any)._id;
                   const dName = typeof d.userId === 'object' && (d.userId as any)?.name ? (d.userId as any).name : d.licenseNumber;
@@ -822,7 +820,7 @@ export const BatchesPage: React.FC = () => {
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-xs font-semibold text-on-surface-variant block mb-1">Preassigned Vehicle</label>
+              <label className="text-xs font-semibold text-on-surface-variant block mb-1">Assigned Vehicle</label>
               <select
                 value={formData.vehicleId}
                 onChange={(e) => {
@@ -841,7 +839,7 @@ export const BatchesPage: React.FC = () => {
                 }}
                 className="w-full h-10 px-3 rounded-xl border border-outline-variant/60 text-xs bg-surface-lowest text-on-surface font-medium focus:ring-2 focus:ring-primary/20 focus:border-primary"
               >
-                <option value="">— No Vehicle Allocated —</option>
+                <option value="">— Auto-Assign Available Vehicle —</option>
                 {vehicles.map((v) => (
                   <option key={v.id || (v as any)._id} value={v.id || (v as any)._id}>
                     {v.vehicleId} • {v.makeModel} ({v.capacityKg} kg)
@@ -850,7 +848,7 @@ export const BatchesPage: React.FC = () => {
               </select>
             </div>
             <div>
-              <label className="text-xs font-semibold text-on-surface-variant block mb-1">Preassigned Driver</label>
+              <label className="text-xs font-semibold text-on-surface-variant block mb-1">Assigned Driver</label>
               <select
                 value={formData.driverId}
                 onChange={(e) => {
@@ -869,7 +867,7 @@ export const BatchesPage: React.FC = () => {
                 }}
                 className="w-full h-10 px-3 rounded-xl border border-outline-variant/60 text-xs bg-surface-lowest text-on-surface font-medium focus:ring-2 focus:ring-primary/20 focus:border-primary"
               >
-                <option value="">— No Driver Allocated —</option>
+                <option value="">— Auto-Assign Available Driver —</option>
                 {drivers.map((d) => {
                   const dId = d.id || (d as any)._id;
                   const dName = typeof d.userId === 'object' && (d.userId as any)?.name ? (d.userId as any).name : d.licenseNumber;

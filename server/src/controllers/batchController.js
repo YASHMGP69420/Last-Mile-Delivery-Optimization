@@ -265,9 +265,22 @@ const createBatch = async (req, res, next) => {
       depot,
       hubId,
       deliveryIds = [],
-      vehicleIds = [],
-      driverIds = [],
+      vehicleIds,
+      vehicleId,
+      driverIds,
+      driverId,
     } = req.body;
+
+    const normalizedVehicleIds = Array.isArray(vehicleIds)
+      ? vehicleIds
+      : vehicleId
+      ? [vehicleId]
+      : [];
+    const normalizedDriverIds = Array.isArray(driverIds)
+      ? driverIds
+      : driverId
+      ? [driverId]
+      : [];
 
     const rawCode = code !== undefined && code !== null ? String(code).trim() : '';
     const formattedCode = (rawCode || `BATCH-${Date.now().toString().slice(-6)}`).toUpperCase();
@@ -374,8 +387,8 @@ const createBatch = async (req, res, next) => {
     }
 
     // Auto-assign vehicle & driver if not explicitly provided and batch has deliveries
-    let finalVehicleIds = Array.isArray(vehicleIds) ? [...vehicleIds] : [];
-    let finalDriverIds = Array.isArray(driverIds) ? [...driverIds] : [];
+    let finalVehicleIds = [...normalizedVehicleIds];
+    let finalDriverIds = [...normalizedDriverIds];
 
     if (finalVehicleIds.length === 0 && deliveries.length > 0) {
       const vehicleFilter = {
@@ -545,7 +558,7 @@ const getBatchById = async (req, res, next) => {
  */
 const updateBatch = async (req, res, next) => {
   try {
-    const { name, date, shift, depot, hubId, deliveryIds, vehicleIds, driverIds } = req.body;
+    const { name, date, shift, depot, hubId, deliveryIds, vehicleIds, vehicleId, driverIds, driverId } = req.body;
     const batch = await DeliveryBatch.findById(req.params.id);
     if (!batch) {
       throw new AppError('Delivery batch not found', 404, 'NOT_FOUND');
@@ -586,8 +599,38 @@ const updateBatch = async (req, res, next) => {
       }
       batch.date = date;
     }
-    if (vehicleIds) batch.vehicleIds = vehicleIds;
-    if (driverIds) batch.driverIds = driverIds;
+
+    const resolvedVehicleIds = vehicleIds !== undefined
+      ? (Array.isArray(vehicleIds) ? vehicleIds : [vehicleIds])
+      : vehicleId !== undefined
+      ? (vehicleId ? [vehicleId] : [])
+      : null;
+
+    const resolvedDriverIds = driverIds !== undefined
+      ? (Array.isArray(driverIds) ? driverIds : [driverIds])
+      : driverId !== undefined
+      ? (driverId ? [driverId] : [])
+      : null;
+
+    if (resolvedVehicleIds !== null) {
+      batch.vehicleIds = resolvedVehicleIds;
+      const targetVehicleId = resolvedVehicleIds[0] || null;
+      // Synchronize vehicle assignment with any existing pending, planned, or draft route for this batch
+      await Route.updateMany(
+        { batchId: batch._id, status: { $in: ['DRAFT', 'PLANNED', 'PENDING'] } },
+        { vehicleId: targetVehicleId }
+      );
+    }
+
+    if (resolvedDriverIds !== null) {
+      batch.driverIds = resolvedDriverIds;
+      const targetDriverId = resolvedDriverIds[0] || null;
+      // Synchronize driver assignment with any existing pending, planned, or draft route for this batch
+      await Route.updateMany(
+        { batchId: batch._id, status: { $in: ['DRAFT', 'PLANNED', 'PENDING'] } },
+        { driverId: targetDriverId }
+      );
+    }
 
     if (deliveryIds && Array.isArray(deliveryIds)) {
       // Unlink removed deliveries
@@ -612,6 +655,7 @@ const updateBatch = async (req, res, next) => {
 
     socketService.emitBatchUpdated({ batch });
     socketService.emitDeliveriesUpdated({ batchId: batch._id });
+    socketService.emitRouteUpdated({ batchId: batch._id });
 
     res.status(200).json({
       success: true,
@@ -859,6 +903,13 @@ const assignBatchFleet = async (req, res, next) => {
       batch.driverIds = targetDriverIds;
       await batch.save();
 
+      const syncVehId = targetVehicleIds[0] || null;
+      const syncDrvId = targetDriverIds[0] || null;
+      await Route.updateMany(
+        { batchId: batch._id, status: { $in: ['DRAFT', 'PLANNED', 'PENDING'] } },
+        { vehicleId: syncVehId, driverId: syncDrvId }
+      );
+
       await recordAuditEvent({
         batchId: batch._id,
         type: AUDIT_EVENT_TYPES.STATUS_CHANGE,
@@ -870,6 +921,7 @@ const assignBatchFleet = async (req, res, next) => {
     }
 
     socketService.emitBatchUpdated({ batch });
+    socketService.emitRouteUpdated({ batchId: batch._id });
 
     res.status(200).json({
       success: true,

@@ -114,11 +114,18 @@ async function executeDispatch({
   }
 
   // 2. Comprehensive Pre-Dispatch Eligibility Validation
+  const batchVehId = batch?.vehicleIds?.[0]
+    ? (typeof batch.vehicleIds[0] === 'object' ? (batch.vehicleIds[0]._id || batch.vehicleIds[0].id) : batch.vehicleIds[0])
+    : undefined;
+  const batchDrvId = batch?.driverIds?.[0]
+    ? (typeof batch.driverIds[0] === 'object' ? (batch.driverIds[0]._id || batch.driverIds[0].id) : batch.driverIds[0])
+    : undefined;
+
   const validation = await validateDispatchEligibility({
     routeId: route ? route._id : undefined,
     batchId: batch ? batch._id : (route ? route.batchId : undefined),
-    vehicleId: vehicleId || (route ? route.vehicleId : undefined),
-    driverId: driverId || (route ? route.driverId : undefined),
+    vehicleId: vehicleId || (route ? route.vehicleId : undefined) || batchVehId,
+    driverId: driverId || (route ? route.driverId : undefined) || batchDrvId,
     stopSequence: confirmedStopSequence || deliveryIds,
     allowPartialEligible: true,
   });

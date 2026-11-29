@@ -13,7 +13,7 @@ import { useOptimization } from '../../hooks/useOptimization';
 import { RoutesApi } from '../../api/routeApi';
 import { OpenInGoogleMapsButton } from '../../components/maps/OpenInGoogleMapsButton';
 import { BaselineEvaluationResult } from '../../types/route';
-import { Driver } from '../../types';
+import { Driver, Vehicle } from '../../types';
 import { clearInFlightCache } from '../../api/client';
 import { mountRealtimeSocket } from '../../utils/socketClient';
 import { useRealtimeCatchup } from '../../hooks/useRealtimeCatchup';
@@ -254,17 +254,30 @@ export const RoutePlannerPage: React.FC = () => {
   } = useOptimization();
 
   const [selectedDriverOverride, setSelectedDriverOverride] = useState<Driver | null>(null);
+  const [selectedVehicleOverride, setSelectedVehicleOverride] = useState<Vehicle | null>(null);
 
   const optVehicleId = optResult?.vehicleAssignments?.[0]?.vehicleId;
   const optDriverId = optResult?.vehicleAssignments?.[0]?.driverId;
 
+  const batchVehicleRef = selectedBatch?.vehicleIds?.[0];
+  const batchVehicleId =
+    typeof batchVehicleRef === 'string'
+      ? batchVehicleRef
+      : batchVehicleRef?.id || (batchVehicleRef as any)?._id;
+
   const resolvedVehicle =
-    (optVehicleId
-      ? vehicles.find((v) => v.id === optVehicleId || v.vehicleId === optVehicleId || (v as any)._id === optVehicleId)
+    selectedVehicleOverride ||
+    (batchVehicleId
+      ? vehicles.find((v) => v.id === batchVehicleId || v.vehicleId === batchVehicleId || (v as any)._id === batchVehicleId) ||
+        (typeof batchVehicleRef === 'object' ? (batchVehicleRef as any) : null)
       : null) ||
     (selectedVehicleId
       ? vehicles.find((v) => v.id === selectedVehicleId || v.vehicleId === selectedVehicleId || (v as any)._id === selectedVehicleId)
       : null) ||
+    (optVehicleId
+      ? vehicles.find((v) => v.id === optVehicleId || v.vehicleId === optVehicleId || (v as any)._id === optVehicleId)
+      : null) ||
+    vehicles.find((v) => v.availability !== 'MAINTENANCE' && v.availability !== 'RETIRED') ||
     vehicles[0] ||
     null;
 
@@ -823,6 +836,8 @@ export const RoutePlannerPage: React.FC = () => {
             selectedBatchId={selectedBatchId}
             onSelectBatch={(newBatchId) => {
               setSelectedBatchId(newBatchId);
+              setSelectedVehicleOverride(null);
+              setSelectedDriverOverride(null);
               setOptResult(null);
               clearOptResult();
               setOptError(null);
@@ -1036,6 +1051,7 @@ export const RoutePlannerPage: React.FC = () => {
         vehicles={vehicles}
         drivers={drivers}
         onSelectDriver={setSelectedDriverOverride}
+        onSelectVehicle={setSelectedVehicleOverride}
       />
 
       {/* Toast Notification */}

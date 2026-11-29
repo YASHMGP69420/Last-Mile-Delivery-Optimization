@@ -224,11 +224,42 @@ async function validateDispatchEligibility({
   }
 
   // 5. Resolve & Validate Vehicle
-  const finalVehicleId = vehicleId || (route && route.vehicleId);
+  const batchVehicleRef = batch?.vehicleIds?.[0];
+  const batchVehicleId = batchVehicleRef
+    ? (typeof batchVehicleRef === 'object' ? (batchVehicleRef._id || batchVehicleRef.id) : batchVehicleRef)
+    : null;
+  let finalVehicleId = (vehicleId && String(vehicleId).trim() !== '') ? vehicleId : ((route && route.vehicleId) || batchVehicleId);
   let totalPayloadKg = eligibleDeliveries.reduce((sum, d) => sum + (Number(d.weightKg) || 0), 0);
   totalPayloadKg = parseFloat(totalPayloadKg.toFixed(2));
   let capacityKg = 1000;
   let excessKg = 0;
+
+  // Auto-assign available vehicle if none specified and batch has deliveries
+  if (!finalVehicleId && eligibleDeliveries.length > 0) {
+    const isDemo = Boolean(route?.isDemoData || batch?.isDemoData);
+    const vehFilter = {
+      availability: { $in: [VEHICLE_STATUS.AVAILABLE, VEHICLE_STATUS.ASSIGNED] },
+      isDemoData: isDemo ? true : { $ne: true },
+    };
+    if (batch?.hubId) {
+      vehFilter.homeHubId = batch.hubId;
+    }
+    let pool = await Vehicle.find(vehFilter);
+    if (pool.length === 0 && vehFilter.homeHubId) {
+      delete vehFilter.homeHubId;
+      pool = await Vehicle.find(vehFilter);
+    }
+    const activeVehSet = new Set(activeRoutes.map((r) => r.vehicleId?.toString()).filter(Boolean));
+    const freeVehicles = pool.filter((v) => !activeVehSet.has(v._id.toString()));
+    const fitting = freeVehicles
+      .filter((v) => (v.capacityKg || 0) >= totalPayloadKg)
+      .sort((a, b) => (a.capacityKg || 0) - (b.capacityKg || 0));
+    const fallbackLargest = [...freeVehicles].sort((a, b) => (b.capacityKg || 0) - (a.capacityKg || 0));
+    const autoChosen = fitting[0] || fallbackLargest[0];
+    if (autoChosen) {
+      finalVehicleId = autoChosen._id;
+    }
+  }
 
   if (finalVehicleId) {
     if (mongoose.Types.ObjectId.isValid(finalVehicleId)) {
@@ -347,7 +378,43 @@ async function validateDispatchEligibility({
   }
 
   // 6. Resolve & Validate Driver
-  const finalDriverId = driverId || (route && route.driverId);
+  const batchDriverRef = batch?.driverIds?.[0];
+  const batchDriverId = batchDriverRef
+    ? (typeof batchDriverRef === 'object' ? (batchDriverRef._id || batchDriverRef.id) : batchDriverRef)
+    : null;
+  let finalDriverId = (driverId && String(driverId).trim() !== '') ? driverId : ((route && route.driverId) || batchDriverId);
+
+  // Auto-assign available driver if none specified
+  if (!finalDriverId && vehicle) {
+    const pairedDrvId = vehicle.assignedDriverId
+      ? (typeof vehicle.assignedDriverId === 'object' ? (vehicle.assignedDriverId._id || vehicle.assignedDriverId.id) : vehicle.assignedDriverId)
+      : null;
+    const activeDrvSet = new Set(activeRoutes.map((r) => r.driverId?.toString()).filter(Boolean));
+    if (pairedDrvId && mongoose.Types.ObjectId.isValid(pairedDrvId)) {
+      const pairedDriverDoc = await Driver.findById(pairedDrvId);
+      if (
+        pairedDriverDoc &&
+        [DRIVER_AVAILABILITY.AVAILABLE, DRIVER_AVAILABILITY.ON_DUTY].includes(pairedDriverDoc.availability) &&
+        !activeDrvSet.has(pairedDriverDoc._id.toString())
+      ) {
+        finalDriverId = pairedDriverDoc._id;
+      }
+    }
+
+    if (!finalDriverId) {
+      const isDemo = Boolean(route?.isDemoData || batch?.isDemoData);
+      const drvFilter = {
+        availability: { $in: [DRIVER_AVAILABILITY.AVAILABLE, DRIVER_AVAILABILITY.ON_DUTY] },
+        isDemoData: isDemo ? true : { $ne: true },
+      };
+      const candidateDrivers = await Driver.find(drvFilter).sort({ rating: -1, onTimeRuns: -1, licenseNumber: 1 });
+      const freeDriver = candidateDrivers.find((d) => !activeDrvSet.has(d._id.toString()));
+      if (freeDriver) {
+        finalDriverId = freeDriver._id;
+      }
+    }
+  }
+
   if (finalDriverId) {
     if (mongoose.Types.ObjectId.isValid(finalDriverId)) {
       driver = await Driver.findById(finalDriverId);

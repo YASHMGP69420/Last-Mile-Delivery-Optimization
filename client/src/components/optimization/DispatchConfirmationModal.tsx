@@ -40,6 +40,7 @@ export interface DispatchConfirmationModalProps {
   vehicles?: Vehicle[];
   drivers?: Driver[];
   onSelectDriver?: (driver: Driver | null) => void;
+  onSelectVehicle?: (vehicle: Vehicle | null) => void;
 }
 
 export const DispatchConfirmationModal: React.FC<DispatchConfirmationModalProps> = ({
@@ -63,11 +64,13 @@ export const DispatchConfirmationModal: React.FC<DispatchConfirmationModalProps>
   vehicles = [],
   drivers = [],
   onSelectDriver,
+  onSelectVehicle,
 }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [dispatchingRouteIndex, setDispatchingRouteIndex] = useState<number | null>(null);
   const [multiBinDispatchError, setMultiBinDispatchError] = useState<string | null>(null);
   const [selectedDriverOverride, setSelectedDriverOverride] = useState<Driver | null>(null);
+  const [selectedVehicleOverride, setSelectedVehicleOverride] = useState<Vehicle | null>(null);
 
   // Sync selected driver override when incoming driver prop updates
   React.useEffect(() => {
@@ -76,10 +79,22 @@ export const DispatchConfirmationModal: React.FC<DispatchConfirmationModalProps>
     }
   }, [driver]);
 
+  // Sync selected vehicle override when incoming vehicle prop updates
+  React.useEffect(() => {
+    if (vehicle) {
+      setSelectedVehicleOverride(vehicle);
+    }
+  }, [vehicle]);
+
   const activeDriver =
     selectedDriverOverride ||
     driver ||
     (drivers.length > 0 ? drivers.find((d) => d.availability !== 'IN_TRANSIT') || drivers[0] : null);
+
+  const activeVehicle =
+    selectedVehicleOverride ||
+    vehicle ||
+    (vehicles.length > 0 ? vehicles.find((v) => v.availability !== 'MAINTENANCE' && v.availability !== 'RETIRED') || vehicles[0] : null);
 
   const handleDriverChange = (driverId: string) => {
     const found = drivers.find((d) => (d.id || (d as any)._id) === driverId) || null;
@@ -89,16 +104,34 @@ export const DispatchConfirmationModal: React.FC<DispatchConfirmationModalProps>
     }
   };
 
+  const handleVehicleChange = (vehicleId: string) => {
+    const found = vehicles.find((v) => (v.id || (v as any)._id) === vehicleId) || null;
+    setSelectedVehicleOverride(found);
+    if (onSelectVehicle) {
+      onSelectVehicle(found);
+    }
+    // If vehicle has a paired driver and driver is currently unassigned, auto-select paired driver
+    if (found?.assignedDriverId && !selectedDriverOverride) {
+      const pDrvId = typeof found.assignedDriverId === 'object'
+        ? (found.assignedDriverId as any).id || (found.assignedDriverId as any)._id
+        : found.assignedDriverId;
+      const matchingDrv = drivers.find((d) => (d.id || (d as any)._id) === pDrvId);
+      if (matchingDrv) {
+        handleDriverChange(matchingDrv.id || (matchingDrv as any)._id);
+      }
+    }
+  };
+
   // Determine if we're in multi-bin mode
   const isMultiBin = routes.length > 1 || vehicleAssignments.length > 1;
 
   // For single-bin mode (backward compatibility)
   const totalPayloadKg = stops.reduce((acc, s) => acc + (s.weightKg || 0), 0);
-  const capacityKg = vehicle?.capacityKg || 1000;
+  const capacityKg = activeVehicle?.capacityKg || 1000;
   const isPayloadValid = totalPayloadKg <= capacityKg;
   const isDriverAssigned = Boolean(activeDriver);
-  const isVehicleAssigned = Boolean(vehicle);
-  const isVehicleAvailable = vehicle?.availability !== 'MAINTENANCE' && vehicle?.availability !== 'RETIRED';
+  const isVehicleAssigned = Boolean(activeVehicle);
+  const isVehicleAvailable = activeVehicle?.availability !== 'MAINTENANCE' && activeVehicle?.availability !== 'RETIRED';
   const isDriverAvailable = activeDriver?.availability !== 'IN_TRANSIT';
 
   const canDispatchSingle =
@@ -523,32 +556,66 @@ export const DispatchConfirmationModal: React.FC<DispatchConfirmationModalProps>
                 </span>
                 <span
                   className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded ${
-                    isPayloadValid && isVehicleAvailable
+                    isPayloadValid && isVehicleAvailable && isVehicleAssigned
                       ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
                       : 'bg-red-500/15 text-red-700 dark:text-red-300'
                   }`}
                 >
-                  {isPayloadValid && isVehicleAvailable ? 'PASS' : isPayloadValid ? 'VEHICLE UNAVAILABLE' : 'OVERWEIGHT'}
+                  {isPayloadValid && isVehicleAvailable && isVehicleAssigned
+                    ? 'PASS'
+                    : !isVehicleAssigned
+                    ? 'NO VEHICLE'
+                    : !isVehicleAvailable
+                    ? 'VEHICLE UNAVAILABLE'
+                    : 'OVERWEIGHT'}
                 </span>
               </div>
+
+              {/* Dynamic Vehicle Reassignment Selector */}
+              {vehicles.length > 0 && (
+                <div className="pt-1">
+                  <label htmlFor="modal-vehicle-select" className="text-[10px] text-on-surface-variant block uppercase font-sans mb-1">
+                    Select Fleet Vehicle
+                  </label>
+                  <select
+                    id="modal-vehicle-select"
+                    data-testid="modal-vehicle-select"
+                    value={activeVehicle?.id || (activeVehicle as any)?._id || ''}
+                    onChange={(e) => handleVehicleChange(e.target.value)}
+                    className="w-full text-xs font-medium bg-surface-lowest text-on-surface border border-outline-variant/60 rounded-md py-1.5 px-2.5 focus:outline-none focus:ring-1 focus:ring-primary"
+                  >
+                    <option value="">— Select an available vehicle —</option>
+                    {vehicles.map((v) => {
+                      const vId = v.id || (v as any)._id;
+                      const isAvail = v.availability !== 'MAINTENANCE' && v.availability !== 'RETIRED';
+                      return (
+                        <option key={vId} value={vId}>
+                          {v.vehicleId || v.registrationNumber} • {v.makeModel} ({v.capacityKg} kg) {!isAvail ? `• ${v.availability}` : '• Ready'}
+                        </option>
+                      );
+                    })}
+                  </select>
+                </div>
+              )}
+
               <div className="grid grid-cols-3 gap-2 text-xs font-mono pt-1">
                 <div>
                   <span className="text-[10px] text-on-surface-variant block uppercase font-sans">Vehicle</span>
                   <span className="font-semibold text-on-surface truncate block">
-                    {vehicle?.vehicleId || vehicle?.makeModel || 'Assigned Vehicle'}
+                    {activeVehicle?.vehicleId || activeVehicle?.makeModel || 'Assigned Vehicle'}
                   </span>
                 </div>
                 <div>
                   <span className="text-[10px] text-on-surface-variant block uppercase font-sans">
-                    {vehicle?.fuelType === 'Electric' ? 'Battery SoC' : 'Propulsion / Fuel'}
+                    {activeVehicle?.fuelType === 'Electric' ? 'Battery SoC' : 'Propulsion / Fuel'}
                   </span>
                   <span className="font-semibold text-emerald-600 flex items-center gap-1">
-                    {vehicle?.fuelType === 'Electric' ? (
+                    {activeVehicle?.fuelType === 'Electric' ? (
                       <>
-                        <Zap className="w-3 h-3" /> {vehicle?.batterySoC ?? 95}%
+                        <Zap className="w-3 h-3" /> {activeVehicle?.batterySoC ?? 95}%
                       </>
                     ) : (
-                      <span>{vehicle?.fuelType || 'Diesel'}</span>
+                      <span>{activeVehicle?.fuelType || 'Diesel'}</span>
                     )}
                   </span>
                 </div>
