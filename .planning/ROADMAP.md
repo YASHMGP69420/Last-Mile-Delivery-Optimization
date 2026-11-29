@@ -96,12 +96,13 @@ Plans:
 
 ### Phase 32: Mobile & Handheld Device UI Overhaul for Admin & Fleet Manager
 
-**Goal:** Overhaul the mobile and handheld device user interface for Admin and Fleet Manager roles. Eliminate screen occlusion, clutter, and cramped desktop tables on phone viewports in favor of a clean, responsive navigation architecture (mobile bottom navigation bar, quick sheet, edge-to-edge content container), adaptive touch-friendly KPI cards, and streamlined mobile batch/delivery management.
-**Requirements**: MOBILE-01, MOBILE-02, MOBILE-03
+**Goal:** Overhaul the mobile and handheld device user interface across ALL 11 Admin and Fleet Manager pages. Eliminate screen occlusion, clutter, and cramped desktop tables on phone viewports in favor of a clean, responsive navigation architecture (mobile bottom navigation bar, quick sheet, edge-to-edge content container), adaptive touch-friendly cards, collapsible filter sheets, and thumb-friendly mobile layouts across every page.
+**Requirements**: MOBILE-01, MOBILE-02, MOBILE-03, MOBILE-04
 **Depends on:** Phase 31
-**Plans:** 3 plans
+**Plans:** 4 plans
 
 Plans:
-- [ ] 32-01-PLAN.md: Mobile Navigation Shell & Viewport Architecture (Bottom Navigation Dock, Mobile Drawer Sheet, Responsive Header & Edge-to-Edge Container)
-- [ ] 32-02-PLAN.md: Operations Control Center & Analytics Mobile De-Cluttering (Dense KPI Strip, Collapsible Pipeline/Hub Cards, Responsive Activity Stack)
-- [ ] 32-03-PLAN.md: Deliveries Manifest & Batch Management Mobile Streamlining (Single-Line Filter Sheet, Mobile Touch Cards, Bottom Sheets for Modals)
+- [ ] 32-01-PLAN.md: Global Mobile Navigation Shell & Viewport Architecture (Bottom Navigation Dock, Mobile Drawer Sheet, Responsive Header & Edge-to-Edge Container across all pages)
+- [ ] 32-02-PLAN.md: Operations Control Center, Analytics & Live Tracking Mobile Overhaul (Dense KPI Strip, Collapsible Pipeline/Hub Cards, Full-Screen Map Drawer)
+- [ ] 32-03-PLAN.md: Deliveries Manifest, Batches & Route Planner Mobile Streamlining (Single-Line Filter Sheet, Manifest/Batch Mobile Touch Cards, Route Sheet)
+- [ ] 32-04-PLAN.md: Fleet Vehicles, Drivers Roster, Alerts & Admin Management Mobile Overhaul (Responsive Fleet/Driver Cards, Alert Feed, User & Audit Mobile Views)
