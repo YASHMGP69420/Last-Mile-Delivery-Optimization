@@ -6,6 +6,7 @@ import { Table } from '../../components/common/Table';
 import { Button } from '../../components/common/Button';
 import { Modal } from '../../components/common/Modal';
 import { useRealtimeCatchup } from '../../hooks/useRealtimeCatchup';
+import { useIsMobile } from '../../hooks/useIsMobile';
 import { Input } from '../../components/common/Input';
 import { StatusBadge } from '../../components/common/StatusBadge';
 import { clsx } from 'clsx';
@@ -19,6 +20,7 @@ import { RefreshCw, UserPlus, UploadCloud, CheckCircle2, AlertTriangle, AlertCir
 
 export const DriversPage: React.FC = () => {
   const { isAdmin } = useAuth();
+  const isMobile = useIsMobile();
   const [drivers, setDrivers] = useState<Driver[]>([]);
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [loading, setLoading] = useState(true);
@@ -555,9 +557,9 @@ export const DriversPage: React.FC = () => {
       {loading && <div className="text-center py-8 text-sm text-gray-500">Loading drivers...</div>}
       {error && <div className="text-red-700 dark:text-red-300 text-sm p-3 bg-red-500/10 border border-red-500/30 rounded-lg">{error}</div>}
       {!loading && !error && (
-        <>
-          {/* Mobile Driver Cards */}
-          <div className="md:hidden flex flex-col gap-3 pb-16">
+        isMobile ? (
+          /* Mobile Driver Cards */
+          <div className="flex flex-col gap-3 pb-16">
             {drivers.length === 0 ? (
               <div className="p-8 text-center text-xs text-on-surface-variant bg-surface-lowest dark:bg-obsidian-900 rounded-xl border border-outline-variant/60">
                 No drivers registered yet
@@ -656,21 +658,19 @@ export const DriversPage: React.FC = () => {
               })
             )}
           </div>
-
-          {/* Desktop Table View */}
-          <div className="hidden md:block">
-            <Table
-              data={drivers}
-              columns={columns}
-              emptyMessage="No drivers registered yet"
-              selectable={isAdmin}
-              selectedIds={selectedDriverIds}
-              onToggleSelect={handleToggleSelectDriver}
-              onSelectAll={handleSelectAllDrivers}
-              getRowId={(d) => getDriverId(d)}
-            />
-          </div>
-        </>
+        ) : (
+          /* Desktop Table View */
+          <Table
+            data={drivers}
+            columns={columns}
+            emptyMessage="No drivers registered yet"
+            selectable={isAdmin}
+            selectedIds={selectedDriverIds}
+            onToggleSelect={handleToggleSelectDriver}
+            onSelectAll={handleSelectAllDrivers}
+            getRowId={(d) => getDriverId(d)}
+          />
+        )
       )}
 
       {/* Onboard Driver Modal */}

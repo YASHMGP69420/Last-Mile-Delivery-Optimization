@@ -30,6 +30,10 @@ vi.mock('../../../context/AuthContext', () => ({
   }),
 }));
 
+vi.mock('../../../hooks/useIsMobile', () => ({
+  useIsMobile: () => true,
+}));
+
 describe('Fleets & Drivers Mobile Responsiveness', () => {
   const mockVehicles = [
     {

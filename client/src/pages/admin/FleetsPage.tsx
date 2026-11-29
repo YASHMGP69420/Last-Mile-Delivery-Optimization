@@ -6,6 +6,7 @@ import { AdminHeader } from '../../components/layout/AdminHeader';
 import { Table } from '../../components/common/Table';
 import { Button } from '../../components/common/Button';
 import { useRealtimeCatchup } from '../../hooks/useRealtimeCatchup';
+import { useIsMobile } from '../../hooks/useIsMobile';
 import { Modal } from '../../components/common/Modal';
 import { Input } from '../../components/common/Input';
 import { StatusBadge } from '../../components/common/StatusBadge';
@@ -125,6 +126,8 @@ export const FleetsPage: React.FC = () => {
 
   // Tab state (D-04)
   const [activeTab, setActiveTab] = useState<'vehicles' | 'hubs'>('vehicles');
+
+  const isMobile = useIsMobile();
 
   // Vehicle state
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
@@ -1194,9 +1197,9 @@ export const FleetsPage: React.FC = () => {
               </div>
             )}
             {!vehiclesLoading && !vehiclesError && (
-              <>
-                {/* Mobile Vehicle Cards */}
-                <div className="md:hidden flex flex-col gap-3 pb-16">
+              isMobile ? (
+                /* Mobile Vehicle Cards */
+                <div className="flex flex-col gap-3 pb-16">
                   {vehicles.length === 0 ? (
                     <div className="p-8 text-center text-xs text-on-surface-variant bg-surface-lowest dark:bg-obsidian-900 rounded-xl border border-outline-variant/60">
                       No vehicles registered yet
@@ -1293,21 +1296,19 @@ export const FleetsPage: React.FC = () => {
                     })
                   )}
                 </div>
-
-                {/* Desktop Table View */}
-                <div className="hidden md:block">
-                  <Table
-                    data={vehicles}
-                    columns={vehicleColumns}
-                    emptyMessage="No vehicles registered yet"
-                    selectable
-                    selectedIds={selectedVehicleIds}
-                    onToggleSelect={handleToggleSelectVehicle}
-                    onSelectAll={handleSelectAllVehicles}
-                    getRowId={(v) => v.id || (v as any)._id}
-                  />
-                </div>
-              </>
+              ) : (
+                /* Desktop Table View */
+                <Table
+                  data={vehicles}
+                  columns={vehicleColumns}
+                  emptyMessage="No vehicles registered yet"
+                  selectable
+                  selectedIds={selectedVehicleIds}
+                  onToggleSelect={handleToggleSelectVehicle}
+                  onSelectAll={handleSelectAllVehicles}
+                  getRowId={(v) => v.id || (v as any)._id}
+                />
+              )
             )}
           </div>
         </>
@@ -1329,9 +1330,9 @@ export const FleetsPage: React.FC = () => {
             </div>
           )}
           {!hubsLoading && !hubsError && (
-            <>
-              {/* Mobile Hub Cards */}
-              <div className="md:hidden flex flex-col gap-3 pb-16">
+            isMobile ? (
+              /* Mobile Hub Cards */
+              <div className="flex flex-col gap-3 pb-16">
                 {hubs.length === 0 ? (
                   <div className="p-8 text-center text-xs text-on-surface-variant bg-surface-lowest dark:bg-obsidian-900 rounded-xl border border-outline-variant/60">
                     No logistics hubs registered yet
@@ -1379,17 +1380,15 @@ export const FleetsPage: React.FC = () => {
                   ))
                 )}
               </div>
-
-              {/* Desktop Table View */}
-              <div className="hidden md:block">
-                <Table
-                  data={hubs}
-                  columns={hubColumns}
-                  emptyMessage="No logistics hubs registered yet"
-                  getRowId={(h) => h.id}
-                />
-              </div>
-            </>
+            ) : (
+              /* Desktop Table View */
+              <Table
+                data={hubs}
+                columns={hubColumns}
+                emptyMessage="No logistics hubs registered yet"
+                getRowId={(h) => h.id}
+              />
+            )
           )}
         </div>
       )}

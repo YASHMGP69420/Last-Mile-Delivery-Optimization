@@ -11,6 +11,7 @@ import { BatchesApi, DeliveriesApi, FleetApi, HubsApi } from '../api/client';
 import { DeliveryBatch, Delivery, Vehicle, Driver, Hub } from '../types';
 import { mountRealtimeSocket } from '../utils/socketClient';
 import { useRealtimeCatchup } from '../hooks/useRealtimeCatchup';
+import { useIsMobile } from '../hooks/useIsMobile';
 import {
   Layers,
   MapPin,
@@ -34,6 +35,7 @@ import {
 } from 'lucide-react';
 
 export const BatchesPage: React.FC = () => {
+  const isMobile = useIsMobile();
   const [batches, setBatches] = useState<DeliveryBatch[]>([]);
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [drivers, setDrivers] = useState<Driver[]>([]);
@@ -441,50 +443,49 @@ export const BatchesPage: React.FC = () => {
           );
         }
 
-        return (
-          <>
-            {/* Mobile View: High density touch cards */}
-            <div className="md:hidden flex flex-col gap-3 pb-16">
-              {filteredBatches.map((batch) => (
-                <BatchMobileCard
-                  key={batch.id}
-                  batch={batch}
-                  onOpenManageDeliveries={openManageDeliveries}
-                  onEdit={(b) => {
-                    const firstVeh = b.vehicleIds && b.vehicleIds.length > 0 ? b.vehicleIds[0] : '';
-                    const vId = typeof firstVeh === 'string' ? firstVeh : (firstVeh as any)?.id || (firstVeh as any)?._id || '';
-                    const firstDrv = b.driverIds && b.driverIds.length > 0 ? b.driverIds[0] : '';
-                    const dId = typeof firstDrv === 'string' ? firstDrv : (firstDrv as any)?.id || (firstDrv as any)?._id || '';
+        return isMobile ? (
+          /* Mobile View: High density touch cards */
+          <div className="flex flex-col gap-3 pb-16">
+            {filteredBatches.map((batch) => (
+              <BatchMobileCard
+                key={batch.id}
+                batch={batch}
+                onOpenManageDeliveries={openManageDeliveries}
+                onEdit={(b) => {
+                  const firstVeh = b.vehicleIds && b.vehicleIds.length > 0 ? b.vehicleIds[0] : '';
+                  const vId = typeof firstVeh === 'string' ? firstVeh : (firstVeh as any)?.id || (firstVeh as any)?._id || '';
+                  const firstDrv = b.driverIds && b.driverIds.length > 0 ? b.driverIds[0] : '';
+                  const dId = typeof firstDrv === 'string' ? firstDrv : (firstDrv as any)?.id || (firstDrv as any)?._id || '';
 
-                    const bHubId = typeof b.hubId === 'string'
-                      ? b.hubId
-                      : (b.hubId as any)?._id || (b.hubId as any)?.id || b.hub?.id || '';
+                  const bHubId = typeof b.hubId === 'string'
+                    ? b.hubId
+                    : (b.hubId as any)?._id || (b.hubId as any)?.id || b.hub?.id || '';
 
-                    setEditBatch(b);
-                    setFormData({
-                      code: b.code,
-                      name: b.name,
-                      date: b.date,
-                      shift: b.shift,
-                      depotName: b.depot?.name || '',
-                      depotAddress: b.depot?.address || '',
-                      hubId: bHubId,
-                      vehicleId: vId,
-                      driverId: dId,
-                    });
-                  }}
-                  onDuplicate={handleDuplicate}
-                  onExportCsv={handleExportCsv}
-                  onDelete={(id) => {
-                    const found = batches.find((b) => b.id === id);
-                    if (found) handleDelete(found);
-                  }}
-                />
-              ))}
-            </div>
-
-            {/* Desktop View: Multi-column Card Grid */}
-            <div className="hidden md:grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  setEditBatch(b);
+                  setFormData({
+                    code: b.code,
+                    name: b.name,
+                    date: b.date,
+                    shift: b.shift,
+                    depotName: b.depot?.name || '',
+                    depotAddress: b.depot?.address || '',
+                    hubId: bHubId,
+                    vehicleId: vId,
+                    driverId: dId,
+                  });
+                }}
+                onDuplicate={handleDuplicate}
+                onExportCsv={handleExportCsv}
+                onDelete={(id) => {
+                  const found = batches.find((b) => b.id === id);
+                  if (found) handleDelete(found);
+                }}
+              />
+            ))}
+          </div>
+        ) : (
+          /* Desktop View: Multi-column Card Grid */
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {filteredBatches.map((batch) => {
               const assignedHub = batch.hub || hubs.find((h) => h.id === (typeof batch.hubId === 'string' ? batch.hubId : (batch.hubId as any)?._id || (batch.hubId as any)?.id));
               const assignedHubName = assignedHub ? assignedHub.name : batch.depot?.name;
@@ -664,9 +665,8 @@ export const BatchesPage: React.FC = () => {
           );
         })}
         </div>
-      </>
-    );
-  })()}
+      );
+    })()}
 
       {/* Create Batch Modal */}
       <Modal

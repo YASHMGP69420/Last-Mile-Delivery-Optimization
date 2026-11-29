@@ -21,6 +21,7 @@ import { DeliveriesApi, FleetApi } from '../api/client';
 import { Delivery, DeliveryPriority, Vehicle, Driver } from '../types';
 import { mountRealtimeSocket } from '../utils/socketClient';
 import { useRealtimeCatchup } from '../hooks/useRealtimeCatchup';
+import { useIsMobile } from '../hooks/useIsMobile';
 import {
   UploadCloud,
   Plus,
@@ -34,6 +35,7 @@ import {
 
 export const DeliveriesPage: React.FC = () => {
   const navigate = useNavigate();
+  const isMobile = useIsMobile();
   const [deliveries, setDeliveries] = useState<Delivery[]>([]);
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [drivers, setDrivers] = useState<Driver[]>([]);
@@ -527,25 +529,9 @@ export const DeliveriesPage: React.FC = () => {
             <Loader2 className="w-6 h-6 text-emerald-600 dark:text-emerald-400 animate-spin" strokeWidth={1.5} />
           </div>
         ) : (
-          <>
-            {/* Desktop Table View */}
-            <div className="hidden md:block h-full">
-              <ManifestTable
-                deliveries={deliveries}
-                selectedIds={selectedIds}
-                onToggleSelect={handleToggleSelect}
-                onSelectAll={handleSelectAll}
-                onViewConsignment={(d) => setInspectingDelivery(d)}
-                onOpenBatchComposer={() => setIsBatchComposerOpen(true)}
-                onDeleteSelected={() => {
-                  setBulkDeleteError(null);
-                  setIsBulkDeleteModalOpen(true);
-                }}
-              />
-            </div>
-
-            {/* Mobile Touch Card List View */}
-            <div className="md:hidden flex flex-col gap-2.5 pb-20">
+          isMobile ? (
+            /* Mobile Touch Card List View */
+            <div className="flex flex-col gap-2.5 pb-20">
               {/* Mobile Sticky Bulk Selection Bar */}
               {selectedIds.length > 0 && (
                 <div className="sticky top-0 z-20 bg-surface-lowest dark:bg-obsidian-900 p-2.5 rounded-xl border border-emerald-500/40 shadow-md flex items-center justify-between">
@@ -600,7 +586,23 @@ export const DeliveriesPage: React.FC = () => {
                 ))
               )}
             </div>
-          </>
+          ) : (
+            /* Desktop Table View */
+            <div className="h-full">
+              <ManifestTable
+                deliveries={deliveries}
+                selectedIds={selectedIds}
+                onToggleSelect={handleToggleSelect}
+                onSelectAll={handleSelectAll}
+                onViewConsignment={(d) => setInspectingDelivery(d)}
+                onOpenBatchComposer={() => setIsBatchComposerOpen(true)}
+                onDeleteSelected={() => {
+                  setBulkDeleteError(null);
+                  setIsBulkDeleteModalOpen(true);
+                }}
+              />
+            </div>
+          )
         )}
       </div>
 

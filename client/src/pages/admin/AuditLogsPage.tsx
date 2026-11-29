@@ -14,8 +14,10 @@ import {
 } from 'lucide-react';
 import { Button } from '../../components/common/Button';
 import { Modal } from '../../components/common/Modal';
+import { useIsMobile } from '../../hooks/useIsMobile';
 
 export const AuditLogsPage: React.FC = () => {
+  const isMobile = useIsMobile();
   const [logs, setLogs] = useState<any[]>([]);
   const [total, setTotal] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
@@ -70,111 +72,113 @@ export const AuditLogsPage: React.FC = () => {
         }
       />
 
-      {/* Mobile Audit Event Timeline Cards */}
-      <div className="md:hidden flex flex-col gap-2.5 pb-16">
-        {isLoading ? (
-          <div className="p-8 text-center text-xs text-on-surface-variant bg-surface-lowest dark:bg-obsidian-900 rounded-xl border border-outline-variant/60">
-            <RotateCw className="w-5 h-5 animate-spin mx-auto text-emerald-600 mb-2" strokeWidth={1.5} />
-            Loading audit records...
-          </div>
-        ) : logs.length === 0 ? (
-          <div className="p-8 text-center text-xs text-on-surface-variant bg-surface-lowest dark:bg-obsidian-900 rounded-xl border border-outline-variant/60">
-            No audit records matching criteria.
-          </div>
-        ) : (
-          logs.map((log) => (
-            <div
-              key={log._id || log.id}
-              onClick={() => setSelectedLog(log)}
-              className="p-3.5 rounded-xl border border-outline-variant/60 dark:border-obsidian-750 bg-surface-lowest dark:bg-obsidian-900 space-y-2 shadow-xs cursor-pointer hover:border-emerald-500/50 transition-colors"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-mono text-[10px] font-semibold px-2 py-0.5 rounded bg-surface-low border border-outline-variant/60 text-on-surface">
-                  {log.type}
-                </span>
-                <span className="font-mono tabular-nums text-[11px] text-on-surface-variant">
-                  {new Date(log.at).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}
-                </span>
-              </div>
-              <p className="text-xs font-medium text-on-surface">{log.action}</p>
-              <div className="flex items-center justify-between text-[11px] text-on-surface-variant pt-2 border-t border-outline-variant/30">
-                <span>{log.actorId?.name || log.actorRole} ({log.actorRole})</span>
-                <span className="flex items-center text-emerald-600 dark:text-emerald-400 font-medium text-xs">
-                  Inspect <ChevronRight className="w-3 h-3" />
-                </span>
-              </div>
+      {isMobile ? (
+        /* Mobile Audit Event Timeline Cards */
+        <div className="flex flex-col gap-2.5 pb-16">
+          {isLoading ? (
+            <div className="p-8 text-center text-xs text-on-surface-variant bg-surface-lowest dark:bg-obsidian-900 rounded-xl border border-outline-variant/60">
+              <RotateCw className="w-5 h-5 animate-spin mx-auto text-emerald-600 mb-2" strokeWidth={1.5} />
+              Loading audit records...
             </div>
-          ))
-        )}
-      </div>
-
-      {/* Desktop Audit Log Table */}
-      <div className="hidden md:block rounded-xl bg-surface-lowest dark:bg-obsidian-900 border border-outline-variant/60 dark:border-obsidian-750 shadow-xs overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs border-collapse">
-            <thead className="bg-surface-low dark:bg-obsidian-850 text-on-surface-variant font-medium border-b border-outline-variant/60 dark:border-obsidian-750 text-xs">
-              <tr>
-                <th className="py-2.5 px-4">Timestamp</th>
-                <th className="py-2.5 px-4">Actor</th>
-                <th className="py-2.5 px-4">Event classification</th>
-                <th className="py-2.5 px-4">Action summary</th>
-                <th className="py-2.5 px-4">Target entity</th>
-                <th className="py-2.5 px-4 text-right">Details</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-outline-variant/40 dark:divide-obsidian-750">
-              {isLoading ? (
+          ) : logs.length === 0 ? (
+            <div className="p-8 text-center text-xs text-on-surface-variant bg-surface-lowest dark:bg-obsidian-900 rounded-xl border border-outline-variant/60">
+              No audit records matching criteria.
+            </div>
+          ) : (
+            logs.map((log) => (
+              <div
+                key={log._id || log.id}
+                onClick={() => setSelectedLog(log)}
+                className="p-3.5 rounded-xl border border-outline-variant/60 dark:border-obsidian-750 bg-surface-lowest dark:bg-obsidian-900 space-y-2 shadow-xs cursor-pointer hover:border-emerald-500/50 transition-colors"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-[10px] font-semibold px-2 py-0.5 rounded bg-surface-low border border-outline-variant/60 text-on-surface">
+                    {log.type}
+                  </span>
+                  <span className="font-mono tabular-nums text-[11px] text-on-surface-variant">
+                    {new Date(log.at).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}
+                  </span>
+                </div>
+                <p className="text-xs font-medium text-on-surface">{log.action}</p>
+                <div className="flex items-center justify-between text-[11px] text-on-surface-variant pt-2 border-t border-outline-variant/30">
+                  <span>{log.actorId?.name || log.actorRole} ({log.actorRole})</span>
+                  <span className="flex items-center text-emerald-600 dark:text-emerald-400 font-medium text-xs">
+                    Inspect <ChevronRight className="w-3 h-3" />
+                  </span>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+      ) : (
+        /* Desktop Audit Log Table */
+        <div className="rounded-xl bg-surface-lowest dark:bg-obsidian-900 border border-outline-variant/60 dark:border-obsidian-750 shadow-xs overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs border-collapse">
+              <thead className="bg-surface-low dark:bg-obsidian-850 text-on-surface-variant font-medium border-b border-outline-variant/60 dark:border-obsidian-750 text-xs">
                 <tr>
-                  <td colSpan={6} className="text-center py-12 text-on-surface-variant">
-                    <RotateCw className="w-6 h-6 animate-spin mx-auto text-emerald-600 dark:text-emerald-400 mb-2" strokeWidth={1.5} />
-                    Querying immutable audit ledger...
-                  </td>
+                  <th className="py-2.5 px-4">Timestamp</th>
+                  <th className="py-2.5 px-4">Actor</th>
+                  <th className="py-2.5 px-4">Event classification</th>
+                  <th className="py-2.5 px-4">Action summary</th>
+                  <th className="py-2.5 px-4">Target entity</th>
+                  <th className="py-2.5 px-4 text-right">Details</th>
                 </tr>
-              ) : logs.length === 0 ? (
-                <tr>
-                  <td colSpan={6} className="text-center py-12 text-on-surface-variant">
-                    No audit records matching criteria.
-                  </td>
-                </tr>
-              ) : (
-                logs.map((log) => (
-                  <tr
-                    key={log._id || log.id}
-                    className="hover:bg-surface-low/50 dark:hover:bg-obsidian-850/60 transition-colors cursor-pointer"
-                    onClick={() => setSelectedLog(log)}
-                  >
-                    <td className="py-2.5 px-4 font-mono tabular-nums text-[11px] text-on-surface-variant whitespace-nowrap">
-                      {new Date(log.at).toLocaleString([], { dateStyle: 'short', timeStyle: 'medium' })}
-                    </td>
-                    <td className="py-2.5 px-4">
-                      <div className="font-medium text-on-surface">{log.actorId?.name || log.actorRole}</div>
-                      <div className="text-[11px] font-mono text-on-surface-variant">{log.actorRole}</div>
-                    </td>
-                    <td className="py-2.5 px-4">
-                      <span className="text-[11px] font-mono px-2 py-0.5 rounded-md bg-surface-low dark:bg-obsidian-850 border border-outline-variant/60 dark:border-obsidian-750 text-on-surface font-medium">
-                        {log.type}
-                      </span>
-                    </td>
-                    <td className="py-2.5 px-4 font-medium text-on-surface max-w-sm truncate">{log.action}</td>
-                    <td className="py-2.5 px-4 text-on-surface-variant font-mono text-[11px]">
-                      {log.metadata?.entity || 'System'}
-                    </td>
-                    <td className="py-2.5 px-4 text-right">
-                      <button
-                        type="button"
-                        onClick={() => setSelectedLog(log)}
-                        className="text-emerald-600 dark:text-emerald-400 hover:underline font-medium flex items-center gap-1 ml-auto text-xs cursor-pointer"
-                      >
-                        Inspect <ChevronRight className="w-3.5 h-3.5" strokeWidth={1.5} />
-                      </button>
+              </thead>
+              <tbody className="divide-y divide-outline-variant/40 dark:divide-obsidian-750">
+                {isLoading ? (
+                  <tr>
+                    <td colSpan={6} className="text-center py-12 text-on-surface-variant">
+                      <RotateCw className="w-6 h-6 animate-spin mx-auto text-emerald-600 dark:text-emerald-400 mb-2" strokeWidth={1.5} />
+                      Querying immutable audit ledger...
                     </td>
                   </tr>
-                ))
-              )}
-            </tbody>
-          </table>
+                ) : logs.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="text-center py-12 text-on-surface-variant">
+                      No audit records matching criteria.
+                    </td>
+                  </tr>
+                ) : (
+                  logs.map((log) => (
+                    <tr
+                      key={log._id || log.id}
+                      className="hover:bg-surface-low/50 dark:hover:bg-obsidian-850/60 transition-colors cursor-pointer"
+                      onClick={() => setSelectedLog(log)}
+                    >
+                      <td className="py-2.5 px-4 font-mono tabular-nums text-[11px] text-on-surface-variant whitespace-nowrap">
+                        {new Date(log.at).toLocaleString([], { dateStyle: 'short', timeStyle: 'medium' })}
+                      </td>
+                      <td className="py-2.5 px-4">
+                        <div className="font-medium text-on-surface">{log.actorId?.name || log.actorRole}</div>
+                        <div className="text-[11px] font-mono text-on-surface-variant">{log.actorRole}</div>
+                      </td>
+                      <td className="py-2.5 px-4">
+                        <span className="text-[11px] font-mono px-2 py-0.5 rounded-md bg-surface-low dark:bg-obsidian-850 border border-outline-variant/60 dark:border-obsidian-750 text-on-surface font-medium">
+                          {log.type}
+                        </span>
+                      </td>
+                      <td className="py-2.5 px-4 font-medium text-on-surface max-w-sm truncate">{log.action}</td>
+                      <td className="py-2.5 px-4 text-on-surface-variant font-mono text-[11px]">
+                        {log.metadata?.entity || 'System'}
+                      </td>
+                      <td className="py-2.5 px-4 text-right">
+                        <button
+                          type="button"
+                          onClick={() => setSelectedLog(log)}
+                          className="text-emerald-600 dark:text-emerald-400 hover:underline font-medium flex items-center gap-1 ml-auto text-xs cursor-pointer"
+                        >
+                          Inspect <ChevronRight className="w-3.5 h-3.5" strokeWidth={1.5} />
+                        </button>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Modal: Audit Log Details */}
       <Modal
