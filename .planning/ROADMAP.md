@@ -93,3 +93,15 @@
 Plans:
 - [x] 31-01-PLAN.md: Admin Shell & Header Unslopping (Unified Wordmark, Stroke 1.5, Sentence-Case Microcopy, Sidebar Density)
 - [x] 31-02-PLAN.md: Operations Control Center & Dashboard Command Cards Unslopping (4px Grid Rhythm, Concentric Radius, Tabular Typography, Calm Palette)
+
+### Phase 32: Mobile & Handheld Device UI Overhaul for Admin & Fleet Manager
+
+**Goal:** Overhaul the mobile and handheld device user interface for Admin and Fleet Manager roles. Eliminate screen occlusion, clutter, and cramped desktop tables on phone viewports in favor of a clean, responsive navigation architecture (mobile bottom navigation bar, quick sheet, edge-to-edge content container), adaptive touch-friendly KPI cards, and streamlined mobile batch/delivery management.
+**Requirements**: MOBILE-01, MOBILE-02, MOBILE-03
+**Depends on:** Phase 31
+**Plans:** 3 plans
+
+Plans:
+- [ ] 32-01-PLAN.md: Mobile Navigation Shell & Viewport Architecture (Bottom Navigation Dock, Mobile Drawer Sheet, Responsive Header & Edge-to-Edge Container)
+- [ ] 32-02-PLAN.md: Operations Control Center & Analytics Mobile De-Cluttering (Dense KPI Strip, Collapsible Pipeline/Hub Cards, Responsive Activity Stack)
+- [ ] 32-03-PLAN.md: Deliveries Manifest & Batch Management Mobile Streamlining (Single-Line Filter Sheet, Mobile Touch Cards, Bottom Sheets for Modals)
