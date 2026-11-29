@@ -125,6 +125,8 @@ const env = {
   SERVE_CLIENT: process.env.SERVE_CLIENT === 'true',
   FORCE_HTTPS_CSP: process.env.FORCE_HTTPS_CSP === 'true',
   GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID || process.env.VITE_GOOGLE_CLIENT_ID || '',
+  BREVO_API_KEY: process.env.BREVO_API_KEY || '',
+  RESEND_API_KEY: process.env.RESEND_API_KEY || '',
   SMTP_SERVICE: process.env.SMTP_SERVICE || '',
   SMTP_HOST: process.env.SMTP_HOST || 'smtp-relay.brevo.com',
   SMTP_PORT: parseInt(process.env.SMTP_PORT, 10) || 587,

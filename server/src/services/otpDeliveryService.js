@@ -38,13 +38,22 @@ function isSmsConfigured() {
   return Boolean(getSmsProvider());
 }
 
+function isEmailConfigured() {
+  return Boolean(env.BREVO_API_KEY || env.RESEND_API_KEY || isSmtpConfigured());
+}
+
 function getOtpProviderStatus() {
-  const emailConfigured = isSmtpConfigured();
+  const emailConfigured = isEmailConfigured();
   const smsProvider = getSmsProvider();
+  let emailProvider = null;
+  if (env.BREVO_API_KEY) emailProvider = 'BREVO_API';
+  else if (env.RESEND_API_KEY) emailProvider = 'RESEND_API';
+  else if (isSmtpConfigured()) emailProvider = env.SMTP_SERVICE || env.SMTP_HOST;
+
   return {
     emailConfigured,
     smsConfigured: Boolean(smsProvider),
-    emailProvider: emailConfigured ? env.SMTP_SERVICE || env.SMTP_HOST : null,
+    emailProvider,
     smsProvider,
   };
 }
@@ -98,29 +107,86 @@ function getTransporter() {
 }
 
 /**
- * Sends a 6-digit OTP code via configured SMTP provider (e.g., Gmail App Password,
- * Brevo, Resend). Automatically attempts SSL fallback on port 465 if port 587 encounters
- * cloud firewall/timeout restrictions.
+ * Sends transactional email via Brevo REST API v3 (Port 443 HTTPS).
+ * Immune to cloud outbound SMTP port restrictions (e.g. Render Free Tier).
  */
-async function sendEmailOtp(toEmail, code, purpose) {
-  const transporter = getTransporter();
-  if (!transporter) {
-    throw new AppError(
-      'Email OTP delivery is not configured on the server. Set SMTP_USER and SMTP_PASS in server/.env.',
-      503,
-      'EMAIL_OTP_UNCONFIGURED'
-    );
+async function sendViaBrevoApi(toEmail, code, actionLabel, htmlContent, textContent) {
+  const apiKey = env.BREVO_API_KEY;
+  if (!apiKey) return null;
+
+  const endpoint = 'https://api.brevo.com/v3/smtp/email';
+  const senderEmail = env.SMTP_FROM?.match(/<([^>]+)>/)?.[1] || 'yashasweemishra7@gmail.com';
+  const senderName = env.SMTP_FROM?.replace(/<[^>]+>/, '').trim() || 'SmartRoute Operations';
+
+  const response = await fetch(endpoint, {
+    method: 'POST',
+    headers: {
+      'api-key': apiKey,
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+    },
+    body: JSON.stringify({
+      sender: { name: senderName, email: senderEmail },
+      to: [{ email: toEmail }],
+      subject: `SmartRoute Verification Code: ${code}`,
+      htmlContent,
+      textContent,
+    }),
+  });
+
+  if (!response.ok) {
+    const errText = await response.text().catch(() => '');
+    throw new Error(`Brevo API HTTP ${response.status}: ${errText || response.statusText}`);
   }
 
+  return { delivered: true, channel: 'EMAIL', mode: 'BREVO_API' };
+}
+
+/**
+ * Sends transactional email via Resend REST API (Port 443 HTTPS).
+ * Immune to cloud outbound SMTP port restrictions (e.g. Render Free Tier).
+ */
+async function sendViaResendApi(toEmail, code, actionLabel, htmlContent, textContent) {
+  const apiKey = env.RESEND_API_KEY;
+  if (!apiKey) return null;
+
+  const endpoint = 'https://api.resend.com/emails';
+  const from = env.RESEND_FROM || env.SMTP_FROM || 'SmartRoute <onboarding@resend.dev>';
+
+  const response = await fetch(endpoint, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      from,
+      to: [toEmail],
+      subject: `SmartRoute Verification Code: ${code}`,
+      html: htmlContent,
+      text: textContent,
+    }),
+  });
+
+  if (!response.ok) {
+    const errText = await response.text().catch(() => '');
+    throw new Error(`Resend API HTTP ${response.status}: ${errText || response.statusText}`);
+  }
+
+  return { delivered: true, channel: 'EMAIL', mode: 'RESEND_API' };
+}
+
+/**
+ * Sends a 6-digit OTP code via configured email provider (Brevo HTTPS API,
+ * Resend HTTPS API, or SMTP provider). Automatically attempts SSL fallback on port 465 if
+ * port 587 encounters cloud firewall/timeout restrictions.
+ */
+async function sendEmailOtp(toEmail, code, purpose) {
   const actionLabel =
     purpose === 'REGISTER' ? 'verify your SmartRoute driver account' : 'sign in to SmartRoute';
 
-  const mailOptions = {
-    from: env.SMTP_FROM || env.SMTP_USER,
-    to: toEmail,
-    subject: `SmartRoute Verification Code: ${code}`,
-    text: `Use verification code ${code} to ${actionLabel}. This code expires in ${env.OTP_TTL_MINUTES} minutes.`,
-    html: `
+  const textContent = `Use verification code ${code} to ${actionLabel}. This code expires in ${env.OTP_TTL_MINUTES} minutes.`;
+  const htmlContent = `
       <div style="font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 480px; margin: 0 auto; padding: 28px; border: 1px solid #e2e8f0; border-radius: 12px; background-color: #ffffff;">
         <div style="margin-bottom: 20px; text-align: center;">
           <h2 style="margin: 0; color: #059669; font-size: 20px; font-weight: 700; letter-spacing: -0.5px;">SmartRoute Logistics</h2>
@@ -139,7 +205,43 @@ async function sendEmailOtp(toEmail, code, purpose) {
           <p style="margin: 0; color: #94a3b8; font-size: 11px;">SmartRoute Urban Logistics Hub • Automated Dispatch Verification</p>
         </div>
       </div>
-    `,
+    `;
+
+  // 1. Prioritize HTTPS REST APIs (Port 443) which are never blocked by cloud firewalls
+  if (env.BREVO_API_KEY) {
+    try {
+      const res = await sendViaBrevoApi(toEmail, code, actionLabel, htmlContent, textContent);
+      if (res) return res;
+    } catch (apiErr) {
+      console.error('[BREVO API ERROR]', apiErr.message);
+    }
+  }
+
+  if (env.RESEND_API_KEY) {
+    try {
+      const res = await sendViaResendApi(toEmail, code, actionLabel, htmlContent, textContent);
+      if (res) return res;
+    } catch (apiErr) {
+      console.error('[RESEND API ERROR]', apiErr.message);
+    }
+  }
+
+  // 2. Fallback to standard SMTP (Nodemailer on port 587/465)
+  const transporter = getTransporter();
+  if (!transporter) {
+    throw new AppError(
+      'Email OTP delivery is not configured on the server. Configure BREVO_API_KEY, RESEND_API_KEY, or SMTP credentials in server environment.',
+      503,
+      'EMAIL_OTP_UNCONFIGURED'
+    );
+  }
+
+  const mailOptions = {
+    from: env.SMTP_FROM || env.SMTP_USER,
+    to: toEmail,
+    subject: `SmartRoute Verification Code: ${code}`,
+    text: textContent,
+    html: htmlContent,
   };
 
   try {
@@ -158,9 +260,9 @@ async function sendEmailOtp(toEmail, code, purpose) {
             user: env.SMTP_USER,
             pass: env.SMTP_PASS,
           },
-          connectionTimeout: 15000,
-          greetingTimeout: 15000,
-          socketTimeout: 20000,
+          connectionTimeout: 8000,
+          greetingTimeout: 8000,
+          socketTimeout: 10000,
           tls: { rejectUnauthorized: false },
         });
         await sslTransporter.sendMail(mailOptions);
@@ -170,9 +272,17 @@ async function sendEmailOtp(toEmail, code, purpose) {
       }
     }
 
+    const isTimeout =
+      primaryErr.code === 'ETIMEDOUT' ||
+      primaryErr.message?.includes('timeout') ||
+      primaryErr.code === 'ECONNREFUSED' ||
+      primaryErr.code === 'EHOSTUNREACH';
+
     console.error(`[SMTP ERROR] Failed to deliver email to ${toEmail}:`, primaryErr.message);
     throw new AppError(
-      `Failed to send verification email via SMTP: ${primaryErr.message || 'transport error'}`,
+      isTimeout
+        ? `Outbound SMTP connection timed out. On cloud hosts like Render free tier, raw SMTP ports 25, 465, and 587 are blocked. Set BREVO_API_KEY or RESEND_API_KEY in Render environment to send via HTTPS (Port 443).`
+        : `Failed to send verification email via SMTP: ${primaryErr.message || 'transport error'}`,
       502,
       'OTP_DELIVERY_FAILED'
     );
