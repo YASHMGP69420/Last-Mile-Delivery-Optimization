@@ -494,7 +494,7 @@ const importCsvManifest = async (req, res, next) => {
       ? (req.query.skipDuplicates === 'true' || req.query.skipDuplicates === '')
       : (req.body && req.body.skipDuplicates !== undefined
         ? (req.body.skipDuplicates === true || req.body.skipDuplicates === 'true')
-        : (isDryRun ? false : true));
+        : false);
 
     let inputData = null;
     if (req.body && Array.isArray(req.body.rows)) {
@@ -834,13 +834,13 @@ const completeDelivery = async (req, res, next) => {
     await delivery.save();
 
     // Unified POD verification methods per D-05
-    const hasOtp = Boolean(otp || delivery.proofOfDelivery?.otp);
-    const isOtpVerified = Boolean(delivery.proofOfDelivery?.otpVerified || otp);
-    const hasSignature = Boolean(signatureSvg);
-    const hasPhoto = Boolean(photoUrl);
+    const hasOtp = Boolean(otp && String(otp).trim() !== '');
+    const isOtpVerified = Boolean(delivery.proofOfDelivery?.otpVerified === true);
+    const hasSignature = Boolean(signatureSvg || delivery.proofOfDelivery?.signatureSvg);
+    const hasPhoto = Boolean(photoUrl || delivery.proofOfDelivery?.photoUrl);
 
     const verificationMethods = [];
-    if (hasOtp || isOtpVerified) {
+    if (isOtpVerified) {
       verificationMethods.push('OTP');
     }
     if (hasSignature) {

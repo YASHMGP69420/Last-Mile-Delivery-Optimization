@@ -2,7 +2,7 @@
 # SmartRoute — Last-Mile Delivery Optimization Platform
 
 [![CI/CD Pipeline](https://img.shields.io/badge/CI%2FCD-Passing-brightgreen?style=flat-square&logo=github-actions)](https://github.com/smartroute/smartroute/actions)
-[![Node.js Version](https://img.shields.io/badge/Node.js-%3E%3D20.0.0-339933?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org/)
+[![Node.js Version](https://img.shields.io/badge/node-%3E%3D20.0.0-339933?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org/)
 [![React Version](https://img.shields.io/badge/React-18.3.1-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9.3-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Vite](https://img.shields.io/badge/Vite-8.3.8-646CFF?style=flat-square&logo=vite&logoColor=white)](https://vitejs.dev/)
@@ -361,24 +361,29 @@ SmartRoute contains comprehensive automated testing across unit, integration, en
 
 ```bash
 # Run full server test suite (Jest unit, integration & RBAC security tests)
+npm --prefix server test
 npm run test:server
 
 # Run server coverage report
 npm run test:coverage
 
 # Run client type safety checks
+npm --prefix client test
 npm run test --workspace=client
 
+# Run client production build verification
+npm --prefix client run build
+
 # Run client Vitest unit test suite
-npm run test:unit --workspace=client
+npm --prefix client run test:unit
 
 # Run Playwright browser end-to-end tests
-npm run test:e2e --workspace=client
+npm --prefix client run test:e2e
 
 # Run cross-tier E2E runner (spawns test DB & runs automated flows)
 npm run test:e2e
 
-# Run post-deployment smoke test verifier
+# Run post-deployment smoke test verifier (SMOKE_API_URL)
 npm run smoke -- --api-url http://localhost:5004
 ```
 
@@ -438,6 +443,15 @@ SmartRoute adheres to defense-in-depth principles:
 4. **Zero Default Passwords**: Neither the repository nor container images contain hardcoded credentials; initial administrators must be bootstrapped explicitly.
 
 For vulnerability disclosure and supply-chain auditing protocols, please refer to [SECURITY.md](SECURITY.md).
+
+### Deployment & Infrastructure References
+For deployment manifests, containerization, and production runbooks, see:
+- Reverse Proxy: [deploy/nginx/default.conf](deploy/nginx/default.conf)
+- PaaS & Cloud Hosting: [render.yaml](render.yaml), [vercel.json](vercel.json), and [client/vercel.json](client/vercel.json)
+- Containerization: [docker-compose.yml](docker-compose.yml) and [Dockerfile](Dockerfile)
+- Admin Bootstrap Script: [server/src/scripts/bootstrapAdmin.js](server/src/scripts/bootstrapAdmin.js) (`npm run seed:admin`)
+- Environment Flags: `PORT=5004`, `FORCE_HTTPS_CSP`, `SERVE_CLIENT`, `TRUST_PROXY`, `CLIENT_ORIGIN`, `VITE_API_URL`, `VITE_SOCKET_URL`, `GOOGLE_CLIENT_ID`, `VITE_GOOGLE_CLIENT_ID`, `GEOAPIFY_SERVER_API_KEY`, `VITE_GEOAPIFY_TILE_API_KEY`, `SMOKE_API_URL`
+- Health Probes: `/healthz` and `/readyz`
 
 ---
 

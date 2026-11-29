@@ -692,7 +692,7 @@ const duplicateBatch = async (req, res, next) => {
       deliveryIds: [], // Fresh duplicate begins with empty delivery manifest
       vehicleIds: sourceBatch.vehicleIds,
       driverIds: sourceBatch.driverIds,
-      status: 'READY',
+      status: 'DRAFT',
       metrics: {
         totalDeliveries: 0,
         totalWeightKg: 0,

@@ -299,6 +299,10 @@ exports.updateUser = async (req, res, next) => {
       throw new AppError('User not found', 404, 'USER_NOT_FOUND');
     }
 
+    if (req.user?.isDemoData && !user.isDemoData) {
+      throw new AppError('Demo showcase accounts cannot modify production users', 403, 'DEMO_ISOLATION_VIOLATION');
+    }
+
     // Guard: Prevent admin from demoting or disabling their own account
     if (user._id.toString() === req.user.id) {
       if (accountStatus && accountStatus !== 'ACTIVE') {
@@ -419,6 +423,10 @@ exports.updateUserStatus = async (req, res, next) => {
       throw new AppError('User not found', 404, 'USER_NOT_FOUND');
     }
 
+    if (req.user?.isDemoData && !user.isDemoData) {
+      throw new AppError('Demo showcase accounts cannot modify production users', 403, 'DEMO_ISOLATION_VIOLATION');
+    }
+
     await assertNotLastActiveAdmin(user, null, status, false);
 
     if (status === 'INACTIVE' || status === 'SUSPENDED') {
@@ -491,6 +499,10 @@ exports.deleteUser = async (req, res, next) => {
       throw new AppError('User not found', 404, 'USER_NOT_FOUND');
     }
 
+    if (req.user?.isDemoData && !user.isDemoData) {
+      throw new AppError('Demo showcase accounts cannot modify production users', 403, 'DEMO_ISOLATION_VIOLATION');
+    }
+
     await assertNotLastActiveAdmin(user, null, null, true);
 
     const driver = await Driver.findOne({ userId: user._id });
@@ -551,6 +563,10 @@ exports.resetUserPassword = async (req, res, next) => {
     const user = await User.findById(id).select('+passwordHash');
     if (!user) {
       throw new AppError('User not found', 404, 'USER_NOT_FOUND');
+    }
+
+    if (req.user?.isDemoData && !user.isDemoData) {
+      throw new AppError('Demo showcase accounts cannot reset production user passwords', 403, 'DEMO_ISOLATION_VIOLATION');
     }
 
     const tempPassword = newPassword || `SR#${Math.random().toString(36).slice(-6)}!${Date.now().toString().slice(-2)}`;
@@ -1277,6 +1293,9 @@ exports.getAuditLogs = async (req, res, next) => {
     const { actorRole, type, entity, startDate, endDate, page = 1, limit = 50 } = req.query;
     const query = {};
 
+    if (req.user?.isDemoData) {
+      query.isDemoData = true;
+    }
     if (actorRole) query.actorRole = actorRole;
     if (type) query.type = type;
     if (entity) query['metadata.entity'] = entity;
@@ -1504,15 +1523,16 @@ exports.exportData = async (req, res, next) => {
   try {
     const { dataset = 'deliveries' } = req.query;
     let data = [];
+    const filter = req.user?.isDemoData ? { isDemoData: true } : {};
 
     if (dataset === 'deliveries') {
-      data = await Delivery.find().lean();
+      data = await Delivery.find(filter).lean();
     } else if (dataset === 'fleets') {
-      data = await Vehicle.find().lean();
+      data = await Vehicle.find(filter).lean();
     } else if (dataset === 'drivers') {
-      data = await Driver.find().populate('userId', 'name email phone').lean();
+      data = await Driver.find(filter).populate('userId', 'name email phone').lean();
     } else if (dataset === 'audit-logs') {
-      data = await AuditEvent.find().sort({ at: -1 }).limit(1000).populate('actorId', 'name email role').lean();
+      data = await AuditEvent.find(filter).sort({ at: -1 }).limit(1000).populate('actorId', 'name email role').lean();
     } else {
       throw new AppError("Invalid dataset. Expected 'deliveries', 'fleets', 'drivers', or 'audit-logs'", 400, 'INVALID_DATASET');
     }

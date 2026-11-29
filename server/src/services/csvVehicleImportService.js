@@ -128,7 +128,7 @@ const validateRow = (row, rowIndex, existingIds, dbCollisionSet = new Set()) => 
 
 /** Process CSV – create vehicles (dryRun optional) */
 const processVehicleCsv = async (csvText, options = {}) => {
-  const { dryRun = true, skipDuplicates = true } = options;
+  const { dryRun = true, skipDuplicates = false } = options;
   const { data: parsedRows, errors: parseErrors } = parseCsv(csvText);
   const rows = (parsedRows || []).map((r) => sanitizeCsvRow(r));
   const existingIds = new Set();

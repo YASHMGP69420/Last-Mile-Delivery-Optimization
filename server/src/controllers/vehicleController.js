@@ -97,9 +97,9 @@ const getVehicles = async (req, res, next) => {
 const importCsv = async (req, res, next) => {
   try {
     const csvContent = typeof req.body === 'string' ? req.body : req.body.csvContent;
-    const { dryRun = true } = req.body || {};
+    const { dryRun = true, skipDuplicates = false } = req.body || {};
     const { processVehicleCsv } = require('../services/csvVehicleImportService');
-    const result = await processVehicleCsv(csvContent, { dryRun });
+    const result = await processVehicleCsv(csvContent, { dryRun, skipDuplicates });
     res.status(200).json({
       success: true,
       message: dryRun ? 'Dry‑run vehicle CSV completed' : 'Vehicles imported',

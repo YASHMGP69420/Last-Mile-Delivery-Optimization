@@ -629,16 +629,17 @@ describe('Phase 09 Operational Guards & Telemetry Continuity (server/tests/phase
     expect(createdDriver.userId.email).toBe('rohan.das@smartroute.internal');
     expect(createdDriver.userId.name).toBe('Rohan Das');
 
+    const { token: adminToken } = await createTestUser('ADMIN');
     const badUpdate = await request(app)
       .put(`/api/v1/drivers/${createdDriver.id}`)
-      .set('Authorization', `Bearer ${managerToken}`)
+      .set('Authorization', `Bearer ${adminToken}`)
       .send({ phone: 'abc' });
     expect(badUpdate.status).toBe(400);
     expect(badUpdate.body.error.code).toBe('INVALID_PHONE');
 
     const goodUpdate = await request(app)
       .put(`/api/v1/drivers/${createdDriver.id}`)
-      .set('Authorization', `Bearer ${managerToken}`)
+      .set('Authorization', `Bearer ${adminToken}`)
       .send({ phone: '  9861098765  ' });
     expect(goodUpdate.status).toBe(200);
     expect(goodUpdate.body.data.driver.phone).toBe('9861098765');

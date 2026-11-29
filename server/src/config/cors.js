@@ -40,9 +40,20 @@ function isSameRequestHost(origin, req) {
     const rawHost = req?.headers?.['x-forwarded-host'] || req?.headers?.host;
     const requestHost = rawHost ? String(rawHost).split(',')[0].trim() : '';
 
-    return Boolean(
-      originHost && requestHost && originHost.toLowerCase() === requestHost.toLowerCase()
-    );
+    if (!originHost || !requestHost || originHost.toLowerCase() !== requestHost.toLowerCase()) {
+      return false;
+    }
+
+    const forwardedProto = req?.headers?.['x-forwarded-proto'];
+    if (forwardedProto) {
+      const expectedProto = String(forwardedProto).split(',')[0].trim().toLowerCase();
+      const originProto = originUrl.protocol.replace(':', '').toLowerCase();
+      if (originProto !== expectedProto) {
+        return false;
+      }
+    }
+
+    return true;
   } catch {
     return false;
   }

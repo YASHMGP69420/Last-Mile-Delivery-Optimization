@@ -13,6 +13,19 @@ const isTestEnv = (req) =>
   process.env.ENABLE_TEST_RATE_LIMIT !== 'true';
 
 /**
+ * Helper to extract client IP, supporting Cloudflare CF-Connecting-IP header.
+ */
+const getClientIp = (req) => {
+  if (req?.headers?.['cf-connecting-ip']) {
+    return String(req.headers['cf-connecting-ip']).trim();
+  }
+  if (req?.headers?.['true-client-ip']) {
+    return String(req.headers['true-client-ip']).trim();
+  }
+  return req?.ip || req?.socket?.remoteAddress || '127.0.0.1';
+};
+
+/**
  * Factory for tiered rate limiters using express-rate-limit v7 standards.
  */
 const createRateLimiter = ({
@@ -20,7 +33,7 @@ const createRateLimiter = ({
   max,
   message,
   code = 'RATE_LIMIT_EXCEEDED',
-  keyGenerator = (req) => req.user?.id || req.ip,
+  keyGenerator = (req) => req.user?.id || getClientIp(req),
 }) =>
   rateLimit({
     windowMs,
@@ -84,7 +97,7 @@ const authRateLimiter = createRateLimiter({
   max: 30,
   message: AUTH_LIMIT_MESSAGE,
   code: 'AUTH_RATE_LIMIT_EXCEEDED',
-  keyGenerator: (req) => req.ip,
+  keyGenerator: (req) => getClientIp(req),
 });
 
 /**
@@ -96,6 +109,7 @@ const globalApiRateLimiter = rateLimit({
   max: 600,
   standardHeaders: true,
   legacyHeaders: false,
+  keyGenerator: (req) => getClientIp(req),
   skip: isTestEnv,
   message: {
     success: false,
