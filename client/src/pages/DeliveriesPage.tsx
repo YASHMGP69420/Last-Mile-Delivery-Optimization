@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AdminHeader } from '../components/layout/AdminHeader';
 import { ManifestTable } from '../components/deliveries/ManifestTable';
+import { ManifestMobileCard } from '../components/deliveries/ManifestMobileCard';
 import { BatchComposerPanel } from '../components/deliveries/BatchComposerPanel';
 import { CsvImportModal } from '../components/deliveries/CsvImportModal';
 import {
@@ -28,6 +29,7 @@ import {
   Loader2,
   AlertTriangle,
   Trash2,
+  Filter,
 } from 'lucide-react';
 
 export const DeliveriesPage: React.FC = () => {
@@ -53,6 +55,7 @@ export const DeliveriesPage: React.FC = () => {
   const [selectedZone, setSelectedZone] = useState('ALL');
   const [selectedStatus, setSelectedStatus] = useState('READY');
   const [selectedPriority, setSelectedPriority] = useState('ALL');
+  const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
 
   // Modals & Drawers state
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -395,9 +398,9 @@ export const DeliveriesPage: React.FC = () => {
         </div>
 
         {/* Bottom: Search and Auxiliary Filters */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-2.5 border-t border-outline-variant/40 dark:border-obsidian-750">
+        <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3 pt-2.5 border-t border-outline-variant/40 dark:border-obsidian-750">
           {/* Search */}
-          <form onSubmit={handleSearchSubmit} className="flex items-center gap-2 flex-1 min-w-[240px] max-w-sm">
+          <form onSubmit={handleSearchSubmit} className="flex items-center gap-2 flex-1 min-w-[200px]">
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -405,13 +408,28 @@ export const DeliveriesPage: React.FC = () => {
               leftIcon={<Search className="w-4 h-4 text-on-surface-variant" strokeWidth={1.5} />}
               className="w-full rounded-md"
             />
-            <Button type="submit" size="sm" variant="outline">
+            <Button type="submit" size="sm" variant="outline" className="hidden sm:inline-flex">
               Search
             </Button>
           </form>
 
-          {/* Dropdown Filters */}
-          <div className="flex items-center gap-2 flex-wrap">
+          {/* Mobile Filter Toggle */}
+          <button
+            type="button"
+            onClick={() => setIsMobileFilterOpen(!isMobileFilterOpen)}
+            className="md:hidden flex items-center gap-1.5 px-3 py-2 rounded-lg bg-surface-low dark:bg-obsidian-850 border border-outline-variant/60 dark:border-obsidian-750 text-xs font-medium text-on-surface"
+          >
+            <Filter className="w-3.5 h-3.5 text-on-surface-variant" strokeWidth={1.5} />
+            <span>Filters</span>
+            {((selectedZone !== 'ALL' ? 1 : 0) + (selectedPriority !== 'ALL' ? 1 : 0)) > 0 && (
+              <span className="w-4 h-4 rounded-full bg-emerald-600 text-white text-[10px] flex items-center justify-center font-bold">
+                {(selectedZone !== 'ALL' ? 1 : 0) + (selectedPriority !== 'ALL' ? 1 : 0)}
+              </span>
+            )}
+          </button>
+
+          {/* Desktop Dropdown Filters */}
+          <div className="hidden md:flex items-center gap-2 flex-wrap">
             <select
               value={selectedZone}
               onChange={(e) => setSelectedZone(e.target.value)}
@@ -447,27 +465,142 @@ export const DeliveriesPage: React.FC = () => {
             </Button>
           </div>
         </div>
+
+        {/* Mobile Filter Sheet Drawer */}
+        {isMobileFilterOpen && (
+          <div className="md:hidden pt-3 border-t border-outline-variant/40 dark:border-obsidian-750 grid grid-cols-2 gap-2.5">
+            <div>
+              <label className="text-[10px] font-medium text-on-surface-variant block mb-1">Zone</label>
+              <select
+                value={selectedZone}
+                onChange={(e) => setSelectedZone(e.target.value)}
+                className="w-full text-xs rounded-lg border border-outline-variant/60 dark:border-obsidian-750 bg-surface-low dark:bg-obsidian-850 px-2.5 py-2 text-on-surface font-medium focus:outline-none"
+              >
+                <option value="ALL">All zones</option>
+                <option value="Patia (Z-1)">Patia (Z-1)</option>
+                <option value="Jaydev Vihar (Z-2)">Jaydev Vihar (Z-2)</option>
+                <option value="Saheed Nagar (Z-3)">Saheed Nagar (Z-3)</option>
+                <option value="Khandagiri (Z-4)">Khandagiri (Z-4)</option>
+                <option value="Chandrasekharpur">Chandrasekharpur</option>
+              </select>
+            </div>
+            <div>
+              <label className="text-[10px] font-medium text-on-surface-variant block mb-1">Priority</label>
+              <select
+                value={selectedPriority}
+                onChange={(e) => setSelectedPriority(e.target.value)}
+                className="w-full text-xs rounded-lg border border-outline-variant/60 dark:border-obsidian-750 bg-surface-low dark:bg-obsidian-850 px-2.5 py-2 text-on-surface font-medium focus:outline-none"
+              >
+                <option value="ALL">All priorities</option>
+                <option value="Standard">Standard</option>
+                <option value="Urgent">Urgent</option>
+                <option value="Cold Chain">Cold Chain</option>
+              </select>
+            </div>
+            <div className="col-span-2 flex items-center justify-between pt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedZone('ALL');
+                  setSelectedPriority('ALL');
+                }}
+                className="text-xs text-on-surface-variant hover:text-on-surface"
+              >
+                Reset filters
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsMobileFilterOpen(false)}
+                className="px-3.5 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-medium"
+              >
+                Apply
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
-      {/* Manifest Table View */}
+      {/* Manifest Data Display: Cards on Mobile, Table on Desktop */}
       <div className="flex-1 min-h-0">
         {isLoading && deliveries.length === 0 ? (
           <div className="h-64 flex items-center justify-center bg-surface-lowest dark:bg-obsidian-900 rounded-xl border border-outline-variant/60 dark:border-obsidian-750">
             <Loader2 className="w-6 h-6 text-emerald-600 dark:text-emerald-400 animate-spin" strokeWidth={1.5} />
           </div>
         ) : (
-          <ManifestTable
-            deliveries={deliveries}
-            selectedIds={selectedIds}
-            onToggleSelect={handleToggleSelect}
-            onSelectAll={handleSelectAll}
-            onViewConsignment={(d) => setInspectingDelivery(d)}
-            onOpenBatchComposer={() => setIsBatchComposerOpen(true)}
-            onDeleteSelected={() => {
-              setBulkDeleteError(null);
-              setIsBulkDeleteModalOpen(true);
-            }}
-          />
+          <>
+            {/* Desktop Table View */}
+            <div className="hidden md:block h-full">
+              <ManifestTable
+                deliveries={deliveries}
+                selectedIds={selectedIds}
+                onToggleSelect={handleToggleSelect}
+                onSelectAll={handleSelectAll}
+                onViewConsignment={(d) => setInspectingDelivery(d)}
+                onOpenBatchComposer={() => setIsBatchComposerOpen(true)}
+                onDeleteSelected={() => {
+                  setBulkDeleteError(null);
+                  setIsBulkDeleteModalOpen(true);
+                }}
+              />
+            </div>
+
+            {/* Mobile Touch Card List View */}
+            <div className="md:hidden flex flex-col gap-2.5 pb-20">
+              {/* Mobile Sticky Bulk Selection Bar */}
+              {selectedIds.length > 0 && (
+                <div className="sticky top-0 z-20 bg-surface-lowest dark:bg-obsidian-900 p-2.5 rounded-xl border border-emerald-500/40 shadow-md flex items-center justify-between">
+                  <span className="text-xs font-mono font-semibold text-emerald-600 dark:text-emerald-400">
+                    {selectedIds.length} selected
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <Button
+                      size="sm"
+                      variant="primary"
+                      className="text-xs py-1"
+                      onClick={() => setIsBatchComposerOpen(true)}
+                    >
+                      Compose ({selectedIds.length})
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="danger"
+                      className="text-xs py-1"
+                      onClick={() => {
+                        setBulkDeleteError(null);
+                        setIsBulkDeleteModalOpen(true);
+                      }}
+                    >
+                      Delete
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="text-xs py-1"
+                      onClick={() => setSelectedIds([])}
+                    >
+                      Clear
+                    </Button>
+                  </div>
+                </div>
+              )}
+
+              {deliveries.length === 0 ? (
+                <div className="p-8 text-center bg-surface-lowest dark:bg-obsidian-900 rounded-xl border border-outline-variant/60 dark:border-obsidian-750 text-on-surface-variant text-xs">
+                  No consignments found for the selected filter.
+                </div>
+              ) : (
+                deliveries.map((delivery) => (
+                  <ManifestMobileCard
+                    key={delivery.id}
+                    delivery={delivery}
+                    isSelected={selectedIds.includes(delivery.id)}
+                    onToggleSelect={handleToggleSelect}
+                    onViewConsignment={(d) => setInspectingDelivery(d)}
+                  />
+                ))
+              )}
+            </div>
+          </>
         )}
       </div>
 
