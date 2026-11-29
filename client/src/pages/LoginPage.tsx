@@ -333,34 +333,42 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen w-screen flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 bg-surface-canvas relative select-none">
+    <div className="min-h-screen w-screen flex flex-col justify-center py-10 px-4 sm:px-6 lg:px-8 bg-surface-canvas relative select-none">
       <div className="absolute top-4 right-4">
         <ThemeToggle />
       </div>
 
       {/* Brand Header */}
-      <div className="sm:mx-auto sm:w-full sm:max-w-md text-center space-y-2">
-        <div className="w-10 h-10 rounded-lg bg-emerald-600 mx-auto flex items-center justify-center text-white shadow-xs">
-          <Route className="w-5 h-5" strokeWidth={1.5} />
+      <div className="sm:mx-auto sm:w-full sm:max-w-md text-center space-y-2.5">
+        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-outline-variant/60 dark:border-obsidian-750 bg-surface-lowest dark:bg-obsidian-900 text-[11px] font-mono text-on-surface-variant tracking-wider uppercase">
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          <span>Hub: BBI-Rasulgarh</span>
         </div>
-        <h1 className="text-xl font-semibold tracking-tight text-on-surface">
-          SmartRoute <span className="text-emerald-600 dark:text-emerald-400 font-semibold">Operations</span>
-        </h1>
-        <p className="text-xs text-on-surface-variant font-normal">
-          Rasulgarh Urban Logistics Hub • Dispatch, fleet & driver terminal
-        </p>
+
+        <div className="space-y-1">
+          <div className="w-10 h-10 rounded-lg bg-emerald-600 mx-auto flex items-center justify-center text-white shadow-xs">
+            <Route className="w-5 h-5" strokeWidth={1.5} />
+          </div>
+          <h1 className="text-xl font-semibold tracking-tight text-on-surface">
+            SmartRoute <span className="text-emerald-600 dark:text-emerald-400 font-semibold">Operations</span>
+          </h1>
+          <p className="text-xs text-on-surface-variant font-normal">
+            Rasulgarh Urban Logistics Hub • Dispatch, fleet & driver terminal
+          </p>
+        </div>
       </div>
 
-      <div className="mt-6 sm:mx-auto sm:w-full sm:max-w-md">
-        <div className="bg-surface-lowest dark:bg-obsidian-900 py-6 px-6 sm:px-8 shadow-xs rounded-xl border border-outline-variant/60 dark:border-obsidian-750 space-y-4 transition-colors">
+      <div className="mt-6 sm:mx-auto sm:w-full sm:max-w-md space-y-4">
+        {/* Main Terminal Card */}
+        <div className="bg-surface-lowest dark:bg-obsidian-900 p-6 sm:p-7 rounded-xl border border-outline-variant/60 dark:border-obsidian-750 shadow-xs space-y-4 transition-colors">
           {/* Top Switcher: Sign In vs Create Driver Account */}
-          <div className="flex items-center bg-surface-low dark:bg-obsidian-850 p-1 rounded-lg border border-outline-variant/40 dark:border-obsidian-750">
+          <div className="grid grid-cols-2 p-1 rounded-lg bg-surface-low dark:bg-obsidian-850 border border-outline-variant/40 dark:border-obsidian-750 text-xs font-medium">
             <button
               type="button"
               onClick={() => handleModeSwitch('SIGN_IN')}
-              className={`flex-1 py-1.5 rounded-md text-xs font-medium transition-colors ${
+              className={`py-1.5 px-3 rounded-md transition-colors text-center ${
                 authMode === 'SIGN_IN'
-                  ? 'bg-emerald-600 text-white shadow-xs'
+                  ? 'bg-surface-lowest dark:bg-obsidian-750 text-on-surface shadow-xs font-semibold'
                   : 'text-on-surface-variant hover:text-on-surface'
               }`}
             >
@@ -369,9 +377,9 @@ export const LoginPage: React.FC = () => {
             <button
               type="button"
               onClick={() => handleModeSwitch('REGISTER')}
-              className={`flex-1 py-1.5 rounded-md text-xs font-medium transition-colors ${
+              className={`py-1.5 px-3 rounded-md transition-colors text-center ${
                 authMode === 'REGISTER'
-                  ? 'bg-emerald-600 text-white shadow-xs'
+                  ? 'bg-surface-lowest dark:bg-obsidian-750 text-on-surface shadow-xs font-semibold'
                   : 'text-on-surface-variant hover:text-on-surface'
               }`}
             >
@@ -379,17 +387,17 @@ export const LoginPage: React.FC = () => {
             </button>
           </div>
 
-          {/* Error & Success Banners */}
+          {/* Error & Success Feedback Banners */}
           {error && (
-            <div className="p-2.5 bg-red-500/10 border border-red-500/20 rounded-md text-red-600 dark:text-red-400 text-xs font-medium flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 shrink-0" strokeWidth={1.5} />
+            <div className="p-3 bg-red-500/10 border border-red-500/20 rounded-md text-red-600 dark:text-red-400 text-xs font-medium flex items-start gap-2.5 leading-relaxed">
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" strokeWidth={1.5} />
               <span>{error}</span>
             </div>
           )}
 
           {successMessage && (
-            <div className="p-2.5 bg-emerald-500/10 border border-emerald-500/20 rounded-md text-emerald-700 dark:text-emerald-300 text-xs font-medium flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 shrink-0" strokeWidth={1.5} />
+            <div className="p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-md text-emerald-700 dark:text-emerald-300 text-xs font-medium flex items-start gap-2.5 leading-relaxed">
+              <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" strokeWidth={1.5} />
               <span>{successMessage}</span>
             </div>
           )}
@@ -397,17 +405,17 @@ export const LoginPage: React.FC = () => {
           {/* SIGN IN FLOW */}
           {authMode === 'SIGN_IN' && (
             <div className="space-y-4">
-              {/* Sub-mode Toggle: Passwordless OTP vs Corporate Password */}
-              <div className="flex items-center justify-between text-xs border-b border-outline-variant/40 dark:border-obsidian-750 pb-2.5">
+              {/* Method Sub-Toggle */}
+              <div className="flex items-center justify-between text-xs pb-1 border-b border-outline-variant/40 dark:border-obsidian-750">
                 <span className="font-medium text-on-surface flex items-center gap-1.5">
                   {signInMethod === 'OTP' ? (
                     <>
-                      <KeyRound className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" strokeWidth={1.5} />
+                      <KeyRound className="w-3.5 h-3.5 text-on-surface-variant" strokeWidth={1.5} />
                       <span>Passwordless OTP sign-in</span>
                     </>
                   ) : (
                     <>
-                      <Lock className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" strokeWidth={1.5} />
+                      <Lock className="w-3.5 h-3.5 text-on-surface-variant" strokeWidth={1.5} />
                       <span>Password sign-in</span>
                     </>
                   )}
@@ -420,7 +428,7 @@ export const LoginPage: React.FC = () => {
                     setOtpLoginStep('IDENTIFY');
                     setOtpLoginCode('');
                   }}
-                  className="text-emerald-600 dark:text-emerald-400 font-medium hover:underline text-xs"
+                  className="text-emerald-600 dark:text-emerald-400 font-medium hover:underline"
                 >
                   {signInMethod === 'OTP' ? 'Use password' : 'Use email / phone OTP'}
                 </button>
@@ -431,17 +439,17 @@ export const LoginPage: React.FC = () => {
                   <form onSubmit={handleSendLoginOtp} className="space-y-3.5">
                     <Input
                       id="otp-login-identifier"
-                      label="Email address or phone number"
+                      label="Work email or phone"
                       type="text"
                       required
                       value={otpLoginIdentifier}
                       onChange={(e) => setOtpLoginIdentifier(e.target.value)}
                       placeholder="driver@smartroute.io or +919876543210"
-                      leftIcon={<Mail className="w-4 h-4" strokeWidth={1.5} />}
+                      leftIcon={<Mail className="w-4 h-4 text-on-surface-variant" strokeWidth={1.5} />}
                     />
                     {otpProviders && !otpProviders.emailConfigured && !otpProviders.smsConfigured && (
-                      <p className="text-[11px] text-amber-600 dark:text-amber-400">
-                        OTP email/SMS delivery is not configured on the server yet. Use{' '}
+                      <p className="text-[11px] text-amber-600 dark:text-amber-400 leading-normal">
+                        OTP delivery is not configured on the server yet. Use{' '}
                         <button
                           type="button"
                           onClick={() => {
@@ -452,7 +460,7 @@ export const LoginPage: React.FC = () => {
                         >
                           password
                         </button>{' '}
-                        or Google Sign-In, or configure SMTP in <code className="font-mono">server/.env</code>.
+                        or Google Sign-In below.
                       </p>
                     )}
                     <Button type="submit" className="w-full font-medium rounded-md" size="md" isLoading={otpBusy}>
@@ -489,7 +497,7 @@ export const LoginPage: React.FC = () => {
                       value={otpLoginCode}
                       onChange={(e) => setOtpLoginCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
                       placeholder="123456"
-                      leftIcon={<KeyRound className="w-4 h-4" strokeWidth={1.5} />}
+                      leftIcon={<KeyRound className="w-4 h-4 text-on-surface-variant" strokeWidth={1.5} />}
                     />
 
                     <div className="flex items-center justify-between text-xs">
@@ -522,7 +530,7 @@ export const LoginPage: React.FC = () => {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="admin@smartroute.io"
-                    leftIcon={<Mail className="w-4 h-4" strokeWidth={1.5} />}
+                    leftIcon={<Mail className="w-4 h-4 text-on-surface-variant" strokeWidth={1.5} />}
                   />
 
                   <Input
@@ -533,7 +541,7 @@ export const LoginPage: React.FC = () => {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
-                    leftIcon={<Lock className="w-4 h-4" strokeWidth={1.5} />}
+                    leftIcon={<Lock className="w-4 h-4 text-on-surface-variant" strokeWidth={1.5} />}
                   />
 
                   <Button type="submit" className="w-full font-medium rounded-md" size="md" isLoading={isLoading}>
@@ -557,7 +565,7 @@ export const LoginPage: React.FC = () => {
                     value={regName}
                     onChange={(e) => setRegName(e.target.value)}
                     placeholder="Surya Narayan Dash"
-                    leftIcon={<UserIcon className="w-4 h-4" strokeWidth={1.5} />}
+                    leftIcon={<UserIcon className="w-4 h-4 text-on-surface-variant" strokeWidth={1.5} />}
                   />
 
                   <Input
@@ -568,7 +576,7 @@ export const LoginPage: React.FC = () => {
                     value={regEmail}
                     onChange={(e) => setRegEmail(e.target.value)}
                     placeholder="driver@smartroute.io"
-                    leftIcon={<Mail className="w-4 h-4" strokeWidth={1.5} />}
+                    leftIcon={<Mail className="w-4 h-4 text-on-surface-variant" strokeWidth={1.5} />}
                   />
 
                   <Input
@@ -579,7 +587,7 @@ export const LoginPage: React.FC = () => {
                     value={regPhone}
                     onChange={(e) => setRegPhone(e.target.value)}
                     placeholder="+919876543210"
-                    leftIcon={<Phone className="w-4 h-4" strokeWidth={1.5} />}
+                    leftIcon={<Phone className="w-4 h-4 text-on-surface-variant" strokeWidth={1.5} />}
                   />
 
                   {/* Verification Channel Toggle */}
@@ -594,7 +602,7 @@ export const LoginPage: React.FC = () => {
                         onClick={() => setRegOtpChannel('EMAIL')}
                         className={`py-2 px-3 rounded-md border text-xs font-medium flex items-center justify-center gap-1.5 transition-colors disabled:opacity-45 disabled:cursor-not-allowed ${
                           regOtpChannel === 'EMAIL'
-                            ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                            ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
                             : 'border-outline-variant/60 dark:border-obsidian-750 text-on-surface-variant hover:text-on-surface'
                         }`}
                       >
@@ -610,7 +618,7 @@ export const LoginPage: React.FC = () => {
                         onClick={() => setRegOtpChannel('PHONE')}
                         className={`py-2 px-3 rounded-md border text-xs font-medium flex items-center justify-center gap-1.5 transition-colors disabled:opacity-45 disabled:cursor-not-allowed ${
                           regOtpChannel === 'PHONE'
-                            ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                            ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
                             : 'border-outline-variant/60 dark:border-obsidian-750 text-on-surface-variant hover:text-on-surface'
                         }`}
                       >
@@ -621,13 +629,6 @@ export const LoginPage: React.FC = () => {
                         </span>
                       </button>
                     </div>
-                    {otpProviders && !otpProviders.emailConfigured && !otpProviders.smsConfigured && (
-                      <p className="text-[11px] text-amber-600 dark:text-amber-400">
-                        No email SMTP or SMS OTP gateway is configured on the server yet. Use
-                        Continue with Google below or configure SMTP in{' '}
-                        <code className="font-mono">server/.env</code>.
-                      </p>
-                    )}
                   </div>
 
                   <Button type="submit" className="w-full font-medium rounded-md" size="md" isLoading={otpBusy}>
@@ -635,8 +636,7 @@ export const LoginPage: React.FC = () => {
                   </Button>
 
                   <p className="text-[11px] text-center text-on-surface-variant">
-                    Self-registration provisions a verified driver profile. Admin and fleet manager
-                    accounts are provisioned internally.
+                    Self-registration provisions a verified driver profile. Admin and fleet manager accounts are provisioned internally.
                   </p>
                 </form>
               ) : (
@@ -669,7 +669,7 @@ export const LoginPage: React.FC = () => {
                     value={regOtpCode}
                     onChange={(e) => setRegOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
                     placeholder="123456"
-                    leftIcon={<KeyRound className="w-4 h-4" strokeWidth={1.5} />}
+                    leftIcon={<KeyRound className="w-4 h-4 text-on-surface-variant" strokeWidth={1.5} />}
                   />
 
                   <div className="flex items-center justify-between text-xs">
@@ -701,7 +701,7 @@ export const LoginPage: React.FC = () => {
           )}
 
           {/* Real Google Identity Services Sign-In */}
-          <div className="pt-2 space-y-3">
+          <div className="pt-2 space-y-2.5">
             <div className="relative flex py-1 items-center">
               <div className="flex-grow border-t border-outline-variant/60 dark:border-obsidian-750"></div>
               <span className="flex-shrink mx-3 text-[11px] font-medium text-on-surface-variant">
@@ -716,79 +716,76 @@ export const LoginPage: React.FC = () => {
               disabled={isLoading || otpBusy || demoBusyRole !== null}
             />
 
-            {/* Disclaimer for Google Sign-In */}
             <p className="text-[10px] text-on-surface-variant/70 text-center leading-relaxed">
-              <span className="font-medium text-on-surface-variant">Note:</span>{' '}
-              If your email is not registered as an Admin or Fleet Manager account in the company
-              directory, Google Sign-In will provision or sign you in as a Driver.
+              Google Sign-In provisions new corporate identities as Drivers unless pre-registered in company directory.
             </p>
-          </div>
-
-          {/* Demo Showcase Profiles */}
-          <div className="pt-3.5 border-t border-outline-variant/60 dark:border-obsidian-750 space-y-2">
-            <div className="text-center space-y-0.5">
-              <p className="text-[11px] font-medium text-on-surface">
-                Demo showcase profiles
-              </p>
-              <p className="text-[11px] text-on-surface-variant">
-                One-click isolated Bhubaneswar walkthrough • Real accounts untouched
-              </p>
-            </div>
-
-            <div className="grid grid-cols-3 gap-2">
-              {(
-                [
-                  {
-                    role: 'ADMIN' as DemoShowcaseRole,
-                    label: 'Admin',
-                    subtitle: 'Control Center',
-                    icon: Shield,
-                  },
-                  {
-                    role: 'FLEET_MANAGER' as DemoShowcaseRole,
-                    label: 'Manager',
-                    subtitle: 'Fleet Ops',
-                    icon: Truck,
-                  },
-                  {
-                    role: 'DRIVER' as DemoShowcaseRole,
-                    label: 'Driver',
-                    subtitle: 'Rajesh M.',
-                    icon: UserIcon,
-                  },
-                ] as const
-              ).map((card) => {
-                const Icon = card.icon;
-                const isCardBusy = demoBusyRole === card.role;
-                const isDisabled = isLoading || otpBusy || demoBusyRole !== null;
-
-                return (
-                  <button
-                    key={card.role}
-                    type="button"
-                    disabled={isDisabled}
-                    onClick={() => handleDemoLogin(card.role)}
-                    className="border border-outline-variant/60 dark:border-obsidian-750 bg-surface-low dark:bg-obsidian-850 hover:bg-surface-container rounded-md p-2 text-center transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex flex-col items-center justify-center gap-1"
-                  >
-                    {isCardBusy ? (
-                      <Loader2 className="w-4 h-4 animate-spin text-emerald-600 dark:text-emerald-400" strokeWidth={1.5} />
-                    ) : (
-                      <Icon className="w-4 h-4 text-on-surface-variant" strokeWidth={1.5} />
-                    )}
-                    <span className="text-xs font-medium text-on-surface leading-tight">
-                      {card.label}
-                    </span>
-                    <span className="text-[10px] text-on-surface-variant leading-tight font-mono">
-                      {card.subtitle}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
           </div>
         </div>
 
-        <div className="mt-4 text-center text-xs text-on-surface-variant font-mono">
+        {/* Quiet Auxiliary Demo Showcase Tray */}
+        <div className="p-4 rounded-xl border border-outline-variant/60 dark:border-obsidian-750 bg-surface-lowest dark:bg-obsidian-900 shadow-xs space-y-2.5 transition-colors">
+          <div className="text-center space-y-0.5">
+            <p className="text-xs font-semibold text-on-surface">
+              Demo showcase profiles
+            </p>
+            <p className="text-[11px] text-on-surface-variant">
+              One-click isolated Bhubaneswar walkthrough • Real accounts untouched
+            </p>
+          </div>
+
+          <div className="grid grid-cols-3 gap-2">
+            {(
+              [
+                {
+                  role: 'ADMIN' as DemoShowcaseRole,
+                  label: 'Admin',
+                  subtitle: 'Control Center',
+                  icon: Shield,
+                },
+                {
+                  role: 'FLEET_MANAGER' as DemoShowcaseRole,
+                  label: 'Manager',
+                  subtitle: 'Fleet Ops',
+                  icon: Truck,
+                },
+                {
+                  role: 'DRIVER' as DemoShowcaseRole,
+                  label: 'Driver',
+                  subtitle: 'Rajesh M.',
+                  icon: UserIcon,
+                },
+              ] as const
+            ).map((card) => {
+              const Icon = card.icon;
+              const isCardBusy = demoBusyRole === card.role;
+              const isDisabled = isLoading || otpBusy || demoBusyRole !== null;
+
+              return (
+                <button
+                  key={card.role}
+                  type="button"
+                  disabled={isDisabled}
+                  onClick={() => handleDemoLogin(card.role)}
+                  className="border border-outline-variant/60 dark:border-obsidian-750 bg-surface-low dark:bg-obsidian-850 hover:bg-surface-container rounded-md p-2 text-center transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex flex-col items-center justify-center gap-1 group"
+                >
+                  {isCardBusy ? (
+                    <Loader2 className="w-4 h-4 animate-spin text-emerald-600 dark:text-emerald-400" strokeWidth={1.5} />
+                  ) : (
+                    <Icon className="w-4 h-4 text-on-surface-variant group-hover:text-on-surface" strokeWidth={1.5} />
+                  )}
+                  <span className="text-xs font-medium text-on-surface leading-tight">
+                    {card.label}
+                  </span>
+                  <span className="text-[10px] text-on-surface-variant leading-tight font-mono">
+                    {card.subtitle}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="text-center text-xs text-on-surface-variant/70 font-mono">
           SmartRoute Logistics Platform • Rasulgarh Hub, Bhubaneswar (OD)
         </div>
       </div>
