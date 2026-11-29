@@ -123,6 +123,7 @@ const env = {
         : 'http://localhost:5173',
   TRUST_PROXY: parsedTrustProxy,
   SERVE_CLIENT: process.env.SERVE_CLIENT === 'true',
+  ENABLE_DEMO_LOGIN: process.env.ENABLE_DEMO_LOGIN !== 'false',
   FORCE_HTTPS_CSP: process.env.FORCE_HTTPS_CSP === 'true',
   GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID || process.env.VITE_GOOGLE_CLIENT_ID || '',
   BREVO_API_KEY: process.env.BREVO_API_KEY || '',

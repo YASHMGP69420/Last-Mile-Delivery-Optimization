@@ -675,9 +675,9 @@ const getOtpProviders = (req, res) => {
  */
 const demoLogin = async (req, res, next) => {
   try {
-    if (env.NODE_ENV === 'production' && process.env.ENABLE_DEMO_LOGIN !== 'true') {
+    if (env.ENABLE_DEMO_LOGIN === false || process.env.ENABLE_DEMO_LOGIN === 'false') {
       throw new AppError(
-        'Demo showcase authentication is disabled in production. Set ENABLE_DEMO_LOGIN=true to enable.',
+        'Demo showcase authentication is disabled. Set ENABLE_DEMO_LOGIN=true to enable.',
         403,
         'DEMO_LOGIN_DISABLED'
       );
