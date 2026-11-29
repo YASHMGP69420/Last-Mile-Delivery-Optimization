@@ -24,6 +24,7 @@ function buildAuthUserPayload(user, driverProfile) {
     email: user.email,
     role: user.role,
     phone: user.phone,
+    hasPassword: Boolean(user.passwordHash),
     emailVerified: Boolean(user.emailVerified),
     phoneVerified: Boolean(user.phoneVerified),
     avatarUrl: user.avatarUrl || null,
@@ -270,7 +271,7 @@ const provisionUser = async (req, res, next) => {
  */
 const getMe = async (req, res, next) => {
   try {
-    const user = await User.findById(req.user.id);
+    const user = await User.findById(req.user.id).select('+passwordHash');
     if (!user) {
       throw new AppError('User not found', 404, 'NOT_FOUND');
     }
@@ -289,10 +290,73 @@ const getMe = async (req, res, next) => {
           email: user.email,
           role: user.role,
           phone: user.phone,
+          hasPassword: Boolean(user.passwordHash),
           isDemoData: Boolean(user.isDemoData),
           driverId: driver ? driver._id.toString() : null,
           assignedVehicle: driver ? driver.assignedVehicleId : null,
         },
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * PUT /api/v1/auth/password
+ * Set or update password for authenticated user.
+ * Supports:
+ * 1. Setting initial password for OTP/Google users who don't have a password yet (no currentPassword required).
+ * 2. Updating existing password with currentPassword verification.
+ * 3. Updating/resetting existing password with email/phone OTP code verification.
+ */
+const updatePassword = async (req, res, next) => {
+  try {
+    const { currentPassword, newPassword, otpCode, verificationToken, channel = 'EMAIL' } = req.body;
+
+    if (!newPassword || typeof newPassword !== 'string' || newPassword.length < 6) {
+      throw new AppError('New password must be at least 6 characters long', 400, 'PASSWORD_TOO_SHORT');
+    }
+
+    const user = await User.findById(req.user.id).select('+passwordHash');
+    if (!user) {
+      throw new AppError('User not found', 404, 'NOT_FOUND');
+    }
+
+    const hasExistingPassword = Boolean(user.passwordHash);
+
+    if (hasExistingPassword) {
+      if (currentPassword) {
+        const isMatch = await user.comparePassword(currentPassword);
+        if (!isMatch) {
+          throw new AppError('Current password is incorrect', 400, 'INVALID_CURRENT_PASSWORD');
+        }
+      } else if (otpCode || verificationToken) {
+        const otpTarget = channel === 'PHONE' ? user.phone : user.email;
+        if (!otpTarget) {
+          throw new AppError(`No ${channel.toLowerCase()} registered for OTP verification`, 400, 'NO_OTP_TARGET');
+        }
+        await otpService.consumeVerifiedOtp({
+          identifier: otpTarget,
+          channel,
+          purpose: 'LOGIN',
+          verificationToken,
+          code: otpCode,
+        });
+      } else {
+        throw new AppError('Current password or OTP verification code is required to update password', 400, 'VERIFICATION_REQUIRED');
+      }
+    }
+
+    user.passwordHash = newPassword;
+    user.refreshToken = generateRefreshToken(user);
+    await user.save();
+
+    res.status(200).json({
+      success: true,
+      message: hasExistingPassword ? 'Password updated successfully' : 'Password set successfully',
+      data: {
+        hasPassword: true,
       },
     });
   } catch (error) {
@@ -731,4 +795,5 @@ module.exports = {
   logout,
   provisionUser,
   getMe,
+  updatePassword,
 };

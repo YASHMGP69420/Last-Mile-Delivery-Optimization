@@ -624,6 +624,16 @@ export const DriverHudApi = {
     const res = await apiClient.patch('/driver-hud/profile', data);
     return res.data;
   },
+  updatePassword: async (data: {
+    currentPassword?: string;
+    newPassword: string;
+    otpCode?: string;
+    verificationToken?: string;
+    channel?: 'EMAIL' | 'PHONE';
+  }): Promise<ApiResponse<{ hasPassword: boolean }>> => {
+    const res = await apiClient.put('/auth/password', data);
+    return res.data;
+  },
   getNotifications: async (): Promise<ApiResponse<any>> => {
     const res = await apiClient.get('/driver-hud/notifications');
     return res.data;

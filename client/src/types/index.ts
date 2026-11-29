@@ -12,6 +12,7 @@ export interface User {
   phoneVerified?: boolean;
   avatarUrl?: string | null;
   isDemoData?: boolean;
+  hasPassword?: boolean;
   driverId?: string | null;
   assignedVehicle?: Vehicle | null;
 }

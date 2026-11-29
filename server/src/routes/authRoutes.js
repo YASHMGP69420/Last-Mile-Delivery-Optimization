@@ -19,6 +19,7 @@ router.post('/refresh', authController.refresh);
 // Authenticated endpoints
 router.post('/logout', authenticate, authController.logout);
 router.get('/me', authenticate, authController.getMe);
+router.put('/password', authenticate, authController.updatePassword);
 
 // Admin-only user provisioning
 router.post('/users', authenticate, authorize(ROLES.ADMIN), authController.provisionUser);

@@ -1428,11 +1428,12 @@ exports.getProfile = async (req, res, next) => {
     const driver = await resolveDriver(req);
 
     // Lifetime statistics & savings attribution
-    const [totalCompleted, totalFailed, totalChecklists, metricsMap] = await Promise.all([
+    const [totalCompleted, totalFailed, totalChecklists, metricsMap, userDoc] = await Promise.all([
       Delivery.countDocuments({ assignedDriverId: driver._id, status: DELIVERY_STATUS.COMPLETED }),
       Delivery.countDocuments({ assignedDriverId: driver._id, status: DELIVERY_STATUS.FAILED }),
       VehicleChecklist.countDocuments({ driverId: driver._id }),
       savingsAnalyticsService.getDriverPerformanceMetricsMap([driver._id]),
+      User.findById(req.user.id).select('+passwordHash'),
     ]);
 
     const driverStats = metricsMap.get(driver._id.toString()) || {};
@@ -1444,14 +1445,15 @@ exports.getProfile = async (req, res, next) => {
       data: {
         driver: {
           id: driver._id.toString(),
-          name: req.user.name,
-          email: req.user.email,
+          name: userDoc?.name || req.user.name,
+          email: userDoc?.email || req.user.email,
           phone: driver.phone,
           licenseNumber: driver.licenseNumber,
           availability: driver.availability,
           rating: driver.rating,
           assignedVehicle: driver.assignedVehicleId,
           createdAt: driver.createdAt,
+          hasPassword: Boolean(userDoc?.passwordHash),
         },
         performance: {
           totalCompletedDeliveries: totalCompleted,

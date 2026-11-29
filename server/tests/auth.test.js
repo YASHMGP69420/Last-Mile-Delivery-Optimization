@@ -1,7 +1,7 @@
 const request = require('supertest');
 const app = require('../src/app');
 const User = require('../src/models/User');
-const { createTestUser } = require('./helpers/testUtils');
+const { createTestUser, createTestDriver } = require('./helpers/testUtils');
 const bcrypt = require('bcryptjs');
 
 describe('Authentication & RBAC Test Suite (server/tests/auth.test.js)', () => {
@@ -150,6 +150,102 @@ describe('Authentication & RBAC Test Suite (server/tests/auth.test.js)', () => {
       expect(res.status).toBe(403);
       expect(res.body.success).toBe(false);
       expect(res.body.error.code).toBe('INSUFFICIENT_PERMISSIONS');
+    });
+  });
+
+  describe('PUT /api/v1/auth/password', () => {
+    test('TC-AUTH-PW-1: User without password can set new password without currentPassword', async () => {
+      const User = require('../src/models/User');
+      const { generateAccessToken } = require('../src/middleware/auth');
+
+      const otpUser = await User.create({
+        name: 'OTP Driver',
+        email: 'otp.driver.test@smartroute.test',
+        phone: '+919876543299',
+        role: 'DRIVER',
+        emailVerified: true,
+      });
+      await createTestDriver(otpUser);
+      const token = generateAccessToken(otpUser);
+
+      const res = await request(app)
+        .put('/api/v1/auth/password')
+        .set('Authorization', `Bearer ${token}`)
+        .send({
+          newPassword: 'BrandNewPassword123!',
+        });
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+      expect(res.body.data.hasPassword).toBe(true);
+
+      // Verify can now login with this password
+      const loginRes = await request(app)
+        .post('/api/v1/auth/login')
+        .send({
+          email: 'otp.driver.test@smartroute.test',
+          password: 'BrandNewPassword123!',
+        });
+      expect(loginRes.status).toBe(200);
+      expect(loginRes.body.success).toBe(true);
+    });
+
+    test('TC-AUTH-PW-2: User with existing password updates password with correct currentPassword', async () => {
+      const { user, token } = await createTestUser('DRIVER');
+      await createTestDriver(user);
+
+      const res = await request(app)
+        .put('/api/v1/auth/password')
+        .set('Authorization', `Bearer ${token}`)
+        .send({
+          currentPassword: 'Password123!',
+          newPassword: 'UpdatedSecretPassword99!',
+        });
+
+      expect(res.status).toBe(200);
+      expect(res.body.success).toBe(true);
+
+      // Login with new password works
+      const loginRes = await request(app)
+        .post('/api/v1/auth/login')
+        .send({
+          email: user.email,
+          password: 'UpdatedSecretPassword99!',
+        });
+      expect(loginRes.status).toBe(200);
+      expect(loginRes.body.success).toBe(true);
+    });
+
+    test('TC-AUTH-PW-3: Reject password update when currentPassword is incorrect', async () => {
+      const { user, token } = await createTestUser('DRIVER');
+
+      const res = await request(app)
+        .put('/api/v1/auth/password')
+        .set('Authorization', `Bearer ${token}`)
+        .send({
+          currentPassword: 'WrongPassword999!',
+          newPassword: 'UpdatedSecretPassword99!',
+        });
+
+      expect(res.status).toBe(400);
+      expect(res.body.success).toBe(false);
+      expect(res.body.error.code).toBe('INVALID_CURRENT_PASSWORD');
+    });
+
+    test('TC-AUTH-PW-4: Reject new password shorter than 6 characters', async () => {
+      const { user, token } = await createTestUser('DRIVER');
+
+      const res = await request(app)
+        .put('/api/v1/auth/password')
+        .set('Authorization', `Bearer ${token}`)
+        .send({
+          currentPassword: 'Password123!',
+          newPassword: '123',
+        });
+
+      expect(res.status).toBe(400);
+      expect(res.body.success).toBe(false);
+      expect(res.body.error.code).toBe('PASSWORD_TOO_SHORT');
     });
   });
 });
