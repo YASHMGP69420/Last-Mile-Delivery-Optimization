@@ -115,5 +115,5 @@ Plans:
 **Plans:** 0/2 plans complete
 
 Plans:
-- [ ] 33-01-PLAN.md: Transactional Welcome Email Engine & Multi-Provider Async Dispatcher (HTML/Text Templates, Resilient Brevo/Resend/SMTP Transport, Non-blocking Queue)
-- [ ] 33-02-PLAN.md: Registration Flow & Driver CSV Bulk Import Integration (Auth Controller Hook, CSV Modal Checkbox & Background Batching, E2E Tests)
+- [ ] 33-01-PLAN.md: Transactional Email Engine & Driver Registration Hook (otpDeliveryService Refactor, emailNotificationService, authController Hook, /driver-login Alias, Unit/Integration Tests)
+- [ ] 33-02-PLAN.md: Driver CSV Bulk Import Welcome Email Opt-In & UI Integration (CSV Controller & Service Batching, DriversPage Modal Checkbox, Jest & Vitest Suites)
