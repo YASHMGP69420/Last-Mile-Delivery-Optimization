@@ -106,3 +106,14 @@ Plans:
 - [x] 32-02-PLAN.md: Operations Control Center, Analytics & Live Tracking Mobile Overhaul (Dense KPI Strip, Collapsible Pipeline/Hub Cards, Full-Screen Map Drawer)
 - [x] 32-03-PLAN.md: Deliveries Manifest, Batches & Route Planner Mobile Streamlining (Single-Line Filter Sheet, Manifest/Batch Mobile Touch Cards, Route Sheet)
 - [x] 32-04-PLAN.md: Fleet Vehicles, Drivers Roster, Alerts & Admin Management Mobile Overhaul (Responsive Fleet/Driver Cards, Alert Feed, User & Audit Mobile Views)
+
+### Phase 33: Driver & User Registration Welcome Email Service
+
+**Goal:** Provide an automated, branded, and resilient transactional welcome email notification service for newly registered drivers (and bulk CSV imported drivers with opt-in), delivering personalized onboarding guidance, account summary details, and a quick-start guide to the driver handheld cockpit.
+**Requirements**: EMAIL-01, EMAIL-02, EMAIL-03
+**Depends on:** Phase 32
+**Plans:** 0/2 plans complete
+
+Plans:
+- [ ] 33-01-PLAN.md: Transactional Welcome Email Engine & Multi-Provider Async Dispatcher (HTML/Text Templates, Resilient Brevo/Resend/SMTP Transport, Non-blocking Queue)
+- [ ] 33-02-PLAN.md: Registration Flow & Driver CSV Bulk Import Integration (Auth Controller Hook, CSV Modal Checkbox & Background Batching, E2E Tests)
