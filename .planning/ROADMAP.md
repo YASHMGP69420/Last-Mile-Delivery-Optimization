@@ -112,8 +112,8 @@ Plans:
 **Goal:** Provide an automated, branded, and resilient transactional welcome email notification service for newly registered drivers (and bulk CSV imported drivers with opt-in), delivering personalized onboarding guidance, account summary details, and a quick-start guide to the driver handheld cockpit.
 **Requirements**: EMAIL-01, EMAIL-02, EMAIL-03
 **Depends on:** Phase 32
-**Plans:** 0/2 plans complete
+**Plans:** 2/2 plans complete
 
 Plans:
-- [ ] 33-01-PLAN.md: Transactional Email Engine & Driver Registration Hook (otpDeliveryService Refactor, emailNotificationService, authController Hook, /driver-login Alias, Unit/Integration Tests)
-- [ ] 33-02-PLAN.md: Driver CSV Bulk Import Welcome Email Opt-In & UI Integration (CSV Controller & Service Batching, DriversPage Modal Checkbox, Jest & Vitest Suites)
+- [x] 33-01-PLAN.md: Transactional Email Engine & Driver Registration Hook (otpDeliveryService Refactor, emailNotificationService, authController Hook, /driver-login Alias, Unit/Integration Tests)
+- [x] 33-02-PLAN.md: Driver CSV Bulk Import Welcome Email Opt-In & UI Integration (CSV Controller & Service Batching, DriversPage Modal Checkbox, Jest & Vitest Suites)
