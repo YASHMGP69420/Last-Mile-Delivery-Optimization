@@ -69,6 +69,7 @@ const App: React.FC = () => {
         <Routes>
             {/* Public Authentication Route */}
             <Route path="/login" element={<LoginPage />} />
+            <Route path="/driver-login" element={<LoginPage />} />
 
             {/* Admin & Fleet Operations Layout */}
             <Route path="/admin" element={<AdminLayout />}>

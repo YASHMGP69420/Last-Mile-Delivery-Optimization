@@ -12,6 +12,7 @@ const {
 const { AppError } = require('../middleware/errorHandler');
 const otpService = require('../services/otpService');
 const otpDeliveryService = require('../services/otpDeliveryService');
+const emailNotificationService = require('../services/emailNotificationService');
 const googleAuthService = require('../services/googleAuthService');
 const demoDataService = require('../services/demoDataService');
 const socketService = require('../services/socketService');
@@ -614,6 +615,19 @@ const register = async (req, res, next) => {
     user.refreshToken = refreshToken;
     user.lastLogin = new Date();
     await user.save();
+
+    try {
+      emailNotificationService.sendDriverWelcomeEmail({
+        name: user.name,
+        email: user.email,
+        phone: user.phone,
+        licenseNumber: driverProfile.licenseNumber,
+        driverId: driverProfile._id.toString(),
+        registeredAt: user.createdAt || new Date(),
+      });
+    } catch (emailHookErr) {
+      console.error('[AuthRegister] Failed to queue driver welcome email:', emailHookErr.message);
+    }
 
     res.status(201).json({
       success: true,
