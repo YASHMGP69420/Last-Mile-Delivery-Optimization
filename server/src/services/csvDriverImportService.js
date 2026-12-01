@@ -6,6 +6,7 @@ const Driver = require('../models/Driver');
 const { ROLES, DRIVER_AVAILABILITY, AUDIT_EVENT_TYPES } = require('../config/constants');
 const { recordAuditEvent } = require('./auditService');
 const { sanitizeCsvRow } = require('../utils/csvSanitizer');
+const emailNotificationService = require('./emailNotificationService');
 
 /** Helper to safely trim string values */
 const safeTrim = (val, def = '') => (val === undefined || val === null ? def : String(val).trim());
@@ -116,13 +117,14 @@ const validateRow = async (row, rowIndex, existingEmails, existingLicenses) => {
  * Process Driver CSV – bulk create drivers with user accounts (dryRun supported)
  */
 const processDriverCsv = async (csvText, options = {}) => {
-  const { dryRun = true, actor = null, skipDuplicates = true } = options;
+  const { dryRun = true, actor = null, skipDuplicates = true, sendWelcomeEmail = false } = options;
   const { data: parsedRows, errors: parseErrors } = parseCsv(csvText);
   const rows = (parsedRows || []).map((r) => sanitizeCsvRow(r));
 
   const existingEmails = new Set();
   const existingLicenses = new Set();
   const skippedDuplicates = [];
+  const createdDrivers = [];
   const summary = {
     dryRun,
     totalRows: rows.length,
@@ -131,6 +133,7 @@ const processDriverCsv = async (csvText, options = {}) => {
     skipped: [],
     errors: [],
     preview: [],
+    welcomeEmailsQueued: 0,
   };
 
   if (!rows || rows.length === 0) {
@@ -194,6 +197,15 @@ const processDriverCsv = async (csvText, options = {}) => {
       });
       await driver.save();
 
+      createdDrivers.push({
+        name: user.name,
+        email: user.email,
+        phone: driver.phone || user.phone,
+        licenseNumber: driver.licenseNumber,
+        driverId: driver._id.toString(),
+        registeredAt: driver.createdAt || user.createdAt || new Date(),
+      });
+
       if (actor) {
         await recordAuditEvent({
           type: AUDIT_EVENT_TYPES.CSV_IMPORTED,
@@ -215,6 +227,15 @@ const processDriverCsv = async (csvText, options = {}) => {
 
   summary.skippedCount = skippedDuplicates.length;
   summary.skipped = skippedDuplicates;
+
+  if (!dryRun && Boolean(sendWelcomeEmail) && createdDrivers.length > 0) {
+    try {
+      const result = emailNotificationService.sendBulkDriverWelcomeEmails(createdDrivers);
+      summary.welcomeEmailsQueued = result?.queued ?? createdDrivers.length;
+    } catch (err) {
+      console.error(`[CSVDriverImport] Failed to queue bulk welcome emails: ${err.message}`);
+    }
+  }
 
   return summary;
 };

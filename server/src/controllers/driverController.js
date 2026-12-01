@@ -540,10 +540,25 @@ const unassignVehicle = async (req, res, next) => {
  */
 const importCsv = async (req, res, next) => {
   try {
+    const isJsonBody = typeof req.body === 'object' && req.body !== null;
     const csvContent = typeof req.body === 'string' ? req.body : req.body?.csvContent;
-    const { dryRun = true } = req.body || {};
+    const dryRun =
+      isJsonBody && req.body.dryRun !== undefined
+        ? Boolean(req.body.dryRun)
+        : req.query?.dryRun === 'false'
+          ? false
+          : true;
+    const sendWelcomeEmail =
+      isJsonBody && req.body.sendWelcomeEmail !== undefined
+        ? Boolean(req.body.sendWelcomeEmail)
+        : req.query?.sendWelcomeEmail === 'true';
+
     const { processDriverCsv } = require('../services/csvDriverImportService');
-    const result = await processDriverCsv(csvContent, { dryRun, actor: req.user });
+    const result = await processDriverCsv(csvContent, {
+      dryRun,
+      actor: req.user,
+      sendWelcomeEmail,
+    });
     res.status(200).json({
       success: true,
       message: dryRun ? 'Dry‑run driver CSV completed' : 'Drivers imported successfully',
