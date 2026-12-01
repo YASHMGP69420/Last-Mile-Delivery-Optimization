@@ -47,6 +47,7 @@ export const DriversPage: React.FC = () => {
   const [showCsvModal, setShowCsvModal] = useState(false);
   const [csvContent, setCsvContent] = useState('');
   const [isDryRun, setIsDryRun] = useState(false);
+  const [sendWelcomeEmail, setSendWelcomeEmail] = useState(false);
   const [importing, setImporting] = useState(false);
   const [importResult, setImportResult] = useState<any>(null);
 
@@ -171,11 +172,21 @@ export const DriversPage: React.FC = () => {
     setImporting(true);
     setImportResult(null);
     try {
-      const res = await FleetApi.importDriverCsv(csvContent, { dryRun: isDryRun });
+      const res = await FleetApi.importDriverCsv(csvContent, {
+        dryRun: isDryRun,
+        sendWelcomeEmail: !isDryRun && sendWelcomeEmail,
+      });
       setImportResult(res.data);
       if (!isDryRun) {
         fetchData();
-        setActionMsg({ type: 'success', text: `Successfully imported ${res.data.created} drivers.` });
+        const queuedCount = Number(res.data?.welcomeEmailsQueued || 0);
+        setActionMsg({
+          type: 'success',
+          text:
+            queuedCount > 0
+              ? `Successfully imported ${res.data.created} drivers and queued ${queuedCount} welcome emails.`
+              : `Successfully imported ${res.data.created} drivers.`,
+        });
       }
     } catch (e: any) {
       setImportResult({
@@ -796,6 +807,26 @@ export const DriversPage: React.FC = () => {
               </label>
             </div>
 
+            <div className="bg-surface-low p-2.5 rounded-lg border border-outline-variant space-y-1">
+              <label
+                className={`flex items-center gap-2 text-xs font-medium text-on-surface ${
+                  isDryRun ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
+                }`}
+              >
+                <input
+                  type="checkbox"
+                  checked={sendWelcomeEmail}
+                  onChange={(e) => setSendWelcomeEmail(e.target.checked)}
+                  disabled={isDryRun}
+                  className="rounded border-outline-variant text-secondary focus:ring-secondary disabled:cursor-not-allowed"
+                />
+                <span>Send welcome onboarding email to imported drivers</span>
+              </label>
+              <p className="text-[11px] text-on-surface-variant pl-5">
+                Welcome emails are only sent on committed imports (disabled during dry-run).
+              </p>
+            </div>
+
             {/* Import Summary Results */}
             {importResult && (
               <div className="p-3 rounded-lg border bg-surface-low text-xs space-y-1.5 font-mono">
@@ -811,6 +842,12 @@ export const DriversPage: React.FC = () => {
                   <div>
                     {importResult.dryRun ? 'Valid Rows: ' : 'Created Drivers: '}
                     <span className="font-bold text-emerald-600">{importResult.created}</span>
+                  </div>
+                )}
+                {!importResult.dryRun && importResult.welcomeEmailsQueued > 0 && (
+                  <div>
+                    Welcome Emails Queued:{' '}
+                    <span className="font-bold text-secondary">{importResult.welcomeEmailsQueued}</span>
                   </div>
                 )}
                 {importResult.totalRows !== undefined && <div>Total Rows: {importResult.totalRows}</div>}

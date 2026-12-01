@@ -416,8 +416,15 @@ export const FleetApi = {
     const res = await apiClient.delete(`/drivers/${id}`, { params: { forceReassign: options?.forceReassign } });
     return res.data;
   },
-  importDriverCsv: async (csvContent: string, options: { dryRun: boolean }): Promise<ApiResponse<any>> => {
-    const res = await apiClient.post('/drivers/import-csv', { csvContent, dryRun: options.dryRun });
+  importDriverCsv: async (
+    csvContent: string,
+    options: { dryRun: boolean; sendWelcomeEmail?: boolean }
+  ): Promise<ApiResponse<any>> => {
+    const res = await apiClient.post('/drivers/import-csv', {
+      csvContent,
+      dryRun: options.dryRun,
+      sendWelcomeEmail: Boolean(options.sendWelcomeEmail),
+    });
     return res.data;
   },
   // Assign / unassign vehicle to driver
