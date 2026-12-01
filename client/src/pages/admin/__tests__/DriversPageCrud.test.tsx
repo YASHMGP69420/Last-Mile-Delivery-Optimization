@@ -256,3 +256,140 @@ describe('DriversPage Edit & Delete CRUD Workflows (client/src/pages/admin/__tes
     });
   });
 });
+
+describe('DriversPage CSV Bulk Import Welcome Email Opt-In', () => {
+  const sampleCsv =
+    'name,email,phone,licenseNumber,password\nRamesh Swain,ramesh@smartroute.internal,+91 91111 00001,OD-02-DL-2025-001,driver123';
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+
+    vi.spyOn(FleetApi, 'getDrivers').mockResolvedValue({
+      success: true,
+      data: {
+        drivers: mockDrivers as any,
+        total: 1,
+      },
+    });
+
+    vi.spyOn(FleetApi, 'getVehicles').mockResolvedValue({
+      success: true,
+      data: {
+        vehicles: mockVehicles as any,
+        total: 1,
+      },
+    });
+
+    vi.spyOn(FleetApi, 'importDriverCsv').mockResolvedValue({
+      success: true,
+      data: {
+        dryRun: false,
+        totalRows: 1,
+        created: 1,
+        skippedCount: 0,
+        errors: [],
+        welcomeEmailsQueued: 1,
+      },
+    });
+  });
+
+  it('renders welcome email checkbox unchecked by default and forwards sendWelcomeEmail=false when unchecked', async () => {
+    renderWithProviders(<DriversPage />, { user: mockUsers.admin });
+
+    await waitFor(() => {
+      expect(screen.getByText('Ashok Kumar')).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /Import CSV/i }));
+
+    const welcomeCheckbox = screen.getByLabelText(/Send welcome onboarding email to imported drivers/i);
+    expect(welcomeCheckbox).toBeInTheDocument();
+    expect(welcomeCheckbox).not.toBeChecked();
+    expect(welcomeCheckbox).not.toBeDisabled();
+
+    const textarea = screen.getByPlaceholderText(/name,email,phone,licenseNumber,password/i);
+    fireEvent.change(textarea, { target: { value: sampleCsv } });
+
+    fireEvent.click(screen.getByRole('button', { name: /Import Drivers/i }));
+
+    await waitFor(() => {
+      expect(FleetApi.importDriverCsv).toHaveBeenCalledWith(sampleCsv, {
+        dryRun: false,
+        sendWelcomeEmail: false,
+      });
+    });
+  });
+
+  it('disables welcome email checkbox during dry-run and forces sendWelcomeEmail=false even if checked beforehand', async () => {
+    vi.mocked(FleetApi.importDriverCsv).mockResolvedValueOnce({
+      success: true,
+      data: {
+        dryRun: true,
+        totalRows: 1,
+        created: 1,
+        skippedCount: 0,
+        errors: [],
+        welcomeEmailsQueued: 0,
+      },
+    });
+
+    renderWithProviders(<DriversPage />, { user: mockUsers.admin });
+
+    await waitFor(() => {
+      expect(screen.getByText('Ashok Kumar')).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /Import CSV/i }));
+
+    const welcomeCheckbox = screen.getByLabelText(/Send welcome onboarding email to imported drivers/i);
+    fireEvent.click(welcomeCheckbox);
+    expect(welcomeCheckbox).toBeChecked();
+
+    const dryRunCheckbox = screen.getByLabelText(/Dry Run Only/i);
+    fireEvent.click(dryRunCheckbox);
+    expect(dryRunCheckbox).toBeChecked();
+    expect(welcomeCheckbox).toBeDisabled();
+
+    const textarea = screen.getByPlaceholderText(/name,email,phone,licenseNumber,password/i);
+    fireEvent.change(textarea, { target: { value: sampleCsv } });
+
+    fireEvent.click(screen.getByRole('button', { name: /Run Validation/i }));
+
+    await waitFor(() => {
+      expect(FleetApi.importDriverCsv).toHaveBeenCalledWith(sampleCsv, {
+        dryRun: true,
+        sendWelcomeEmail: false,
+      });
+    });
+  });
+
+  it('forwards sendWelcomeEmail=true when checked on commit import and displays queued email count', async () => {
+    renderWithProviders(<DriversPage />, { user: mockUsers.admin });
+
+    await waitFor(() => {
+      expect(screen.getByText('Ashok Kumar')).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /Import CSV/i }));
+
+    const welcomeCheckbox = screen.getByLabelText(/Send welcome onboarding email to imported drivers/i);
+    fireEvent.click(welcomeCheckbox);
+    expect(welcomeCheckbox).toBeChecked();
+
+    const textarea = screen.getByPlaceholderText(/name,email,phone,licenseNumber,password/i);
+    fireEvent.change(textarea, { target: { value: sampleCsv } });
+
+    fireEvent.click(screen.getByRole('button', { name: /Import Drivers/i }));
+
+    await waitFor(() => {
+      expect(FleetApi.importDriverCsv).toHaveBeenCalledWith(sampleCsv, {
+        dryRun: false,
+        sendWelcomeEmail: true,
+      });
+    });
+
+    await waitFor(() => {
+      expect(screen.getByText(/Welcome Emails Queued:/i)).toBeInTheDocument();
+    });
+  });
+});
