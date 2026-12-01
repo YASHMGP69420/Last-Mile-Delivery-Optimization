@@ -233,6 +233,7 @@ async function dispatchDriverWelcomeEmail(driverPayload) {
 
   if (
     env.NODE_ENV !== 'production' &&
+    !(env.NODE_ENV === 'test' && process.env.ALLOW_TEST_EMAIL_SEND === 'true') &&
     !hasExplicitEmailCredentials() &&
     process.env.ALLOW_LIVE_DEV_EMAIL !== 'true'
   ) {
