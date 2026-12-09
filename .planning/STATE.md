@@ -3,15 +3,15 @@ gsd_state_version: "1.0"
 milestone: v11
 current_phase: 34
 status: in_progress
-stopped_at: Phase 34 discussion completed — ready for planning
-last_updated: "2026-12-09T19:10:00.000Z"
+stopped_at: Completed 34-02-PLAN.md
+last_updated: "2026-12-09T14:21:46.900Z"
 last_activity: 2026-12-09
 last_activity_desc: Completed Phase 34 Discussion and locked 34-CONTEXT.md for 5-Minute Tutorial Video
-state_head: c29c972
+state_head: ca48f082900f42d2fe280b723a24afd9af3928c5
 progress:
   total_phases: 8
   completed_phases: 13
-  total_plans: 17
+  total_plans: 18
   completed_plans: 27
 milestone_status: in_progress
 ---
@@ -78,6 +78,7 @@ Last activity: 2026-12-09 — Generated and verified Phase 34 plans (34-01 & 34-
 | Phase 30 P01 | 15m | 2 tasks | 6 files |
 | Phase 30 P02 | 18m | 3 tasks | 12 files |
 | Phase 31 P01 | 8m | 2 tasks | 4 files |
+| Phase 34 P02 | 19m | 4 tasks | 11 files |
 
 ## Accumulated Context
 
@@ -181,11 +182,13 @@ Full architectural decision log archived to `.planning/PROJECT.md` and `.plannin
 **Phase 20 Decisions:**
 - [Phase 20]: D-01: HTTP 409 ACTIVE_OPERATION_CONFLICT on active driver deletion.
 - [Phase 20]: D-02: Atomic mishap recovery cascade rescuing deliveries to READY with Urgent priority, cancelling route, force-closing shift, and unlinking vehicle.
+- [Phase 34]: Use Hyperframes 0.10.28 v1 data-automation schema (version:1, lanes:[volume]) on #music-bed.
+- [Phase 34]: Bake settled Chapter 1 hero poster (t=14.0s -> brag.jpg) onto frame 0 of brag.mp4 via ffmpeg overlay=0:0:enable='eq(n,0)'.
 
 ## Session
 
-**Last session:** 2026-11-24T14:02:00.000Z
-**Stopped at:** Phase 31 complete — all phases complete
+**Last session:** 2026-12-09T14:21:43.520Z
+**Stopped at:** Completed 34-02-PLAN.md
 **Resume file:** None
 
 ## Deferred Items
