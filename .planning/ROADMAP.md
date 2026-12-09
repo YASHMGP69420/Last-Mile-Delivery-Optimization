@@ -117,3 +117,14 @@ Plans:
 Plans:
 - [x] 33-01-PLAN.md: Transactional Email Engine & Driver Registration Hook (otpDeliveryService Refactor, emailNotificationService, authController Hook, /driver-login Alias, Unit/Integration Tests)
 - [x] 33-02-PLAN.md: Driver CSV Bulk Import Welcome Email Opt-In & UI Integration (CSV Controller & Service Batching, DriversPage Modal Checkbox, Jest & Vitest Suites)
+
+### Phase 34: 5-Minute Eye-Catching SmartRoute Tutorial Video
+
+**Goal:** Produce a high-energy, 5-minute (`300s`) hybrid tutorial video combining real Playwright-captured SmartRoute UI screens (using safe demo/placeholder data) with kinetic Hyperframes motion graphics, animated BinPacker & 2-Opt TSP explainers, Kokoro-82M narration, and bundled music/SFX.
+**Requirements**: VID-01, VID-02, VID-03
+**Depends on:** Phase 33
+**Plans:** 0/2 plans complete
+
+Plans:
+- [ ] 34-01-PLAN.md: Live UI Screen Capture & Kokoro 7-Chapter Narration Pipeline
+- [ ] 34-02-PLAN.md: Modular Hyperframes Sub-Compositions, Audio Mix, Check & 300s MP4 Render
