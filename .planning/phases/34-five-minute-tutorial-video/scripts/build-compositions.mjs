@@ -34,8 +34,8 @@ const sharedTokensCss = `
     --text-primary: #F8FAFC;
     --text-secondary: #CBD5E1;
     --text-muted: #94A3B8;
-    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    --font-mono: 'JetBrains Mono', 'Cascadia Code', 'Fira Code', monospace;
+    --font-sans: 'Inter', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   #root {
@@ -342,10 +342,10 @@ const ch1Html = wrapTemplate(
   tl.fromTo("#ch1-crossed-group", { opacity: 1 }, { opacity: 0.15, duration: 1.2, ease: "power2.inOut" }, 11.0);
   tl.fromTo("#ch1-badge-base", { opacity: 1 }, { opacity: 0, duration: 0.6, ease: "power2.out" }, 11.2);
   tl.fromTo("#ch1-opt-path", { strokeDashoffset: 1500 }, { strokeDashoffset: 0, duration: 2.2, ease: "power2.inOut" }, 11.5);
-  tl.fromTo("#ch1-badge-opt", { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.6, ease: "back.out(1.4)" }, 13.5);
+  tl.fromTo("#ch1-badge-opt", { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.6, ease: "back.out(1.4)", immediateRender: false }, 13.5);
   // Gentle settle pulse on map card at 17s & 21s
   tl.fromTo("#ch1-map-card", { y: 0 }, { y: -8, duration: 2.0, ease: "sine.inOut" }, 16.5);
-  tl.fromTo("#ch1-map-card", { y: -8 }, { y: 0, duration: 2.0, ease: "sine.inOut" }, 19.5);
+  tl.fromTo("#ch1-map-card", { y: -8 }, { y: 0, duration: 2.0, ease: "sine.inOut", immediateRender: false }, 19.5);
   `
 );
 
@@ -438,12 +438,12 @@ const ch2Html = wrapTemplate(
   tl.fromTo("#ch2-c1", { opacity: 0, x: 32 }, { opacity: 1, x: 0, duration: 0.7, ease: "power3.out" }, 3.2);
   tl.fromTo("#ch2-c2", { opacity: 0, x: -32 }, { opacity: 0, x: -32, duration: 0.1 }, 0);
   // Switch to Fleet & Hubs view at 16.5s
-  tl.fromTo("#ch2-c1", { opacity: 1 }, { opacity: 0, duration: 0.5, ease: "power2.in" }, 15.8);
-  tl.fromTo("#ch2-img-fleet", { opacity: 0 }, { opacity: 1, duration: 0.8, ease: "power2.inOut" }, 16.5);
-  tl.fromTo("#ch2-img-fleet", { scale: 1.0 }, { scale: 1.045, duration: 18, ease: "none" }, 16.5);
-  tl.fromTo("#ch2-c2", { opacity: 0, x: -32 }, { opacity: 1, x: 0, duration: 0.7, ease: "power3.out" }, 18.0);
+  tl.fromTo("#ch2-c1", { opacity: 1 }, { opacity: 0, duration: 0.5, ease: "power2.in", immediateRender: false }, 15.8);
+  tl.fromTo("#ch2-img-fleet", { opacity: 0 }, { opacity: 1, duration: 0.8, ease: "power2.inOut", immediateRender: false }, 16.5);
+  tl.fromTo("#ch2-img-fleet", { scale: 1.0 }, { scale: 1.045, duration: 18, ease: "none", immediateRender: false }, 16.5);
+  tl.fromTo("#ch2-c2", { opacity: 0, x: -32 }, { opacity: 1, x: 0, duration: 0.7, ease: "power3.out", immediateRender: false }, 18.0);
   tl.fromTo("#ch2-pill", { y: 0 }, { y: -4, duration: 1.5, ease: "sine.inOut" }, 24.0);
-  tl.fromTo("#ch2-pill", { y: -4 }, { y: 0, duration: 1.5, ease: "sine.inOut" }, 27.0);
+  tl.fromTo("#ch2-pill", { y: -4 }, { y: 0, duration: 1.5, ease: "sine.inOut", immediateRender: false }, 27.0);
   `
 );
 
@@ -537,15 +537,15 @@ const ch3Html = wrapTemplate(
   tl.fromTo("#ch3-c1", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 4.0);
   tl.fromTo("#ch3-c2", { opacity: 0, y: 20 }, { opacity: 0, y: 20, duration: 0.1 }, 0);
   tl.fromTo("#ch3-cursor", { x: 420, y: 620, opacity: 0 }, { x: 1120, y: 240, opacity: 1, duration: 1.8, ease: "power2.inOut" }, 7.0);
-  tl.fromTo("#ch3-cursor", { scale: 1 }, { scale: 0.8, duration: 0.15, ease: "power1.in" }, 9.2);
-  tl.fromTo("#ch3-cursor", { scale: 0.8 }, { scale: 1, duration: 0.15, ease: "power1.out" }, 9.35);
+  tl.fromTo("#ch3-cursor", { scale: 1 }, { scale: 0.8, duration: 0.15, ease: "power1.in", immediateRender: false }, 9.2);
+  tl.fromTo("#ch3-cursor", { scale: 0.8 }, { scale: 1, duration: 0.15, ease: "power1.out", immediateRender: false }, 9.35);
   // Transition to Batches at 22s
-  tl.fromTo("#ch3-c1", { opacity: 1 }, { opacity: 0, duration: 0.5 }, 21.3);
-  tl.fromTo("#ch3-img-batch", { opacity: 0 }, { opacity: 1, duration: 0.8, ease: "power2.inOut" }, 22.0);
-  tl.fromTo("#ch3-img-batch", { scale: 1.0 }, { scale: 1.045, duration: 22, ease: "none" }, 22.0);
-  tl.fromTo("#ch3-c2", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 24.0);
-  tl.fromTo("#ch3-cursor", { x: 1120, y: 240 }, { x: 680, y: 420, duration: 2.0, ease: "power2.inOut" }, 28.0);
-  tl.fromTo("#ch3-cursor", { opacity: 1 }, { opacity: 0, duration: 0.6 }, 38.0);
+  tl.fromTo("#ch3-c1", { opacity: 1 }, { opacity: 0, duration: 0.5, immediateRender: false }, 21.3);
+  tl.fromTo("#ch3-img-batch", { opacity: 0 }, { opacity: 1, duration: 0.8, ease: "power2.inOut", immediateRender: false }, 22.0);
+  tl.fromTo("#ch3-img-batch", { scale: 1.0 }, { scale: 1.045, duration: 22, ease: "none", immediateRender: false }, 22.0);
+  tl.fromTo("#ch3-c2", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out", immediateRender: false }, 24.0);
+  tl.fromTo("#ch3-cursor", { x: 1120, y: 240 }, { x: 680, y: 420, duration: 2.0, ease: "power2.inOut", immediateRender: false }, 28.0);
+  tl.fromTo("#ch3-cursor", { opacity: 1 }, { opacity: 0, duration: 0.6, immediateRender: false }, 38.0);
   `
 );
 
@@ -714,7 +714,8 @@ const ch4Html = wrapTemplate(
   </div>
   `,
   `
-  // Hide Act B at t=0
+  // Hide Act B at t=0 and keep Act A gently moving
+  tl.fromTo("#ch4-math-act", { scale: 1.0 }, { scale: 1.025, duration: 25.0, ease: "none" }, 0);
   tl.fromTo("#ch4-ui-act", { opacity: 0 }, { opacity: 0, duration: 0.1 }, 0);
   tl.fromTo("#ch4-img-after", { opacity: 0 }, { opacity: 0, duration: 0.1 }, 0);
   tl.fromTo("#ch4-img-disp", { opacity: 0 }, { opacity: 0, duration: 0.1 }, 0);
@@ -734,22 +735,22 @@ const ch4Html = wrapTemplate(
   tl.fromTo("#ch4-tsp-clean", { strokeDashoffset: 1600 }, { strokeDashoffset: 0, duration: 2.4, ease: "power2.inOut" }, 16.0);
   tl.fromTo("#ch4-tsp-label", { opacity: 0.5 }, { opacity: 1, duration: 0.6 }, 18.5);
   // Transition to Act B UI at 25.5s
-  tl.fromTo("#ch4-math-act", { opacity: 1 }, { opacity: 0, duration: 0.7 }, 25.0);
-  tl.fromTo("#ch4-ui-act", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, 25.7);
+  tl.fromTo("#ch4-math-act", { opacity: 1 }, { opacity: 0, duration: 0.7, immediateRender: false }, 25.0);
+  tl.fromTo("#ch4-ui-act", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out", immediateRender: false }, 25.7);
   tl.fromTo("#ch4-img-before", { scale: 1.0 }, { scale: 1.04, duration: 11, ease: "none" }, 26.0);
   tl.fromTo("#ch4-cursor", { x: 400, y: 600, opacity: 0 }, { x: 1280, y: 180, opacity: 1, duration: 2.0, ease: "power2.inOut" }, 32.0);
-  tl.fromTo("#ch4-cursor", { scale: 1 }, { scale: 0.8, duration: 0.15 }, 35.8);
-  tl.fromTo("#ch4-cursor", { scale: 0.8 }, { scale: 1, duration: 0.15 }, 35.95);
+  tl.fromTo("#ch4-cursor", { scale: 1 }, { scale: 0.8, duration: 0.15, immediateRender: false }, 35.8);
+  tl.fromTo("#ch4-cursor", { scale: 0.8 }, { scale: 1, duration: 0.15, immediateRender: false }, 35.95);
   // Show optimized result at 36.2s
-  tl.fromTo("#ch4-img-after", { opacity: 0 }, { opacity: 1, duration: 0.7, ease: "power2.inOut" }, 36.2);
-  tl.fromTo("#ch4-img-after", { scale: 1.0 }, { scale: 1.04, duration: 12, ease: "none" }, 36.2);
-  tl.fromTo("#ch4-badge-after", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 37.5);
+  tl.fromTo("#ch4-img-after", { opacity: 0 }, { opacity: 1, duration: 0.7, ease: "power2.inOut", immediateRender: false }, 36.2);
+  tl.fromTo("#ch4-img-after", { scale: 1.0 }, { scale: 1.04, duration: 12, ease: "none", immediateRender: false }, 36.2);
+  tl.fromTo("#ch4-badge-after", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out", immediateRender: false }, 37.5);
   // Show Dispatched at 48.5s
-  tl.fromTo("#ch4-badge-after", { opacity: 1 }, { opacity: 0, duration: 0.4 }, 48.0);
-  tl.fromTo("#ch4-img-disp", { opacity: 0 }, { opacity: 1, duration: 0.8, ease: "power2.inOut" }, 48.5);
-  tl.fromTo("#ch4-img-disp", { scale: 1.0 }, { scale: 1.04, duration: 11, ease: "none" }, 48.5);
-  tl.fromTo("#ch4-badge-disp", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 50.0);
-  tl.fromTo("#ch4-cursor", { opacity: 1 }, { opacity: 0, duration: 0.5 }, 49.0);
+  tl.fromTo("#ch4-badge-after", { opacity: 1 }, { opacity: 0, duration: 0.4, immediateRender: false }, 48.0);
+  tl.fromTo("#ch4-img-disp", { opacity: 0 }, { opacity: 1, duration: 0.8, ease: "power2.inOut", immediateRender: false }, 48.5);
+  tl.fromTo("#ch4-img-disp", { scale: 1.0 }, { scale: 1.04, duration: 11, ease: "none", immediateRender: false }, 48.5);
+  tl.fromTo("#ch4-badge-disp", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out", immediateRender: false }, 50.0);
+  tl.fromTo("#ch4-cursor", { opacity: 1 }, { opacity: 0, duration: 0.5, immediateRender: false }, 49.0);
   `
 );
 
@@ -963,20 +964,20 @@ const ch6Html = wrapTemplate(
   // Highlight step 1
   tl.fromTo("#ch6-s1", { borderColor: "#253347" }, { borderColor: "#10B981", duration: 0.5 }, 2.0);
   // Step 2 at 12s
-  tl.fromTo("#ch6-img-2", { opacity: 0 }, { opacity: 1, duration: 0.7, ease: "power2.inOut" }, 12.0);
-  tl.fromTo("#ch6-s1", { borderColor: "#10B981" }, { borderColor: "#253347", duration: 0.4 }, 12.0);
+  tl.fromTo("#ch6-img-2", { opacity: 0 }, { opacity: 1, duration: 0.7, ease: "power2.inOut", immediateRender: false }, 12.0);
+  tl.fromTo("#ch6-s1", { borderColor: "#10B981" }, { borderColor: "#253347", duration: 0.4, immediateRender: false }, 12.0);
   tl.fromTo("#ch6-s2", { borderColor: "#253347" }, { borderColor: "#10B981", duration: 0.5 }, 12.2);
   // Step 3 at 25s
-  tl.fromTo("#ch6-img-3", { opacity: 0 }, { opacity: 1, duration: 0.7, ease: "power2.inOut" }, 25.0);
-  tl.fromTo("#ch6-s2", { borderColor: "#10B981" }, { borderColor: "#253347", duration: 0.4 }, 25.0);
+  tl.fromTo("#ch6-img-3", { opacity: 0 }, { opacity: 1, duration: 0.7, ease: "power2.inOut", immediateRender: false }, 25.0);
+  tl.fromTo("#ch6-s2", { borderColor: "#10B981" }, { borderColor: "#253347", duration: 0.4, immediateRender: false }, 25.0);
   tl.fromTo("#ch6-s3", { borderColor: "#253347" }, { borderColor: "#38BDF8", duration: 0.5 }, 25.2);
   // Step 4 at 41s
-  tl.fromTo("#ch6-img-4", { opacity: 0 }, { opacity: 1, duration: 0.7, ease: "power2.inOut" }, 41.0);
-  tl.fromTo("#ch6-s3", { borderColor: "#38BDF8" }, { borderColor: "#253347", duration: 0.4 }, 41.0);
+  tl.fromTo("#ch6-img-4", { opacity: 0 }, { opacity: 1, duration: 0.7, ease: "power2.inOut", immediateRender: false }, 41.0);
+  tl.fromTo("#ch6-s3", { borderColor: "#38BDF8" }, { borderColor: "#253347", duration: 0.4, immediateRender: false }, 41.0);
   tl.fromTo("#ch6-s4", { borderColor: "#253347" }, { borderColor: "#10B981", duration: 0.5 }, 41.2);
   // Subtle camera float on phone across 60s
-  tl.fromTo("#ch6-phone", { y: 0 }, { y: -12, duration: 28, ease: "sine.inOut" }, 2.0);
-  tl.fromTo("#ch6-phone", { y: -12 }, { y: 0, duration: 28, ease: "sine.inOut" }, 30.0);
+  tl.fromTo("#ch6-phone", { y: 0 }, { y: -12, duration: 28, ease: "sine.inOut", immediateRender: false }, 2.0);
+  tl.fromTo("#ch6-phone", { y: -12 }, { y: 0, duration: 28, ease: "sine.inOut", immediateRender: false }, 30.0);
   `
 );
 
@@ -1144,7 +1145,10 @@ for (const ch of voiceTimings.chapters) {
 }
 volPoints.push({ t: Number((totalDur - 3.0).toFixed(3)), v: 0.24 });
 volPoints.push({ t: totalDur, v: 0 });
-const musicAutomation = JSON.stringify({ volume: volPoints });
+const musicAutomation = JSON.stringify({
+  version: 1,
+  lanes: [{ target: 'volume', points: volPoints }],
+});
 
 const sfxCues = [
   { id: 'sfx-ch1-open', file: 'impactSoft_medium_001.ogg', start: 0.1 },
