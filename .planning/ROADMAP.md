@@ -126,5 +126,5 @@ Plans:
 **Plans:** 0/2 plans complete
 
 Plans:
-- [ ] 34-01-PLAN.md: Live UI Screen Capture & Kokoro 7-Chapter Narration Pipeline
-- [ ] 34-02-PLAN.md: Modular Hyperframes Sub-Compositions, Audio Mix, Check & 300s MP4 Render
+- [ ] 34-01-PLAN.md — Live Demo App UI Capture & 7-Chapter Kokoro Voiceover + Music/SFX Bed
+- [ ] 34-02-PLAN.md — Modular Hyperframes Sub-Compositions, Audio Mix, Check & 300s MP4 Render
